@@ -319,7 +319,7 @@ function guess(raw){
   const near=TARGETS.find(t=>pk(t.k)===p&&!S.found.includes(t.k)&&[t.w,...t.alt].some(x=>lev1(x,w)));
   if(near){say('So close. One letter off.','bad');return}
   const bw=(BONUS[p]||[]).map(b=>b.replace(/[^a-z]/g,'')).find(b=>b===w);
-  if(bw){if(S.bonus.includes(bw))say('Already in your bonus words.');else{S.bonus.push(bw);S.free++;say('');flyB=bw;const ab=sel.slice();queueMicrotask(()=>flyBonus(bw,ab))}sel=[];draw();return}
+  if(bw){if(S.bonus.includes(bw))say('Already in your Dictionary.');else{S.bonus.push(bw);S.free++;say('');flyB=bw;const ab=sel.slice();queueMicrotask(()=>flyBonus(bw,ab))}sel=[];draw();return}
   S.miss++;say('Not on this board.','bad');draw();
 }
 
@@ -417,7 +417,7 @@ function edStatus(){const el=$('eds');
   if(same){el.textContent='A word uses the same icon twice.';el.className='eds bad'}
   else if(cnt.length){el.textContent=`Translate needs at least 1 word for: ${cnt.join(', ')}.`;el.className='eds bad'}
   else if(dup){el.textContent='Two portmanteaus use the same pair of icons.';el.className='eds bad'}
-  else{el.textContent=`${E.targets.length} portmanteaus, ${E.bonus.length} bonus words.`;el.className='eds good'}}
+  else{el.textContent=`${E.targets.length} portmanteaus, ${E.bonus.length} Dictionary words.`;el.className='eds good'}}
 function pairSel(o,i,pre){const[x,y]=o.k.split('>');return `<div class="g2"><div><label for="e-${pre}1-${i}">Icon</label><select id="e-${pre}1-${i}" data-f="${pre}1" data-i="${i}">${opt(x,NOPT)}</select></div><div><label for="e-${pre}2-${i}">Icon</label><select id="e-${pre}2-${i}" data-f="${pre}2" data-i="${i}">${opt(y,NOPT)}</select></div></div>`}
 function renderEd(){
   $('edf').innerHTML=`<label for="e-title">Board title</label><input id="e-title" data-f="title" value="${esc(E.title)}">
@@ -431,9 +431,9 @@ function renderEd(){
     ${pairSel(t,i,'t')}
     <div class="g2"><div><label for="e-tk-${i}">Colour <span class="sw" style="background:${t.c}"></span></label><select id="e-tk-${i}" data-f="tk" data-i="${i}">${opt(t.c,PAL)}</select></div><div><label for="e-ts-${i}">Outline</label><select id="e-ts-${i}" data-f="ts" data-i="${i}">${opt(t.st,[['solid','solid'],['dotted','dotted'],['dashed','dashed']])}</select></div></div></div>`).join('')}
   <button class="b" id="e-addt">Add portmanteau</button>
-  <h3>Bonus words</h3>
+  <h3>Dictionary words</h3>
   ${E.bonus.map((t,i)=>`<div class="ew"><button class="b x" data-del="bonus" data-i="${i}">Remove</button><label for="e-bw-${i}">Word</label><input id="e-bw-${i}" data-f="bw" data-i="${i}" value="${esc(t.w)}">${pairSel(t,i,'b')}<label for="e-bh-${i}">Hard find</label><select id="e-bh-${i}" data-f="bh" data-i="${i}">${opt(String(t.h||0),[['0','No'],['1','! (hard)'],['2','!! (very hard)']])}</select></div>`).join('')}
-  <button class="b" id="e-addb">Add bonus word</button>
+  <button class="b" id="e-addb">Add Dictionary word</button>
   <h3>Other blends</h3><p class="muted">Real blends on pairs that aren't answers. No miss; players see "Nice one, but not on today's list."</p>
   ${(E.blends||[]).map((t,i)=>`<div class="ew"><button class="b x" data-del="blends" data-i="${i}">Remove</button><label for="e-lw-${i}">Word</label><input id="e-lw-${i}" data-f="lw" data-i="${i}" value="${esc(t.w)}">${pairSel(t,i,'l')}</div>`).join('')}
   <button class="b" id="e-addl">Add blend</button>
