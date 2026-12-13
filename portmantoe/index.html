@@ -324,7 +324,7 @@ function guess(raw){
 }
 
 function share(){const EM=CFG.emoji||{};const g=[0,3,6].map(r=>{const row=START.slice(r,r+3);return row.map(n=>EM[n]||'⬜').join('')+'   '+row.map(n=>S.tr.includes(n)?'🟨':'🟩').join('')}).join('\n');const nb=new Set(CFG.bonus.filter(b=>!b.x).map(b=>b.w.replace(/[^a-z]/g,''))).size;
-  return `Port Man Toe · ${CFG.board||''}\n\n${CFG.title}\n\n${g}\n\nDictionary ${S.free}/${nb} · Misses ${S.miss}\n\nwww.domtads.net/portmantoe`}
+  return `Port Man Toe · ${CFG.board||''}\n\n${CFG.title}\n\n${g}\n\nDictionary ${S.free}/${nb} · Misses ${S.miss}\n\ndomtads.net/portmantoe`}
 $('grid').addEventListener('click',e=>{
   if(E||skip){skip=false;return}
   const el=e.target.closest('.t');if(!el||S.won)return;const i=+el.dataset.i;
