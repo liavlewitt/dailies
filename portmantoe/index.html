@@ -112,7 +112,7 @@ h2{font-size:20px;margin:0 0 10px;font-weight:700}
 @keyframes spl{0%{opacity:1;transform:rotate(var(--a)) translateY(0) rotate(0) scale(.4)}25%{opacity:1;transform:rotate(var(--a)) translateY(calc(var(--dd) * -.7)) rotate(calc(var(--r) * .5)) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--dd) * -1)) rotate(var(--r)) scale(.8)}}
 .slot.pend{border-color:transparent!important;background:transparent!important;color:transparent!important}
 @keyframes fillin{from{background:var(--tile);color:var(--ink)}}
-.slot.stamp{animation:stamp .32s cubic-bezier(.3,1.6,.5,1)}
+.chip.pend{visibility:hidden}.chip.stamp{animation:stamp .32s cubic-bezier(.3,1.6,.5,1)}.slot.stamp{animation:stamp .32s cubic-bezier(.3,1.6,.5,1)}
 @keyframes stamp{0%{transform:scale(1.12)}100%{transform:scale(1)}}
 .cf{position:fixed;z-index:31;pointer-events:none;display:block}.cf.kc{border-radius:50%}.cf.kt{clip-path:polygon(50% 0,100% 100%,0 100%)}.cf.kh{border-radius:999px 999px 0 0;height:auto!important;aspect-ratio:2}
 #win{overflow:hidden;box-sizing:border-box}
@@ -159,7 +159,7 @@ details{margin-top:8px}
 summary{cursor:pointer;font-weight:500}
 ul{padding-left:20px;margin:8px 0}
 @media(prefers-reduced-motion:reduce){.t{transition:none}}
-.ck{display:flex!important;gap:6px;align-items:center;margin-top:8px}.ck{justify-content:flex-start}.ck input{width:16px!important;height:16px!important;min-height:0!important;flex:none;margin:0;padding:0;accent-color:var(--red)}#bonus .chip{border:2px solid var(--pin)}#bonus .chip.xtra{background:transparent}#bonus .chip.spent{border-color:#ece6e3}#bonus .chip.xtra.spent{background:transparent;border-color:#d6ccc8}</style>
+.ck{display:flex!important;gap:6px;align-items:center;margin-top:8px}.ck{justify-content:flex-start}.ck input{width:16px!important;height:16px!important;min-height:0!important;flex:none;margin:0;padding:0;accent-color:var(--red)}#bonus .chip{border:2px solid var(--pin)}#bonus .chip.xtra{background:transparent}#bonus .chip.spent{border-color:#ece6e3}#bonus .chip.xtra.spent{background:transparent;border-color:#d6ccc8}@media(min-width:761px){main{padding-top:56px}}</style>
 </head>
 <body>
 <header><div class="in"><div class="tl"><h1 id="logo" aria-label="Port Man Toe">Port Man Toe</h1><button class="ib hi" id="info" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></button></div><p class="bt"><b id="bt"></b><span id="bs"></span></p></div></header>
@@ -221,7 +221,7 @@ const defKern=()=>Array.from({length:LOGO.length-1},(_,i)=>i===8?-.11:0);
 function logoHTML(k,tr){k=k&&k.length===LOGO.length-1?k:defKern();return [...LOGO].map((ch,i)=>`<span class="lc" aria-hidden="true" style="margin-left:${i?k[i-1]:0}em">${ch}</span>`).join('')}
 function renderLogo(c,el){el=el||$('logo');el.innerHTML=logoHTML(c.kern);el.style.letterSpacing=(c.track??-.02)+'em'}
 load(CFG);renderLogo(CFG);
-let S,sel=[],trMode=false,trShown=null,shine={icons:[],until:0},flyK=null;
+let S,sel=[],trMode=false,trShown=null,shine={icons:[],until:0},flyK=null,flyB=null;
 const fresh=()=>({cv:CV,tr:[],found:[],bonus:[],hints:0,free:0,miss:0,won:false});
 function say(t,c){const m=$('msg');m.textContent=t;m.className=c||'';if(t&&$('def'))$('def').innerHTML=''}
 function svg(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`}
@@ -253,7 +253,7 @@ function draw(){
     if(!f)rg='<span class="rg" style="inset:0;border:2px solid var(--line)"></span>';
     return `<button class="${c}" data-i="${i}" aria-label="Tile ${i+1}"${st}>${rg}${svg(n)}</button>`}).join('');
   $('slots').innerHTML=TARGETS.map(t=>{return S.found.includes(t.k)?`<div class="slot f${t.k===flyK?' pend':''}" role="button" tabindex="0" data-k="${t.k}" style="border:3px solid ${t.c};background:${t.c};color:${fg(t.c)}">${esc(TW(t))}</div>`:'<div class="slot"></div>'}).join('');
-  $('bn').textContent=`${S.bonus.length}/${NB}`;$('bonus').innerHTML=S.bonus.map((w,i)=>`<span class="chip${i<S.hints?' spent':''}${CFG.bonus.some(b=>b.x&&b.w.replace(/[^a-z]/g,'')===w)?' xtra':''}"${i<S.hints?' title="Spent on a Define"':''}>${BOOKF}${esc(w)}</span>`).join('');
+  $('bn').textContent=`${S.bonus.length}/${NB}`;$('bonus').innerHTML=S.bonus.map((w,i)=>`<span class="chip${i<S.hints?' spent':''}${w===flyB?' pend':''}${CFG.bonus.some(b=>b.x&&b.w.replace(/[^a-z]/g,'')===w)?' xtra':''}"${i<S.hints?' title="Spent on a Define"':''}>${BOOKF}${esc(w)}</span>`).join('');
   $('trans').setAttribute('aria-label',`Define, ${S.free} left`);
   $('trans').classList.toggle('p',trMode);$('tl').textContent=trMode?'Tap an icon…':'Define';$('trans').disabled=S.won||(!trMode&&!S.free&&!(sel.length===1&&S.tr.includes(START[sel[0]])));
   act();
@@ -284,6 +284,11 @@ function burst(r,n){const P=['#1e5bc6','#e2231a','#ffc20e','#1f9e4a'],K=['kc','k
 function celebrate(sl){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)burst(sl.getBoundingClientRect(),48);
   setTimeout(()=>{draw();const w=$('win');if(!w.classList.contains('on'))return;const h=w.scrollHeight;
     w.animate([{height:'0px',paddingTop:'0px',paddingBottom:'0px',marginBottom:'0px',opacity:0},{height:h+'px',paddingTop:'18px',paddingBottom:'18px',marginBottom:'24px',opacity:1}],{duration:500,easing:'cubic-bezier(.3,0,.2,1)'})},650)}
+function flyBonus(w,ab){const done=()=>{flyB=null;const c=[...$('bonus').children].find(x=>x.classList.contains('pend'));if(c){c.classList.remove('pend');c.classList.add('stamp')}};
+  const ch=[...$('bonus').children].find(x=>x.classList.contains('pend'));if(!ch||matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
+  const [a,b]=ab.map(i=>$('grid').children[i].getBoundingClientRect());const f=document.createElement('div');f.className='flyw';f.textContent=w;document.body.appendChild(f);
+  const fw=f.offsetWidth,x0=(a.left+a.right+b.left+b.right)/4-fw/2,y0=(a.top+a.bottom+b.top+b.bottom)/4-8.5,to=ch.getBoundingClientRect(),sc=13/17,x1=to.right-7-fw*sc-(fw*(1-sc))/2,y1=to.top+to.height/2-8.5;f.style.left=x0+'px';f.style.top=y0+'px';
+  f.animate([{transform:'translate(0,0) scale(.3)',opacity:0},{transform:'translate(0,0) scale(1.3)',opacity:1,offset:.25},{transform:`translate(${(x1-x0)/2}px,${(y1-y0)/2-30}px) scale(1.1)`,offset:.6},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(${sc})`}],{duration:800,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'}).onfinish=()=>{f.remove();done()}}
 function fly(t){const i=TARGETS.indexOf(t);if(!$('slots').children[i]){flyK=null;return}
   const land=()=>{flyK=null;const s2=$('slots').children[i];s2.classList.remove('pend');s2.classList.add('stamp');if(S.won)celebrate(s2)};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(land,700);return}
@@ -305,7 +310,7 @@ function guess(raw){
   const near=TARGETS.find(t=>pk(t.k)===p&&!S.found.includes(t.k)&&[t.w,...t.alt].some(x=>lev1(x,w)));
   if(near){say('So close. One letter off.','bad');return}
   const bw=(BONUS[p]||[]).map(b=>b.replace(/[^a-z]/g,'')).find(b=>b===w);
-  if(bw){if(S.bonus.includes(bw))say('Already in your bonus words.');else{S.bonus.push(bw);S.free++;say('')}sel=[];draw();return}
+  if(bw){if(S.bonus.includes(bw))say('Already in your bonus words.');else{S.bonus.push(bw);S.free++;say('');flyB=bw;const ab=sel.slice();queueMicrotask(()=>flyBonus(bw,ab))}sel=[];draw();return}
   S.miss++;say('Not on this board.','bad');draw();
 }
 
