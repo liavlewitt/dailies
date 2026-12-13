@@ -249,7 +249,7 @@ const TW=t=>(S&&S.typed&&S.typed[t.k])||t.w;
 function showDef(k){const t=TARGETS.find(t=>t.k===k);if(!t||!t.d)return;$('msg').textContent='';$('def').innerHTML=`<b>${esc(TW(t))}</b>: ${esc(t.d)}`;fitSlots()}
 document.addEventListener('click',e=>{const el=e.target.closest('#slots .slot.f');if(el)showDef(el.dataset.k)});
 document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('#slots .slot.f');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showDef(el.dataset.k)}});
-function draw(){
+function draw(){saveS();
   $('grid').innerHTML=START.map((n,i)=>{const fw=TARGETS.filter(t=>S.found.includes(t.k)&&t.k.split('>').includes(n)).sort((a,b)=>S.found.indexOf(a.k)-S.found.indexOf(b.k));
     const c=['t',sel.includes(i)?'s':'',trShown===i?'tr':''].join(' '),now=Date.now(),live=t=>shine.k===t.k&&now<shine.until,d=-(now-shine.start);
     const SPL=k=>`<span class="spl" style="left:${k}px;top:${k}px">${[['kc','#1e5bc6',-120],['kt','#e2231a',-80],['ks','#ffc20e',-45],['kc','#1f9e4a',-10],['kt','#1e5bc6',25],['ks','#e2231a',-150]].map(([q1,cc,a],q)=>`<i class="${q1}" style="--a:${a}deg;--r:${q%2?140:-120}deg;--dd:${12+q%3*4}px;background:${cc};animation-delay:${d+470+q*15}ms"></i>`).join('')}</span>`;
@@ -482,7 +482,13 @@ $('esave').onclick=async()=>{const c=edOut();const m=$('emsg');
     await art.publish(html);m.textContent='Saved. The board reloads with your changes.'}
   catch(e){const r=String(e&&(e.code||e.message)||e);m.textContent=/not_writer|not_granted/.test(r)?'Only the board owner can save changes.':/conflict/.test(r)?'Someone else saved first. The page will reload with their version.':'Could not save: '+r}};
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{S=d&&d.found&&d.cv===CV?d:fresh();draw()};
+const SK='pmt-state-'+CFG.board;
+function saveS(){if(S&&!E)try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+function loadS(){let d;try{d=JSON.parse(localStorage.getItem(SK))}catch(e){return null}if(!d||!Array.isArray(d.found))return null;
+  const tk=TARGETS.map(t=>t.k),bw=new Set(CFG.bonus.map(b=>b.w.replace(/[^a-z]/g,'')));
+  d.found=d.found.filter(k=>tk.includes(k));d.bonus=(d.bonus||[]).filter(w=>bw.has(w));d.tr=(d.tr||[]).filter(n=>NAMES.includes(n));
+  d.hints=d.tr.length;d.free=d.bonus.length-d.hints;d.won=d.found.length===N;d.cv=CV;return {...fresh(),...d}}
+const start=d=>{S=d&&d.found&&d.cv===CV?d:(loadS()||fresh());draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script></body></html>
