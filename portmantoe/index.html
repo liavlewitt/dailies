@@ -23,6 +23,7 @@ h1{font-size:clamp(34px,6vw,50px);line-height:1.05;margin:0;font-weight:700;lett
 .bt b{display:inline-flex;font:700 20px/1 "Space Mono",ui-monospace,monospace}.bt b{gap:3px}.bt b i{font-style:normal;display:grid;place-items:center;width:1.3em;height:1.55em;background:#fff;color:var(--red);border-radius:1px!important}.bt b i span{display:block;line-height:1;opacity:1;font-weight:700;font-size:inherit}.bt span:empty{display:none}.bt span{opacity:.8;font-weight:400;font-size:15px;display:block}
 main{max-width:calc(1000px + 2 * max(5vw,16px));margin:auto;padding:24px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:761px){header .in{container-type:inline-size}header .tl{margin-left:max(0px,((100cqw - 28px) * 1.1 / 2.1 - 460px) / 2)}}
 #grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:460px;width:100%;margin:0 auto}
 .t{aspect-ratio:1;border:0;border-radius:6px;background:var(--tile);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:16%;position:relative;transition:transform .12s}
 .t svg{width:100%;height:100%;pointer-events:none}
