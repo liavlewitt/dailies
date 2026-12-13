@@ -232,7 +232,7 @@ function centerBt(){const go=()=>{const cv=document.createElement('canvas').getC
 function fitSlots(){const sl=$('slots'),k=[...sl.children],bs=$('bsec');k.forEach(e=>e.style.minHeight='');bs.style.marginTop='';$('def').style.top='';$('drow').style.top='';$('edit').parentNode.style.top='';$('play').classList.remove('fit');
   const pt=$('pt');pt.style.whiteSpace='';pt.style.fontSize='';if(innerWidth>760){pt.style.whiteSpace='nowrap';let fs=22;while(pt.scrollWidth>pt.clientWidth+1&&fs>18){fs-=.5;pt.style.fontSize=fs+'px'}if(pt.scrollWidth>pt.clientWidth+1){pt.style.whiteSpace='';pt.style.fontSize=''}}
   if(innerWidth<=760||$('win').classList.contains('on')||!$('grid').children[6])return;
-  $('play').classList.add('fit');const r=Math.ceil(k.length/2),g=8,av=$('grid').children[0].getBoundingClientRect().bottom-sl.getBoundingClientRect().top,h=Math.max(30,Math.min(44,(av-g*(r-1))/r));
+  $('play').classList.add('fit');const r=Math.ceil(k.length/2),g=8,av=$('grid').children[0].getBoundingClientRect().bottom-sl.getBoundingClientRect().top,h=Math.max(30,(av-g*(r-1))/r);
   k.forEach(e=>{e.style.minHeight=h+'px';e.style.height=h+'px'});
   const pl=$('play').getBoundingClientRect();$('def').style.top=($('grid').children[3].getBoundingClientRect().top-pl.top-.3*16)+'px';
   const h2=bs.querySelector('h2'),fs=parseFloat(getComputedStyle(h2).fontSize),d=$('grid').children[6].getBoundingClientRect().top-(h2.getBoundingClientRect().top+.205*fs);if(d>0)bs.style.marginTop=(d+Math.max(parseFloat(getComputedStyle($('pt').parentNode).marginBottom)||0,parseFloat(getComputedStyle(bs).marginTop)||0))+'px';
