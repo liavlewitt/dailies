@@ -134,6 +134,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inheri
 .foot{position:relative;margin:auto 16px 14px;padding-top:18px}
 .foot .dbl{border-top:3px solid #2e2a24;height:3px;border-bottom:1px solid #2e2a24}
 .foot .fl{display:flex;justify-content:space-between;padding:6px 0 4px;font-size:11px}
+.foot .home{color:inherit;text-decoration:none}.foot .home:hover{text-decoration:underline}
 .link{align-self:center;margin:-8px 0 12px;background:transparent;color:#2e2a24;border:0;padding:0;font:400 12px "Helvetica Neue","TeX Gyre Heros",Helvetica,Arial,sans-serif;text-decoration:underline;text-underline-offset:2px}
 /* sheets */
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(46,42,36,.45);z-index:20}
@@ -196,7 +197,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inheri
     <div class="ears bs"><span id="vol">Vol.</span><span id="date">&nbsp;</span><span>Free</span></div>
   </div></div>
   <main class="wrap" id="main"></main>
-  <div class="foot"><div class="dbl bs"></div><div class="fl bs"><span><b>Poppies</b> · <span id="fvol">Vol.</span></span><span>© 2026 domtads</span><b id="pg">A1</b></div></div>
+  <div class="foot"><div class="dbl bs"></div><div class="fl bs"><span><b>Poppies</b> · <span id="fvol">Vol.</span></span><a class="home" href="https://www.domtads.net/">© 2026 domtads</a><b id="pg">A1</b></div></div>
   <button class="link bs" id="devlink" type="button">Play on another device</button>
 </div>
 <div class="ov" id="devsheet" hidden>
@@ -298,7 +299,15 @@ function screen() {
 }
 
 // ---------- pieces ----------
-const plantSvg = (n, w, h, vb, op) => `<svg viewBox="${vb}" width="${w}" height="${h}" style="overflow:visible${op != null ? ';opacity:' + op : ''}" aria-hidden="true"><use href="#${n ? 'gr-' + n : 'gr-ground'}" filter="url(#worn)"></use></svg>`;
+// The day's poppy color (picked by the server, same for everyone): petal, petal shade, veins.
+const PAL = {
+  red: ['#c2523c', '#a5412e', '#7c2f25'], crimson: ['#a33a45', '#862e39', '#5f2029'], orange: ['#dc8a36', '#c0742b', '#8c521d'],
+  coral: ['#de7f5f', '#c2684b', '#924c35'], pink: ['#d28fa8', '#b6758e', '#875068'], plum: ['#6b3a52', '#552c41', '#3a1d2c'],
+  lilac: ['#a08aa6', '#85708c', '#5f4f66'], smoke: ['#9a9091', '#7f7577', '#5c5456'], white: ['#f1e8d6', '#d9ccb2', '#a8987a'],
+  apricot: ['#e2b384', '#c9996b', '#9b7049'], yellow: ['#ecd77c', '#dcc56a', '#a8923f'], blue: ['#7790a8', '#627b93', '#465c72'],
+};
+const colVars = (c) => { const p = PAL[c] || PAL.red; return `--pe:${p[0]};--ps:${p[1]};--pv:${p[2]}`; };
+const plantSvg = (n, w, h, vb, op, color) => `<svg viewBox="${vb}" width="${w}" height="${h}" style="overflow:visible;${colVars(color || (S && S.color))}${op != null ? ';opacity:' + op : ''}" aria-hidden="true"><use href="#${n ? 'gr-' + n : 'gr-ground'}" filter="url(#worn)"></use></svg>`;
 const card = (n, stamp) => `<div class="card">${stamp || ''}<div class="card-in">
   <div class="lab-row"><div class="lab bs">Today’s poppy</div></div>
   <div class="prow"><div class="plant" id="plant">${plantSvg(n, 70, 100, '-38.89 -86.67 77.78 111.11')}</div>
@@ -371,7 +380,7 @@ function weekScreen() {
   let gard = '';
   for (let i = 0; i < 7; i++) {
     const d = shift(W.week, i), g = byDay[d];
-    gard += `<div class="gd">${plantSvg(g ? g.num : 0, 48, 114, '-40 -165 80 190', g && g.status === 'cut' ? 0.32 : 1)}<div class="n bs"><span>${LET[i]}</span>${g ? `<b class="${g.status === 'cut' ? 'cut' : ''}">${g.num}</b>` : '<b>–</b>'}</div></div>`;
+    gard += `<div class="gd">${plantSvg(g ? g.num : 0, 48, 114, '-40 -165 80 190', g && g.status === 'cut' ? 0.32 : 1, g && g.color)}<div class="n bs"><span>${LET[i]}</span>${g ? `<b class="${g.status === 'cut' ? 'cut' : ''}">${g.num}</b>` : '<b>–</b>'}</div></div>`;
   }
   const tops = W.days.map((x, i) => `<div><span>${LET[i]}</span><b>${x.players ? x.top : '–'}</b></div>`).join('');
   const rows = figRows(W, M).map(([k, v]) => `<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
@@ -687,7 +696,7 @@ function weekShare() {
     const top = y + h + 12;
     days.forEach(({ i, g: p }) => {
       const cx = 18 + 24 + i * 51, safe = !p || p.status === 'safe';
-      g += `<svg x="${cx - 24}" y="${top}" width="48" height="114" viewBox="-40 -165 80 190" overflow="visible" opacity="${safe ? 1 : 0.32}"><use href="#${p ? 'gr-' + p.num : 'gr-ground'}" xlink:href="#${p ? 'gr-' + p.num : 'gr-ground'}" filter="url(#worn)"/></svg>`;
+      g += `<svg x="${cx - 24}" y="${top}" width="48" height="114" viewBox="-40 -165 80 190" overflow="visible" opacity="${safe ? 1 : 0.32}" style="${colVars(p && p.color)}"><use href="#${p ? 'gr-' + p.num : 'gr-ground'}" xlink:href="#${p ? 'gr-' + p.num : 'gr-ground'}" filter="url(#worn)"/></svg>`;
       g += T(cx, bl(top + 116, 13, 11), LET[i], 11, 700, 'middle');
       const s = p ? String(p.num) : '–';
       g += T(cx, bl(top + 130, 18, 15), s, 15, 700, 'middle', safe ? INK : POPPY);
@@ -747,14 +756,15 @@ const SIM = (() => {
   const today = new Date().toISOString().slice(0, 10);
   const dow = D(today).getUTCDay(), week = shift(today, -dow), lastWeek = shift(week, -7);
   const vol = Math.floor((D(week) - D('2026-12-20')) / (7 * 864e5)) + 1;
-  let mode = 'auto', mine = null, code = 'K7QM4R2X';
+  let mode = 'auto', mine = null, code = 'K7QM4R2X', color = 'red';
+  const KEYS = Object.keys(PAL), dayColor = (d) => KEYS[(D(d).getTime() / 864e5) % KEYS.length];
   const players = () => 214 + Math.floor((Date.now() / 60000) % 30);
   const judge = (n) => (n >= 93 ? { num: n, status: 'cut', score: 0 } : { num: n, status: 'safe', score: n });
   const ydays = [50, 87, 92, 74, 81, 95, 69];
-  const yGarden = (miss) => ydays.map((n, i) => ({ day: shift(lastWeek, i), ...judge(n) })).filter((_, i) => !(miss && (i === 2 || i === 4)));
+  const yGarden = (miss) => ydays.map((n, i) => ({ day: shift(lastWeek, i), color: dayColor(shift(lastWeek, i)), ...judge(n) })).filter((_, i) => !(miss && (i === 2 || i === 4)));
   function state() {
     const st = {
-      day: today, endsAt: D(shift(today, 1)).getTime(), now: Date.now(), max: 100, week, vol, beta: vol < 1, launch: '2026-12-20', page: 'A' + (dow + 1),
+      day: today, color, endsAt: D(shift(today, 1)).getTime(), now: Date.now(), max: 100, week, vol, beta: vol < 1, launch: '2026-12-20', page: 'A' + (dow + 1),
       players: players(), k: Math.floor(players() / 10), mine: null,
       yesterday: { day: shift(today, -1), players: 197, k: 19, cut: [100, 99, 98, 97, 96, 95, 94], line: 94, top: 93, winners: 3, counts: [], mine: dow ? { num: 50, status: 'safe', score: 50 } : null },
       total: dow ? 50 * Math.min(dow, 1) : 0, garden: [], pending: null, lastWeek: null,
@@ -762,7 +772,7 @@ const SIM = (() => {
     if (mode === 'week' || mode === 'missed') {
       const g = yGarden(mode === 'missed'), total = g.reduce((s, x) => s + x.score, 0);
       st.lastWeek = { week: lastWeek, vol: vol - 1, final: true, players: 1204,
-        days: [91, 90, 89, 91, 88, 94, 90].map((t, i) => ({ day: shift(lastWeek, i), players: 160 + i * 9, top: t, line: t + 1, cut: [] })),
+        days: [91, 90, 89, 91, 88, 94, 90].map((t, i) => ({ day: shift(lastWeek, i), color: dayColor(shift(lastWeek, i)), players: 160 + i * 9, top: t, line: t + 1, cut: [] })),
         topTotal: 412, mostPicked: { num: 88, times: 612 }, loneliest: { num: 4, times: 3 }, hubris: 212,
         mine: { garden: g, total, rank: mode === 'missed' ? 402 : 37, pct: mode === 'missed' ? 34 : 4, safeDays: g.filter((x) => x.status === 'safe').length,
           best: { day: shift(lastWeek, 1), num: 87, score: 87 }, margin: 18, streak: 2 } };
@@ -774,6 +784,7 @@ const SIM = (() => {
   }
   return {
     set(m) { mode = m; store.set('poppies-weekseen', ''); },
+    setColor(c) { color = c; },
     async call(path, body) {
       await new Promise((r) => setTimeout(r, 120));
       if (path.startsWith('/state')) return { status: 200, body: state() };
@@ -788,6 +799,8 @@ if (PREVIEW) {
   const bar = document.createElement('div'); bar.id = 'pv';
   const opts = [['pick', 'Before sowing'], ['safe', 'Sown, safe'], ['cut', 'Sown, cut'], ['week', 'End of week'], ['missed', 'End of week, missed days']];
   bar.innerHTML = '<span style="align-self:center">Preview:</span>' + opts.map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('');
+  bar.innerHTML += `<select id="pvcol" aria-label="Poppy color" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${Object.keys(PAL).map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select>`;
+  bar.querySelector('#pvcol').onchange = (e) => { SIM.setColor(e.target.value); load(); };
   bar.onclick = (e) => { const m = e.target.getAttribute('data-m'); if (!m) return; SIM.set(m); [...bar.querySelectorAll('button')].forEach((b) => b.classList.toggle('on', b === e.target)); load(); };
   document.body.insertBefore(bar, document.body.firstChild);
   bar.querySelector('button').classList.add('on');
