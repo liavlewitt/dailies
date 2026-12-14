@@ -86,7 +86,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inheri
 .stb .bs{filter:url(#bleedM)}
 @media (hover:hover){.stb:not(:disabled):hover::before,.stb:not(:disabled):hover .big{filter:url(#bleedH)}.stb:not(:disabled):hover .bs{filter:url(#bleedSH)}}
 .stb:not(:disabled):active::before,.stb:not(:disabled):active .big{filter:url(#bleedH)}.stb:not(:disabled):active .bs{filter:url(#bleedSH)}
-.sown{width:118px;height:118px;border:3px solid #7c2f25;color:#7c2f25;gap:1px;transform:rotate(-10deg);opacity:.7;z-index:3;pointer-events:none}
+.sown{width:118px;height:118px;border:3px solid #7c2f25;color:#7c2f25;gap:1px;transform:rotate(-10deg);opacity:.5;z-index:3;pointer-events:none}
 .sown-m{position:absolute;right:4px;bottom:-96px}
 .share{width:104px;height:104px;border:3px solid #5b7688;color:#5b7688;gap:1px;transform:rotate(7deg);z-index:3}
 .share span.big{font-size:20px}
@@ -506,16 +506,45 @@ function bind() {
 async function sowIt() {
   if (glideTarget !== null) { const T = glideTarget; stopGlide(); setPos(T, true); }
   if (sowing || !S || !picked || val < 1) return;
-  sowing = true; sowMsg = ''; render();
+  sowing = true; sowMsg = '';
+  // Stamp it in place: the button becomes the Sown stamp and fades to its stamped strength.
+  const btn = $('sow'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="t bs">Poppies · ${shortDate(S.day)}</span><span class="big bl">Sown</span><span class="bs">${clock(now())}</span>`;
+  const fade = calm ? null : btn.animate([{ opacity: 1 }, { opacity: 0.5 }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
+  let ok = false;
   try {
     const r = await call('/pick', { device, num: val });
     if (r.status === 200 || r.status === 409) {
-      S = r.body; delete S.error;
+      S = r.body; delete S.error; ok = true;
       if (r.status === 200) store.set('poppies-sown-' + S.day, String(now()));
     } else if (r.status === 429) sowMsg = 'Too many picks from this network today.';
     else sowMsg = 'That didn’t go through. Try again.';
   } catch (e) { sowMsg = 'That didn’t go through. Try again.'; }
-  sowing = false; render(); window.scrollTo(0, 0);
+  sowing = false;
+  if (!ok || calm || !document.body.contains(btn)) { render(); if (ok) window.scrollTo(0, 0); return; }
+  if (fade) await fade.finished.catch(() => {});
+  // Then slide it from where it was stamped to its place on the Sown screen, and fade the Share stamp in.
+  const from = btn.getBoundingClientRect(), fx = from.left + from.width / 2 + scrollX, fy = from.top + from.height / 2 + scrollY;
+  render();
+  const vis = (sel) => [...document.querySelectorAll(sel)].find((e) => e.offsetParent || getComputedStyle(e).position === 'fixed');
+  const sown = vis('.sown'), share = vis('[data-share]');
+  if (share) share.style.opacity = '0';
+  if (sown) {
+    const to = sown.getBoundingClientRect(), tx = to.left + to.width / 2 + scrollX, ty = to.top + to.height / 2 + scrollY;
+    const sc = 128 / 118; // the Sow stamp is a little bigger than the Sown stamp
+    const slide = sown.animate([
+      { transform: `translate(${fx - tx}px, ${fy - ty}px) scale(${sc}) rotate(-8deg)` },
+      { transform: 'translate(0, 0) scale(1) rotate(-10deg)' },
+    ], { duration: 650, easing: 'cubic-bezier(.3,.1,.2,1)' });
+    if (scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+    await slide.finished.catch(() => {});
+  } else window.scrollTo(0, 0);
+  if (share) {
+    const f = share.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
+    f.finished.catch(() => {}).then(() => { share.style.opacity = ''; });
+    share.style.opacity = '';
+  }
 }
 
 // ---------- sheets ----------
