@@ -58,6 +58,9 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 .s .lbl .cur{display:inline-block;width:.6em;height:1em;margin:0 -.6em 0 0;position:relative;z-index:1;vertical-align:-.12em;background:currentColor;opacity:0}
 .s.on .lbl .cur{animation:blink 1s steps(1) infinite}
 @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.globe,.uc{cursor:pointer}
+.globe{touch-action:none}.uc{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html.grabbing,html.grabbing *{cursor:grabbing!important}
 </style>
 </head>
 <body>
@@ -95,7 +98,34 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 /* pixel asterisk between repeats */
 const AST='<svg viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor">'+['#..#..#','.#.#.#.','..###..','#######','..###..','.#.#.#.','#..#..#'].map((row,y)=>[...row].map((c,x)=>c==='#'?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('')+'</svg>';
 function tape(){const t=document.getElementById('trk'),u=t.parentNode,it=`<b>Under construction<i>${AST}</i></b>`;t.innerHTML=it;const one=t.firstChild.offsetWidth,n=Math.ceil(u.offsetWidth/one)+1;
- t.innerHTML=Array(2*n).fill(it).join('');t.style.animationDuration=(one*n/15)+'s'}
+ t.innerHTML=Array(2*n).fill(it).join('');t.dataset.one=one*n}
+const V0=()=>15;
+/* the globe and the tape are geared together, and either one can be grabbed.
+   w = the globe's speed in degrees per second (clockwise positive). The tape moves V0 px/s for every 3 deg/s,
+   so it stops, speeds up or runs backwards exactly as the globe does, and dragging the tape turns the globe.
+   Let go and w eases back to the default 3 deg/s (one turn per 120s). */
+{const GL=st.querySelector('.globe'),GI=GL.querySelector('img'),TR=document.getElementById('trk'),TP=TR.parentNode,W0=360/120,TAU=0.6,WMAX=2160,CS=Math.cos(3*Math.PI/180),SN=Math.sin(3*Math.PI/180);
+ let th=0,w=W0,tx=0,grab=null,last=0;
+ GI.style.animation='none';TR.style.animation='none';
+ const k=()=>V0()/W0;                       /* tape px per globe degree */
+ const move=dA=>{th+=dA;tx+=dA*k();const t=performance.now();grab.s.push([t,grab.A+=dA]);while(grab.s.length>2&&t-grab.s[0][0]>80)grab.s.shift()};
+ const ang=e=>{const q=GL.getBoundingClientRect();return Math.atan2(e.clientY-(q.top+q.height/2),e.clientX-(q.left+q.width/2))*180/Math.PI};
+ const start=(el,e,o)=>{e.preventDefault();el.setPointerCapture(e.pointerId);grab=Object.assign({el,A:0,s:[[performance.now(),0]]},o);document.documentElement.classList.add('grabbing')};
+ GL.addEventListener('pointerdown',e=>start(GL,e,{a:ang(e)}));
+ TP.addEventListener('pointerdown',e=>{if(e.target.closest('.s'))return;start(TP,e,{x:e.clientX,y:e.clientY})});
+ GL.addEventListener('pointermove',e=>{if(!grab||grab.el!==GL)return;const a=ang(e);let d=a-grab.a;d=((d+540)%360)-180;grab.a=a;move(d)});
+ TP.addEventListener('pointermove',e=>{if(!grab||grab.el!==TP)return;const dx=(e.clientX-grab.x)*CS+(e.clientY-grab.y)*SN;grab.x=e.clientX;grab.y=e.clientY;move(dx/k())});
+ /* hand speed over the last 80ms; holding still means 0 */
+ const hand=()=>{const t=performance.now(),q=grab.s.filter(p=>t-p[0]<=80);if(q.length<2)return 0;return (q[q.length-1][1]-q[0][1])/Math.max(.016,(t-q[0][0])/1000)};
+ const end=()=>{if(!grab)return;w=Math.max(-WMAX,Math.min(WMAX,hand()));grab=null;document.documentElement.classList.remove('grabbing')};
+ for(const el of [GL,TP])for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,end);
+ function frame(t){const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+  if(grab)w=hand();else{w=W0+(w-W0)*Math.exp(-dt/TAU);th+=w*dt;tx+=w*k()*dt}
+  th%=360;GI.style.transform=`rotate(${th}deg)`;
+  const set=+TR.dataset.one||0;if(set){tx=(tx%set+set)%set;TR.style.transform=`translateX(${(tx-set).toFixed(2)}px)`}
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)}
+
 addEventListener('resize',()=>{lay();tape()});
 document.fonts.ready.then(()=>{lay();tape()});
 }
