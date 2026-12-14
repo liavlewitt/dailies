@@ -7,6 +7,9 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="preload" href="/domtads/fonts/domtads-garamond-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/domtads/fonts/domtads-garamond-condensed-530.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -24,7 +27,7 @@ html,body{margin:0;background:#fff;color:#000}
 body{font-family:"Domtads Garamond","Apple Garamond","ITC Garamond",Garamond,Georgia,serif;-webkit-font-smoothing:antialiased}
 img{display:block;user-select:none;-webkit-user-drag:none}
 .stage{position:relative;height:var(--H);overflow:hidden}
-.globe{position:absolute;left:50%;top:calc(var(--H) / 3);width:var(--g);height:var(--g);margin:calc(var(--g) / -2) 0 0 calc(var(--g) / -2);z-index:2}
+.globe{position:absolute;left:50%;top:calc(var(--H) / 3 - 20px);width:var(--g);height:var(--g);margin:calc(var(--g) / -2) 0 0 calc(var(--g) / -2);z-index:2}
 .globe img{width:100%;height:100%;animation:spin 120s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .uc{position:absolute;left:-20vw;right:-20vw;top:calc(var(--H) / 3 + var(--g0) / 2 + clamp(16px,3svh,30px));margin:0;transform:rotate(3deg);
@@ -44,9 +47,17 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 .s{position:absolute;left:0;top:0;z-index:3;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
 .s img{width:100%;height:auto}
 /* each graphic bobs 4px up and down on its own slightly different clock */
-.s img{animation:bob calc(4.138s * var(--fk,1)) ease-in-out var(--fdl,0s) infinite alternate;will-change:transform}
+.s .fl{animation:bob calc(4.138s * var(--fk,1)) ease-in-out var(--fdl,0s) infinite alternate;will-change:transform}
 @keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
-@media (prefers-reduced-motion:reduce){.s img{animation:none}}
+@media (prefers-reduced-motion:reduce){.s .fl{animation:none}}
+.s .fl{position:relative}
+/* hover label: the file name types itself out under the graphic behind a blinking block cursor */
+.s .lbl{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(calc(-50% + var(--dx,0px)));pointer-events:none;display:block;white-space:nowrap;font:500 12px/1 "IBM Plex Mono",Menlo,monospace;color:#000;transition:opacity .15s}
+.s:not(.on) .lbl{opacity:0}
+.s .lbl i{font-style:normal;display:inline-block;visibility:hidden}.s .lbl i.t{visibility:visible}
+.s .lbl .cur{display:inline-block;width:.6em;height:1em;margin:0 -.6em 0 0;position:relative;z-index:1;vertical-align:-.12em;background:currentColor;opacity:0}
+.s.on .lbl .cur{animation:blink 1s steps(1) infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -74,7 +85,12 @@ function lay(){st.querySelectorAll('.s').forEach(e=>e.remove());
  const W=st.clientWidth,H=st.clientHeight,h=hero(),B=px('var(--big)'),I=px('var(--ico)'),items=order(),pts=flanks(W,H,h,items,B);
  items.forEach((it,k)=>{const p=pts[k],d=document.createElement('div'),sw=it.big?B*it.k:I;d.className='s';p.x=Math.min(W-sw/2-6,Math.max(sw/2+6,p.x));
   d.style.cssText=`left:${p.x}px;top:${p.y}px;width:${it.big?B*it.k:I}px;--r:${TILT[k]}deg`;
-  {const fr=rng(1000+k);d.innerHTML=`<img src="/domtads/assets/${it.n}.svg" alt="" style="--fk:${(0.85+fr()*0.3).toFixed(3)};--fdl:${(-fr()*12/1.45).toFixed(2)}s">`;}st.appendChild(d)})}
+  {const fr=rng(1000+k);d.innerHTML=`<div class="fl" style="--fk:${(0.85+fr()*0.3).toFixed(3)};--fdl:${(-fr()*12/1.45).toFixed(2)}s"><img src="/domtads/assets/${it.n}.svg" alt=""><span class="lbl" aria-hidden="true"></span></div>`;}st.appendChild(d);label(d,it.n+'.svg')})}
+function label(d,name){const c=d.querySelector('.lbl');c.innerHTML=[...name].map(ch=>`<i>${ch}</i>`).join('')+'<b class="cur"></b>';
+ let tm=0;const ch=c.querySelectorAll('i'),cur=c.querySelector('.cur');
+ d.addEventListener('pointerenter',()=>{c.style.setProperty('--dx','0px');const q=c.getBoundingClientRect(),W=document.documentElement.clientWidth;c.style.setProperty('--dx',(Math.max(0,6-q.left)+Math.min(0,W-6-q.right))+'px');
+  d.classList.add('on');clearInterval(tm);ch.forEach(e=>e.classList.remove('t'));ch[0].before(cur);let n=0;tm=setInterval(()=>{if(n<ch.length){ch[n].classList.add('t');ch[n++].after(cur)}else clearInterval(tm)},32)});
+ d.addEventListener('pointerleave',()=>{d.classList.remove('on');clearInterval(tm)})}
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* pixel asterisk between repeats */
 const AST='<svg viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor">'+['#..#..#','.#.#.#.','..###..','#######','..###..','.#.#.#.','#..#..#'].map((row,y)=>[...row].map((c,x)=>c==='#'?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('')+'</svg>';
