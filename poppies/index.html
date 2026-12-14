@@ -525,24 +525,29 @@ async function sowIt() {
   if (!ok || calm || !document.body.contains(btn)) { render(); if (ok) window.scrollTo(0, 0); return; }
   if (fade) await fade.finished.catch(() => {});
   // Then slide it from where it was stamped to its place on the Sown screen, and fade the Share stamp in.
-  const from = btn.getBoundingClientRect(), fx = from.left + from.width / 2 + scrollX, fy = from.top + from.height / 2 + scrollY;
-  render();
+  const from = btn.getBoundingClientRect(), fx = from.left + from.width / 2, fy = from.top + from.height / 2;
+  render(); // the page around it changes at once; the stamp itself picks up exactly where it sat on screen
   const vis = (sel) => [...document.querySelectorAll(sel)].find((e) => e.offsetParent || getComputedStyle(e).position === 'fixed');
   const sown = vis('.sown'), share = vis('[data-share]');
   if (share) share.style.opacity = '0';
   if (sown) {
-    const to = sown.getBoundingClientRect(), tx = to.left + to.width / 2 + scrollX, ty = to.top + to.height / 2 + scrollY;
+    const to = sown.getBoundingClientRect(), tx = to.left + to.width / 2, ty = to.top + to.height / 2;
     const sc = 128 / 118; // the Sow stamp is a little bigger than the Sown stamp
     const slide = sown.animate([
       { transform: `translate(${fx - tx}px, ${fy - ty}px) scale(${sc}) rotate(-8deg)` },
       { transform: 'translate(0, 0) scale(1) rotate(-10deg)' },
-    ], { duration: 650, easing: 'cubic-bezier(.3,.1,.2,1)' });
-    if (scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+    ], { duration: 650, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'backwards' });
+    // if its new spot is off screen, scroll there first (the stamp rides along with the page), then slide
+    if (to.top < 0 || to.bottom > innerHeight) {
+      slide.pause();
+      window.scrollTo({ top: Math.max(0, scrollY + ty - innerHeight / 2), behavior: 'smooth' });
+      await new Promise((res) => { let last = -1, still = 0; const t = setInterval(() => { still = scrollY === last ? still + 1 : 0; last = scrollY; if (still > 2) { clearInterval(t); res(); } }, 50); setTimeout(() => { clearInterval(t); res(); }, 1200); });
+      slide.play();
+    }
     await slide.finished.catch(() => {});
   } else window.scrollTo(0, 0);
   if (share) {
     const f = share.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
-    f.finished.catch(() => {}).then(() => { share.style.opacity = ''; });
     share.style.opacity = '';
   }
 }
