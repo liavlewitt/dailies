@@ -37,6 +37,7 @@ li:last-child{border-bottom:1px solid #000}
 .txt{display:block;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
 .nm{display:block;font-size:clamp(30px,7.6vw,40px);line-height:1;letter-spacing:-.01em}
 .cs{display:block;font:500 11px/1 "IBM Plex Mono",Menlo,monospace;margin-top:6px}
+.pd{letter-spacing:-.28em}
 .tag{font:500 12px/1 "IBM Plex Mono",Menlo,monospace;white-space:nowrap}
 .row:hover .txt,.row:focus-visible .txt,.row.tap .txt{transform:translateX(50px)}
 .row:hover .logo,.row:focus-visible .logo,.row.tap .logo{opacity:1;transform:none}
@@ -47,10 +48,10 @@ li:last-child{border-bottom:1px solid #000}
 <body>
 <header><a class="home" href="/" aria-label="Home"><span class="spin"><img class="ring" src="/domtads/assets/domtads-globe-ring.svg" alt=""><span class="cover" id="cover"></span><img class="globe" src="/domtads/assets/domtads-globe-plain.svg" alt="Department of Making Things and Doing Stuff"></span></a></header>
 <ul>
-  <li><a class="row" href="/poppies/"><span class="who"><img class="logo" src="/domtads/logos/poppies.svg" alt=""><span class="txt"><span class="nm">Poppies</span><span class="cs">You vs. the world</span></span></span><span class="tag">[Daily]</span></a></li>
-  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/portmantoe.svg" alt=""><span class="txt"><span class="nm">Port Man Toe</span><span class="cs">You vs. the world · Coming soon</span></span></span><span class="tag">[Weekly]</span></a></li>
-  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/shelling.png" alt=""><span class="txt"><span class="nm">Shelling</span><span class="cs">Team vs. team · Coming soon</span></span></span><span class="tag">[Daily]</span></a></li>
-  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/split.png" alt=""><span class="txt"><span class="nm">Split</span><span class="cs">You vs. friends · Coming soon</span></span></span><span class="tag">[Challenge]</span></a></li>
+  <li><a class="row" href="/poppies/"><span class="who"><img class="logo" src="/domtads/logos/poppies.svg" alt=""><span class="txt"><span class="nm">Poppies</span><span class="cs">You vs<span class="pd">.</span> the world</span></span></span><span class="tag">[Daily]</span></a></li>
+  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/portmantoe.svg" alt=""><span class="txt"><span class="nm">Port Man Toe</span><span class="cs">You vs<span class="pd">.</span> the world · Coming soon</span></span></span><span class="tag">[Weekly]</span></a></li>
+  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/shelling.png" alt=""><span class="txt"><span class="nm">Shelling</span><span class="cs">Team vs<span class="pd">.</span> team · Coming soon</span></span></span><span class="tag">[Daily]</span></a></li>
+  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/split.png" alt=""><span class="txt"><span class="nm">Split</span><span class="cs">You vs<span class="pd">.</span> friends · Coming soon</span></span></span><span class="tag">[Challenge]</span></a></li>
 </ul>
 <script>
 {
