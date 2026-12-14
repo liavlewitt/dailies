@@ -140,6 +140,7 @@ body.od main{padding-top:28px}
 .date{font:500 13px/1.2 Figtree,sans-serif;color:var(--mute);margin:0 0 6px;letter-spacing:.01em}
 footer{max-width:640px;margin:0 auto;padding:0 max(5vw,16px) 36px;font:13px Figtree,sans-serif;color:var(--mute)}
 footer a{color:inherit}
+.tut h2{margin-bottom:4px}.tl{margin:10px 0 18px;padding-left:20px;line-height:1.5}.tl li{margin:0 0 6px}.tmini{max-width:300px;margin:0 0 18px}.tut .btn{margin-top:4px}
 #pv{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px max(5vw,16px);background:#2b2722;color:#faf8f3;font:13px Figtree,sans-serif}
 #pv button{font:500 12px Figtree,sans-serif;background:transparent;color:#faf8f3;border:1px solid #6f675c;border-radius:3px;padding:5px 8px;cursor:pointer}
 </style></head>
@@ -444,27 +445,29 @@ function results(){
 }
 function render(){
   const v=document.getElementById('v');
+  if(tut){v.innerHTML=BRAND+tutView();return}
   if(err&&!ST){v.innerHTML=BRAND+`<p class="note">Couldn't reach the game server.</p><button class="btn ghost" id="retry">Try again</button>`;return}
   if(!ST){v.innerHTML=BRAND+'<p class="note">Loading…</p>';return}
   v.innerHTML=BRAND+(ST.me?results():board());
 }
 
 // Selecting a shell only swaps the ring, so the images never reload (no flicker) and the ring draws itself.
-function pickInPlace(el,i){
-  if(draft[step]===i)return;
-  draft[step]=i;
+function pickInPlace(el,i,b=boardsFor(ST.day).boards[step],cur=draft[step],set=x=>{draft[step]=x}){
+  if(cur===i)return;
+  set(i);
   const v=document.getElementById('v');
   v.querySelectorAll('.selring').forEach(n=>n.remove());
   v.querySelectorAll('[aria-pressed=true]').forEach(n=>n.setAttribute('aria-pressed','false'));
   v.querySelectorAll('.tile.sel').forEach(n=>n.classList.remove('sel'));
   el.setAttribute('aria-pressed','true');
   if(el.classList.contains('tile')){el.classList.add('sel');el.insertAdjacentHTML('beforeend',tring('#3b332b',true).replace('class="pr"','class="pr selring"'))}
-  else{const b=boardsFor(ST.day).boards[step],t=b.items[i],r=b.r;
+  else{const t=b.items[i],r=b.r;
     const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','selring');
     g.innerHTML=pring(t.x,t.y,r*1.3,'#3b332b',true);el.insertBefore(g,el.children[1]||null)}
   const go=document.getElementById('go');if(go)go.disabled=false;
 }
 document.getElementById('v').addEventListener('click',async e=>{
+  if(tut){tutClick(e);return}
   if(e.target.closest('#retry')){err=null;render();load();return}
   if(e.target.closest('#copy')){const inp=document.getElementById('link');try{await navigator.clipboard.writeText(inp.value);copied=true}catch(x){inp.select();copied=false}render();return}
   if(e.target.closest('#newg')){group=null;copied=false;ls.set('shell-group','');try{history.replaceState(null,'',location.pathname+location.search)}catch(x){location.hash=''}step=0;draft=[];ST={...ST,me:null,counts:null,y:null,n:0,board:(ST.board||[]).map(x=>({...x,mine:false}))};render();return}
@@ -487,6 +490,34 @@ window.addEventListener('hashchange',()=>{const g=hashGroup();if(g&&g!==group){g
 // Keep results fresh while the group plays, and pick up a new day after midnight UTC.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ST&&(ST.me||ST.day!==dayOf(Date.now())))load()});
 setInterval(()=>{if(!document.hidden&&ST&&ST.me)load()},30000);
+// ---------- tutorials (two versions on trial: A explains, B is a practice play-through) ----------
+const TUT_KIND='a';
+let tut=null;
+const TB=(()=>{const a=boardsFor('2031-03-04').boards[0],b=boardsFor('2031-03-10').boards[1];return [a,b]})();
+// A shell stands out when no other shell on the board looks exactly like it.
+const standouts=b=>{const key=t=>[t.s,t.c,t.k,t.rot].join('|'),c={};b.items.forEach(t=>c[key(t)]=(c[key(t)]||0)+1);return b.items.map((t,i)=>c[key(t)]===1?i:-1).filter(i=>i>=0)};
+const fake=(b,pat)=>{const st=standouts(b);return pat.map(k=>st[k%st.length])};
+const TPICKS=[fake(TB[0],[0,0,0,1]),fake(TB[1],[0,1,0,2,1])];
+function tutView(){
+  if(tut.kind==='a')return `<div class="tut"><h2>How to play</h2>
+    <ol class="tl"><li>Every day there are 3 boards.</li><li>On each board, pick the shell you think the rest of your group will pick.</li><li>Everyone who opens your link is part of your group.</li><li>The more people pick the same shell, the more points.</li><li>Points add up from Sunday to Saturday.</li></ol>
+    <div class="fw tmini">${field(TB[0],{})}</div><button class="btn" id="tdone">Play</button></div>`;
+  const k=tut.step;
+  if(k===4)return `<div class="tut"><h2>Your group</h2><p class="sub">Your group is everyone who opens your link. Each morning you'll see what they picked the day before.</p><button class="btn" id="tdone">Play today's boards</button></div>`;
+  const bi=k>>1,b=TB[bi],P=TPICKS[bi];
+  if(k%2===0)return `<div class="tut"><p class="date">Practice ${bi+1} of 2</p><h2>${bi?'More than one':'Your first board'}</h2><p class="sub">${bi?'Most boards have more than one shell that stands out.':'Pick the shell you think the rest of your group will pick.'}</p>
+    <div class="fw">${field(b,{sel:tut.sel,play:true})}</div><div class="row"><span></span><button class="btn" id="tgo" ${tut.sel==null?'disabled':''}>Lock in</button></div></div>`;
+  const mine=tut.sel,cnt=b.items.map((_,i)=>P.filter(x=>x===i).length),mx=Math.max(...cnt);
+  return `<div class="tut"><p class="date">Practice ${bi+1} of 2</p><p class="big">${cnt[mine]} of ${P.length}</p><p class="note">of the others picked this shell. ${bi?'The more of you on one shell, the more points.':'You score when your group lands on the same shell.'}</p>
+    <div class="fw">${field(b,{cnt,mine,mx})}</div><div class="row"><span></span><button class="btn" id="tgo">Next</button></div></div>`;
+}
+function tutClick(e){
+  if(e.target.closest('#tdone')){tut=null;ls.set('shell-tut','1');render();return}
+  const op=e.target.closest('.opt[role=button]');if(op&&tut.kind==='b'){pickInPlace(op,+op.dataset.i,TB[tut.step>>1],tut.sel,x=>{tut.sel=x;const g=document.getElementById('tgo');if(g)g.disabled=false});return}
+  if(e.target.closest('#tgo')){if(tut.step%2===0&&tut.sel==null)return;if(tut.step%2===1)tut.sel=null;tut.step++;render();window.scrollTo(0,0)}
+}
+function showTut(kind){tut={kind,step:0,sel:null};render()}
+if(TUT_KIND&&!ls.get('shell-tut'))tut={kind:TUT_KIND,step:0,sel:null};
 render();load();
 
 </script>
