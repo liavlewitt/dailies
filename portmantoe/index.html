@@ -6,6 +6,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%22-0.00%20-3.08%2070.40%2070.40%22%3E%3Csvg%20x=%220.00%22%20y=%220.00%22%20width=%2236%22%20height=%2236%22%20viewBox=%220%200%2036%2036%22%3E%20%3Cpath%20fill=%22%23e2231a%22%20d=%22M6%2024V6a2%202%200%200%201%202-2h20a2%202%200%200%201%202%202v18z%22/%3E%20%3Cpath%20fill=%22%23ffc20e%22%20d=%22M.32%2021.4%2018%2013.2l17.68%208.2A18%2018%200%200%201%20.32%2021.4z%22/%3E%20%3Cpath%20fill=%22%231d1514%22%20d=%22M17.05%2013.64%2018%2013.2l.95.44V32h-1.9z%22/%3E%20%3Cpath%20fill=%22%231e5bc6%22%20d=%22M2.65%2027.4q3.07%20-2.2%206.14%200t6.14%200t6.14%200t6.14%200t6.14%200A18%2018%200%200%201%202.65%2027.4z%22/%3E%20%3C/svg%3E%3Csvg%20x=%2234.40%22%20y=%220.00%22%20width=%2236%22%20height=%2236%22%20viewBox=%220%200%2036%2036%22%3E%3Cpath%20fill=%22%23ffc20e%22%20d=%22M8%2019c0%202.209-1.119%204-2.5%204S3%2021.209%203%2019s1.119-4%202.5-4S8%2016.791%208%2019zm25%200c0%202.209-1.119%204-2.5%204S28%2021.209%2028%2019s1.119-4%202.5-4%202.5%201.791%202.5%204z%22/%3E%3Cpath%20fill=%22%23ffc20e%22%20d=%22M5%2020.562c0-8.526%205.82-15.438%2013-15.438s13%206.912%2013%2015.438S25.18%2036%2018%2036%205%2029.088%205%2020.562z%22/%3E%3Cpath%20fill=%22%231d1514%22%20d=%22M13%2020a1%201%200%200%201-1-1v-2a1%201%200%200%201%202%200v2a1%201%200%200%201-1%201zm10%200a1%201%200%200%201-1-1v-2a1%201%200%201%201%202%200v2a1%201%200%200%201-1%201z%22/%3E%3Cpath%20fill=%22%231d1514%22%20d=%22M10.8%2026.4C10.8%2023.9%2014.4%2022.6%2018%2024%2021.6%2022.6%2025.2%2023.9%2025.2%2026.4%2025.2%2027.4%2024.4%2027.7%2023.7%2027.1Q22.9%2028%2022.1%2027.2%2021.1%2028.1%2020.2%2027.2%2019.1%2028.2%2018%2027.3%2016.9%2028.2%2015.8%2027.2%2014.9%2028.1%2013.9%2027.2%2013.1%2028%2012.3%2027.1C11.6%2027.7%2010.8%2027.4%2010.8%2026.4Z%22/%3E%3Cpath%20fill=%22%231d1514%22%20d=%22M18%200c8.615%200%2014%206.358%2014%2011.656%200%205.298-1.077%207.417-2.154%205.298l-2.153-4.238s-6.462%200-8.615-2.12c0%200%203.23%206.358-3.231%200%200%200%201.077%204.239-5.385-1.06%200%200-3.23%202.12-4.308%207.417C5.855%2018.423%204%2016.954%204%2011.656%204%206.357%208.308%200%2018%200z%22/%3E%3C/svg%3E%3Csvg%20x=%2222.25%22%20y=%2228.25%22%20width=%2236%22%20height=%2236%22%20viewBox=%220%200%2036%2036%22%3E%3Cg%20transform=%22rotate%28-10%2018%2036%29%22%3E%3Cpath%20fill=%22%23ffc20e%22%20d=%22M8.40%2041C8.40%2029.84%206.0%2024.88%206.0%2016.20A12.0%2013.20%200%200%201%2030.0%2016.20C30.0%2024.88%2027.60%2029.84%2027.60%2041Z%22/%3E%3Crect%20x=%2211.28%22%20y=%226.12%22%20width=%2213.44%22%20height=%2211.02%22%20rx=%225.64%22%20ry=%224.63%22%20fill=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E%3C/svg%3E">
 <meta name="claude:search" content="A clickable prototype of a daily word puzzle: a 3x3 grid of picture tiles where players tap any two pictures and type the portmanteau they make, guided by a hint title. Real words found along the way are bonus words that earn free translations. Includes an edit mode for the board author. Bright red header, white tiles, gold sheen on solved tiles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
@@ -23,7 +24,6 @@ h1{font-size:clamp(34px,6vw,50px);line-height:1.05;margin:0;font-weight:700;lett
 .bt b{display:inline-flex;font:700 20px/1 "Space Mono",ui-monospace,monospace}.bt b{gap:3px}.bt b i{font-style:normal;display:grid;place-items:center;width:1.3em;height:1.55em;background:#fff;color:var(--red);border-radius:1px!important}.bt b i span{display:block;line-height:1;opacity:1;font-weight:700;font-size:inherit}.bt span:empty{display:none}.bt span{opacity:.8;font-weight:400;font-size:15px;display:block}
 main{max-width:calc(1000px + 2 * max(5vw,16px));margin:auto;padding:24px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:761px){header .in{container-type:inline-size}header .tl{margin-left:max(0px,((100cqw - 28px) * 1.1 / 2.1 - 460px) / 2)}}
 #grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:460px;width:100%;margin:0 auto}
 .t{aspect-ratio:1;border:0;border-radius:6px;background:var(--tile);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:16%;position:relative;transition:transform .12s}
 .t svg{width:100%;height:100%;pointer-events:none}
@@ -70,7 +70,7 @@ h1 .lc{display:inline-block;white-space:pre}
 .tv .tw:hover .tip,.tv .tw:focus .tip{display:block}
 .tv .ttl{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
 .tv .ttl .wd{margin:0 0 8px;text-align:center}
-.tv .ttl>.wd{position:relative;padding:12px 4px}.brk{position:absolute;height:7px;border:2px solid var(--ink);pointer-events:none}.brk.up{top:0;border-bottom:0}.brk.dn{bottom:0;border-top:0}.tv .lk2{position:relative}.tv .lk2 .tip{left:50%;right:auto;transform:translateX(-50%);width:min(320px,80vw);top:calc(100% + 6px)}
+.tv .ttl>.wd{position:relative;padding:12px 4px}.brk{position:absolute;height:7px;border:2px solid var(--ink);pointer-events:none}.brk.up{top:0;border-bottom:0}.brk.dn{bottom:0;border-top:0}.tsub{margin:-2px 0 10px}.tquit{display:block;width:100%;margin-top:12px;text-align:left;font-size:13px;line-height:1.35;min-height:0}.tv .lk2{position:relative}.tv .lk2 .tip{left:50%;right:auto;transform:translateX(-50%);width:min(320px,80vw);top:calc(100% + 6px)}
 .tv .lk2{font-size:16px;text-align:center;margin:8px 0 2px}
 .tv .eq.sm .tt{width:56px;height:56px;padding:9px;border-radius:5px}
 .tv .eq.sm .op,.tv .eq.sm .wd{height:56px}
@@ -164,14 +164,21 @@ details{margin-top:8px}
 summary{cursor:pointer;font-weight:500}
 ul{padding-left:20px;margin:8px 0}
 @media(prefers-reduced-motion:reduce){.t{transition:none}}
-.ck{display:flex!important;gap:6px;align-items:center;margin-top:8px}.ck{justify-content:flex-start}.ck input{width:16px!important;height:16px!important;min-height:0!important;flex:none;margin:0;padding:0;accent-color:var(--red)}#bonus .chip{border:2px solid var(--pin)}#bonus .chip.xtra{background:transparent}#bonus .chip.spent{border-color:#ece6e3}#bonus .chip.xtra.spent{background:transparent;border-color:#d6ccc8}@media(min-width:761px){main{padding-top:56px}}#lb{margin-top:16px}#lb h3{color:#fff;font-size:18px;margin:0 0 8px}
+.ck{display:flex!important;gap:6px;align-items:center;margin-top:8px}.ck{justify-content:flex-start}.ck input{width:16px!important;height:16px!important;min-height:0!important;flex:none;margin:0;padding:0;accent-color:var(--red)}#bonus .chip{border:2px solid var(--pin)}#bonus .chip.xtra{background:transparent}#bonus .chip.spent{border-color:#ece6e3}#bonus .chip.xtra.spent{background:transparent;border-color:#d6ccc8}@media(min-width:761px){main{padding-top:56px}}#mbody.tutm{display:flex;flex-direction:column}#mbody.tutm>.dots{margin-top:auto}#mbody.tutm #tnext{min-width:112px;justify-content:center;text-align:center}.cf.kh{border-radius:999px 999px 0 0!important;aspect-ratio:auto!important}.cf.kq{border-radius:100% 0 0 0!important}.cf.kr{border-radius:50%!important;background:transparent}.chip .hf{font-weight:800;margin-left:2px}#coach{max-width:460px;margin:14px auto 0;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:14px 16px 4px}#coach[hidden]{display:none}#coach p{margin:0 0 8px;line-height:1.45}#coach .ck2{font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}#coach .row{margin:12px 0 12px}#coach .lk{min-height:36px;padding:4px 0;font-size:14px}#coach .ptl{display:block;position:relative;padding:12px 0;margin-bottom:2px;font:700 19px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif}#coach .why{display:inline-block;position:relative;margin-left:4px;padding:0 7px;border:1.5px solid var(--ink);font-size:13px;font-weight:600;line-height:1.5;cursor:help}#coach .why:focus-visible{outline:2px solid var(--redd);outline-offset:2px}#coach .brk{border-width:3px;height:8px}#coach .why .tip{display:none;position:fixed;left:0;top:0;z-index:40;width:max-content;max-width:min(300px,calc(100vw - 32px));background:var(--ink);color:var(--bg);font-size:14px;font-weight:400;line-height:1.4;padding:8px 12px}#coach .why:hover .tip,#coach .why:focus .tip{display:block}#act .chip.hl{border-color:var(--ink)}#act .chip.hl b{font-weight:800}#cexit{display:block;max-width:460px;width:100%;margin:4px auto 0;text-align:left}#cexit[hidden]{display:none}#cexit.side{position:absolute;width:auto;max-width:none;margin:0;padding:0;min-height:0;line-height:1.2;white-space:nowrap}#coach b.c1{color:#e2231a}#coach b.c2{color:#ffc20e}#coach b.c3{color:#1e5bc6}#coach .sq3{display:inline-flex;align-items:flex-end;gap:2px;margin-left:4px;vertical-align:baseline}#coach .sq3 i{display:inline-block;width:var(--xh,1ex);height:var(--xh,1ex)}#coach .sq3 i:nth-child(1){background:#e2231a}#coach .sq3 i:nth-child(2){background:#ffc20e}#coach .sq3 i:nth-child(3){background:#1e5bc6}.t.cue,#trans.cue{outline:3px dashed var(--red);outline-offset:2px;animation:cue 1.1s ease-in-out infinite}@keyframes cue{50%{outline-offset:5px}}@media(prefers-reduced-motion:reduce){.t.cue,#trans.cue{animation:none}}
+#arg{max-width:460px;margin:10px auto 0;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:14px 16px}#arg[hidden]{display:none}#arg .ap{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:18px}#arg .ap .tt{width:40px;height:40px;border:2px solid var(--line);border-radius:5px;padding:6px;display:grid;place-items:center}#arg .ap svg{width:100%;height:100%}#arg .ap b{margin-left:4px}#arg .am{margin:0 0 10px;font-weight:500}#arg .seg{display:inline-flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin-bottom:10px}#arg .seg button{font:inherit;font-size:14px;font-weight:500;border:0;background:transparent;color:var(--ink);padding:6px 12px;min-height:36px;cursor:pointer}#arg .seg button[aria-checked=true]{background:var(--ink);color:var(--bg)}#arg .seg button:disabled{cursor:not-allowed;opacity:.5}#arg textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);resize:vertical;margin-bottom:10px}#arg textarea:focus{outline:none;border-color:var(--redd)}#arg textarea:disabled{opacity:.5;cursor:not-allowed}
+#msg{max-width:460px;margin-left:auto;margin-right:auto}#msg .ab{font-size:14px;min-height:0;padding:0;margin-left:10px;vertical-align:baseline;color:var(--mute)}
+.gvw{position:relative;display:inline-block;width:24px;height:24px;margin-left:6px;vertical-align:-6px;cursor:help;color:inherit}.gvw:focus-visible{outline:2px solid currentColor;outline-offset:2px}.gv{width:24px;height:24px;display:block;overflow:visible}.gv .gh{transform-box:view-box;transform-origin:4px 20px;transform:rotate(14deg)}.gvw.hit .gh{animation:gav .7s cubic-bezier(.6,0,.4,1) .15s both}.gvw.hit .gb{animation:gbk .7s linear .15s both}@keyframes gav{0%{transform:rotate(-30deg)}55%{transform:rotate(18deg)}70%{transform:rotate(12deg)}100%{transform:rotate(14deg)}}@keyframes gbk{0%,50%{transform:none}58%{transform:translateY(1px)}70%,100%{transform:none}}@media(prefers-reduced-motion:reduce){.gvw.hit .gh,.gvw.hit .gb{animation:none}}
+.gvw .tip{display:none;position:fixed;left:0;top:0;width:max-content;max-width:min(250px,75vw);background:var(--ink);color:var(--bg);font-size:14px;font-weight:400;line-height:1.4;padding:8px 12px;z-index:6;text-align:left}.gvw:hover .tip,.gvw:focus .tip{display:block}
+#wmiss .wl{margin:0 0 4px;font-weight:500}#wmiss ul{list-style:none;padding:0;margin:0 0 12px}#wmiss li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#wmiss .lk{color:#fff;min-height:36px;padding:4px 0;font-size:14px}#wmiss .ms{font-size:14px;opacity:.85}#wmiss s{opacity:.7}#win #arg{margin:0 0 12px;border-color:#fff}#win #arg .b{border-color:var(--ink);color:var(--ink)}#win #arg .b.p{background:var(--ink);color:var(--bg)}
+#mockr{max-width:460px;margin:10px auto 0;font-size:13px;color:var(--mute);border:1.5px dashed var(--line);padding:4px 10px}#mockr[hidden]{display:none}#mockr .lk{font-size:13px;min-height:32px;padding:2px 0;margin-left:8px}
+#enote{max-width:460px;margin:22px auto 0}#enote:empty{display:none}#enote h3{font-size:15px;margin:0 0 4px}#enote p{margin:0;color:var(--mute);font-size:15px;line-height:1.45;white-space:pre-line}
 #lbf[hidden]{display:none!important}#lbf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}#lbf input{background:#fff;border-color:#fff}#lbf input:focus{outline:none;border-color:var(--ink)}
 #lbl{list-style:none;margin:0;padding:0;background:#fff;color:var(--ink);border-radius:4px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:24px}#lbl:empty{display:none}
 #lbl li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;padding:6px 12px;font-size:15px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 #lbl li:first-child{border-top:0}#lbl li>span:nth-child(n+3){text-align:right}#lbl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 #lbl li.hd{font-size:12px;color:var(--mute);font-weight:500;padding-top:8px;padding-bottom:2px}#lbl li.me{background:var(--pin);font-weight:700}#lbl li.gap{display:block;text-align:center;color:var(--mute);padding:0}
 #lbm{margin:8px 0 0;font-size:14px;color:#fff}#lbm:empty{display:none}
-#mbody.tutm{display:flex;flex-direction:column}#mbody.tutm>.dots{margin-top:auto}#mbody.tutm #tnext{min-width:112px;justify-content:center;text-align:center}.cf.kh{border-radius:999px 999px 0 0!important;aspect-ratio:auto!important}.cf.kq{border-radius:100% 0 0 0!important}.cf.kr{border-radius:50%!important;background:transparent}.chip .hf{font-weight:800;margin-left:2px}</style>
+.ab,#wmiss [data-arg],#arg,#mockr,.edp{display:none!important}</style>
 </head>
 <body>
 <header><div class="in"><div class="tl"><h1 id="logo" aria-label="Port Man Toe">Port Man Toe</h1><button class="ib hi" id="info" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></button></div><p class="bt"><b id="bt"></b><span id="bs"></span></p></div></header>
@@ -180,9 +187,14 @@ ul{padding-left:20px;margin:8px 0}
   <div id="grid" role="grid" aria-label="Board"></div>
   <div id="act" aria-live="polite"></div>
   <p id="msg" role="status"></p>
+  <div id="arg" hidden=""></div>
+  <div id="coach" hidden="" aria-live="polite"></div>
+  <button class="lk" id="cexit" hidden="">Exit tutorial</button>
+  <div id="mockr" hidden=""></div>
+  <div id="enote"></div>
 </section>
 <section id="play">
-  <div id="win"><h2>Solved</h2><pre id="share"></pre><button class="b" id="copy">Copy result</button><div id="lb" hidden><h3>Leaderboard</h3><form id="lbf" hidden><input id="lbn" maxlength="16" autocomplete="nickname" placeholder="Your name" aria-label="Your name for the leaderboard"><button class="b">Post score</button></form><ol id="lbl" aria-label="Leaderboard"></ol><p id="lbm" role="status"></p></div></div>
+  <div id="win"><h2>Solved</h2><pre id="share"></pre><div id="wmiss"></div><button class="b" id="copy">Copy result</button><div id="lb" hidden><h3>Leaderboard</h3><form id="lbf" hidden><input id="lbn" maxlength="16" autocomplete="nickname" placeholder="Your name" aria-label="Your name for the leaderboard"><button class="b">Post score</button></form><ol id="lbl" aria-label="Leaderboard"></ol><p id="lbm" role="status"></p></div></div>
   <div class="sec"><h2 id="pt"></h2><div id="slots"></div></div>
   <p id="def" aria-live="polite"></p>
   <div class="sec" id="bsec"><h2>Dictionary <span class="muted" id="bn" style="font-weight:500;font-size:16px"></span></h2><div id="bonus"></div></div>
@@ -210,7 +222,7 @@ const ICON={
 infinity:'<path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/>',
 friend:U(-1.8,4.2,.65,1)+U(10.2,4.2,.65,1),
 endorse:'<g transform="translate(0 7) scale(.6)" stroke-width="1.75"><path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284"/><path d="M3 21h18"/></g><g transform="translate(11 1) scale(.55)" stroke-width="1.91"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></g>',
-torso:'<path d="M10 2.5v2.6C8 6.3 5.6 6.2 4.6 8.6l.9 6.4c.5 2.4 1 4.4.5 6.5h12c-.5-2.1 0-4.1.5-6.5l.9-6.4c-1-2.4-3.4-2.3-5.4-3.5V2.5Z"/><path d="M7.6 11.4q2.2 1.4 4.4 0q2.2 1.4 4.4 0"/><path d="M12 12.6v3.6"/>',
+torso:'<path d="M10 2.5v2.6C8 6.3 4.6 6.4 3.4 9C2.8 10.5 2.6 12.2 2.5 14.2q1.4.5 3 .4V15c.5 2.4 1 4.4.5 6.5h12c-.5-2.1 0-4.1.5-6.5v-.4q1.6.1 3-.4C21.4 12.2 21.2 10.5 20.6 9C19.4 6.4 16 6.3 14 5.1V2.5Z"/><path d="M7.6 11.4q2.2 1.4 4.4 0q2.2 1.4 4.4 0"/><path d="M12 12.6v3.6"/>',
 salt:'<path d="M8 9h8l1.2 11.3a1.5 1.5 0 0 1-1.5 1.7H8.3a1.5 1.5 0 0 1-1.5-1.7Z"/><path d="M8 9V7.4a4 3.6 0 0 1 8 0V9"/><circle cx="10.4" cy="5.6" r=".5" fill="currentColor" stroke="none"/><circle cx="12" cy="4.9" r=".5" fill="currentColor" stroke="none"/><circle cx="13.6" cy="5.6" r=".5" fill="currentColor" stroke="none"/><path d="M8.35 12.5h7.3"/>',
 knee:'<path d="M3.5 3h9a5 5 0 0 1 5 5v11.2l2.4.9a1.2 1.2 0 0 1 .8 1.1V22h-8.2V8.5H3.5"/><path d="M14.8 4.8a3.6 3.6 0 0 1 1.4 2.4"/>',
 ship:'<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',
@@ -236,7 +248,7 @@ load(CFG);renderLogo(CFG);
 let S,sel=[],trMode=false,trShown=null,shine={icons:[],until:0},flyK=null,flyB=null;
 const fresh=()=>({cv:CV,t0:Date.now(),tr:[],found:[],bonus:[],hints:0,free:0,miss:0,won:false});
 function say(t,c){const m=$('msg');m.textContent=t;m.className=c||'';if(t&&$('def'))$('def').innerHTML=''}
-function svg(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`}
+function svg(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||TICON[n]}</svg>`}
 const fg=c=>{const n=parseInt(c.slice(1),16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return l>.6?'var(--ink)':'#fff'};
 function centerBt(){const go=()=>{const cv=document.createElement('canvas').getContext('2d'),el=$('bt').querySelector('i');if(!el)return;const cs=getComputedStyle(el);cv.font=`700 ${cs.fontSize} "Space Mono",ui-monospace,monospace`;
   $('bt').querySelectorAll('i span').forEach(sp=>{const m=cv.measureText(sp.textContent),dx=-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2+m.width/2,dy=(m.fontBoundingBoxDescent-m.fontBoundingBoxAscent)/2-(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;sp.style.transform=`translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px)`})};
@@ -249,14 +261,15 @@ function fitSlots(){const sl=$('slots'),k=[...sl.children],bs=$('bsec');k.forEac
   const pl=$('play').getBoundingClientRect();$('def').style.top=($('grid').children[3].getBoundingClientRect().top-pl.top-.3*16)+'px';
   const h2=bs.querySelector('h2'),fs=parseFloat(getComputedStyle(h2).fontSize),d=$('grid').children[6].getBoundingClientRect().top-(h2.getBoundingClientRect().top+.205*fs);if(d>0)bs.style.marginTop=(d+Math.max(parseFloat(getComputedStyle($('pt').parentNode).marginBottom)||0,parseFloat(getComputedStyle(bs).marginTop)||0))+'px';
   const gb=$('grid').children[6].getBoundingClientRect().bottom-pl.top,dr=$('drow');dr.style.top=(gb-dr.offsetHeight)+'px';$('edit').parentNode.style.top=(gb+8)+'px'}
-addEventListener('resize',()=>fitSlots());
+function alignHead(){const h=document.querySelector('header .in'),g=$('grid');if(!h||!g)return;h.style.paddingLeft='';if(innerWidth<=760)return;const d=g.getBoundingClientRect().left-h.getBoundingClientRect().left;if(d>0)h.style.paddingLeft=d+'px'}
+addEventListener('resize',()=>{fitSlots();alignHead()});alignHead();
 const TW=t=>(S&&S.typed&&S.typed[t.k])||t.w;
 function showDef(k){const t=TARGETS.find(t=>t.k===k);if(!t||!t.d)return;$('msg').textContent='';$('def').innerHTML=`<b>${esc(TW(t))}</b>: ${esc(t.d)}`;fitSlots()}
 document.addEventListener('click',e=>{const el=e.target.closest('#slots .slot.f');if(el)showDef(el.dataset.k)});
 document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('#slots .slot.f');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showDef(el.dataset.k)}});
-function draw(){saveS();
+function draw(){saveS();advPR();
   $('grid').innerHTML=START.map((n,i)=>{const fw=TARGETS.filter(t=>S.found.includes(t.k)&&t.k.split('>').includes(n)).sort((a,b)=>S.found.indexOf(a.k)-S.found.indexOf(b.k));
-    const c=['t',sel.includes(i)?'s':'',trShown===i?'tr':''].join(' '),now=Date.now(),live=t=>shine.k===t.k&&now<shine.until,d=-(now-shine.start);
+    const c=['t',sel.includes(i)?'s':'',trShown===i?'tr':'',cueT().includes(n)&&!sel.includes(i)?'cue':''].join(' '),now=Date.now(),live=t=>shine.k===t.k&&now<shine.until,d=-(now-shine.start);
     const SPL=k=>`<span class="spl" style="left:${k}px;top:${k}px">${[['kc','#1e5bc6',-120],['kt','#e2231a',-80],['ks','#ffc20e',-45],['kc','#1f9e4a',-10],['kt','#1e5bc6',25],['ks','#e2231a',-150]].map(([q1,cc,a],q)=>`<i class="${q1}" style="--a:${a}deg;--r:${q%2?140:-120}deg;--dd:${12+q%3*4}px;background:${cc};animation-delay:${d+470+q*15}ms"></i>`).join('')}</span>`;
     const DRW=(t,w,o)=>`<span class="rg rv" style="inset:${o}px;border:${w}px solid ${t.c};animation-delay:${d}ms"></span>`;
     let st='',rg='';const f=fw[0];
@@ -269,7 +282,7 @@ function draw(){saveS();
   $('trans').setAttribute('aria-label',`Define, ${S.free} left`);
   $('trans').classList.toggle('p',trMode);$('tl').textContent=trMode?'Tap an icon…':'Define';$('trans').disabled=S.won||(!trMode&&!S.free&&!(sel.length===1&&S.tr.includes(START[sel[0]])));
   act();
-  if(S.won&&!flyK){$('win').classList.add('on');$('share').textContent=share();lbShow()}else $('win').classList.remove('on');
+  if(S.won&&!flyK&&!PR){$('win').classList.add('on');$('share').textContent=share();lbShow()}else $('win').classList.remove('on');coach();argDraw();
   fitSlots();
 }
 const BOOKF='<svg class="bk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7v13" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -325,7 +338,7 @@ function guess(raw){
   if(near){say('So close. One letter off.','bad');return}
   const bw=(BONUS[p]||[]).map(b=>b.replace(/[^a-z]/g,'')).find(b=>b===w);
   if(bw){if(S.bonus.includes(bw))say('Already in your Dictionary.');else{S.bonus.push(bw);S.free++;say('');flyB=bw;const ab=sel.slice();queueMicrotask(()=>flyBonus(bw,ab))}sel=[];draw();return}
-  S.miss++;say('Not on this board.','bad');draw();
+  S.miss++;(S.missed=S.missed||[]).push({w,k:START[sel[0]]+'>'+START[sel[1]]});say('Not on this board.','bad');argBtn(S.missed.length-1);draw();
 }
 
 function share(){const EM=CFG.emoji||{};const g=[0,3,6].map(r=>{const row=START.slice(r,r+3);return row.map(n=>EM[n]||'⬜').join('')+'   '+row.map(n=>S.tr.includes(n)?'🟨':'🟩').join('')}).join('\n');const nb=new Set(CFG.bonus.filter(b=>!b.x).map(b=>b.w.replace(/[^a-z]/g,''))).size;
@@ -338,7 +351,7 @@ $('grid').addEventListener('click',e=>{
   if(sel.includes(i))sel=sel.filter(x=>x!==i);else if(sel.length>=2)sel=[i];else sel.push(i);
   draw();if(sel.length===2&&$('wi'))$('wi').focus();
 });
-function defineTile(i){trMode=false;sel=[];trShown=i;if(!S.tr.includes(START[i])){S.tr.push(START[i]);S.free--;S.hints++}draw()}
+function defineTile(i){trMode=false;sel=[i];trShown=i;if(!S.tr.includes(START[i])){S.tr.push(START[i]);S.free--;S.hints++}draw()}
 $('trans').onclick=()=>{if(!trMode&&sel.length===1){defineTile(sel[0]);return}trMode=!trMode;trShown=null;sel=[];draw()};
 // ---------- rules + tutorial ----------
 const TICON={
@@ -347,40 +360,89 @@ rabbit:'<path d="M13 16a3 3 0 0 1 2.24 5"/><path d="M18 12h.01"/><path d="M18 21
 bitcoin:'<path d="M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"/>',
 music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
 crab:'<ellipse cx="12" cy="15" rx="5.5" ry="3.6"/><path d="M10 11.6 9.4 9.6"/><path d="M14 11.6l.6-2"/><circle cx="9.3" cy="9" r=".7" fill="currentColor" stroke="none"/><circle cx="14.7" cy="9" r=".7" fill="currentColor" stroke="none"/><path d="M7 13.4 4.6 10.4"/><path d="M4.6 10.4C2.6 9.6 2.4 6.6 4 5.2l1.4 2.4L6.6 6c1 1.8.4 3.9-2 4.4"/><path d="m17 13.4 2.4-3"/><path d="M19.4 10.4c2-.8 2.2-3.8.6-5.2l-1.4 2.4L17.4 6c-1 1.8-.4 3.9 2 4.4"/><path d="M6.8 16.2 3.6 17.4"/><path d="M7.4 17.8 4.6 20"/><path d="m17.2 16.2 3.2 1.2"/><path d="m16.6 17.8 2.8 2.2"/>',
-car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'};
+car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+watch:'<circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/>',
+key:'<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+apple:'<path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>'};
 const col=(n,w)=>`<span class="tc"><span class="tt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICON[n]}</svg></span>${w?`<span class="cap">${w}</span>`:''}</span>`;
 const OP=o=>`<span class="op">${o}</span>`;
 const TUT=[
- {h:'Every icon is a word',v:()=>col('music','note'),p:'Some icons could be more than one word. This one could also be <b>tune</b>, <b>music</b>, <b>melody</b>…'},
- {h:'Blend two icons',v:()=>'<span class="eq">'+col('rabbit','rabbit')+OP('+')+col('bitcoin','bitcoin')+OP('=')+'<span class="wd">rabbitcoin</span></span><span class="eq">'+col('crab','crab')+OP('+')+col('rabbit','rabbit')+OP('=')+'<span class="wd">crabbit</span></span>',p:'A <b>Portmantoe</b> is a made-up word that combines two icons by a shared sound: rabBIT + BITcoin, cRAB + RABbit.'},
+ {h:'The Goal of the Game',v:()=>'<span class="eq">'+col('rabbit','rabbit')+OP('+')+col('bitcoin','bitcoin')+OP('=')+'<span class="wd">rabbitcoin</span></span><span class="eq">'+col('crab','crab')+OP('+')+col('rabbit','rabbit')+OP('=')+'<span class="wd">crabbit</span></span>',sub:'Find the '+N+' clued <b>Portmantoes</b> to solve the board.',p:'A <b>Portmantoe</b> is a made-up word that combines two icons by a shared sound: rabBIT + BITcoin, cRAB + RABbit.'},
+ {h:'Every icon is a word',v:()=>col('music','note'),p:'Some icons can be read as more than one word. This one could also be <b>tune</b>, <b>music</b>, <b>melody</b>…'},
  {h:'The title of the board is the clue',v:()=>'<span class="ttl"><span class="wd"><span class="bw">Cancerous</span> <span class="bw">Carrots</span> are <span class="bw">Appreciated</span></span><span class="lk2"><b><span class="tw" tabindex="0">Cancerous<span class="tip" role="tooltip">In the zodiac, the crab represents the sign <b>Cancer</b>.</span></span> <span class="tw" tabindex="0">Carrots<span class="tip" role="tooltip">Rabbits are popularly depicted as loving <b>carrots</b>, in large part thanks to Bugs Bunny.</span></span></b></span><span class="eq sm">'+col('crab','crab')+OP('+')+col('rabbit','rabbit')+OP('=')+'<span class="wd">crabbit</span></span><span class="lk2"><b><span class="tw" tabindex="0">Carrots<span class="tip" role="tooltip">Rabbits are popularly depicted as loving <b>carrots</b>, in large part thanks to Bugs Bunny.</span></span> are <span class="tw" tabindex="0">Appreciated<span class="tip" role="tooltip">To <b>appreciate</b> means to increase in value over time. Unlike Bitcoin, recently…</span></span></b></span><span class="eq sm">'+col('rabbit','rabbit')+OP('+')+col('bitcoin','bitcoin')+OP('=')+'<span class="wd">rabbitcoin</span></span></span>',p:'<b>Each word</b> in the title represents one icon. It does not tell you which word the icon should be read as, merely which icon is involved in a Portmantoe pair.<br><br><b>Each Portmantoe pair</b> is clued by adjacent words in the title.<br><br>This title has 3 keywords (ignoring function words like <i>is</i>, <i>the</i>, <i>of</i>), so there are 3 Portmantoe icons, and thus 2 Portmantoe pairs.'},
  {h:'Real words populate the Dictionary',v:()=>col('car','car')+OP('+')+col('music','tune')+OP('=')+'<span class="wd">cartoon</span>',p:'Make real words by fusing any two icons. Just like Portmantoes, fusing works by sound, not spelling.'},
  {h:'Stuck? Define an icon',v:()=>col('music','')+`<span id="tr" style="max-width:200px">${['melody','music','note','song','tune'].map(w=>`<span class="chip">${w}</span>`).join('')}</span>`,p:'<b>Define</b> shows the words an icon could represent.<br>Each Define spends one word from your Dictionary. Unspent words are included in your score.'}];
-let tutI=null;
+let tutI=null,tutLock=false;
 function tutBrackets(){const w=$('mbody').querySelector('.ttl>.wd');if(!w)return;w.querySelectorAll('.brk').forEach(b=>b.remove());const t=[...w.querySelectorAll(':scope>.bw')];if(t.length<3)return;const o=w.getBoundingClientRect();
   const mk=(a,b,cl)=>{const r1=a.getBoundingClientRect(),r2=b.getBoundingClientRect();if(Math.abs(r1.top-r2.top)>2)return;const e=document.createElement('span');e.className='brk '+cl;e.setAttribute('aria-hidden','true');e.style.left=(r1.left-o.left-3)+'px';e.style.width=(r2.right-r1.left+6)+'px';w.appendChild(e)};
   mk(t[0],t[1],'up');mk(t[1],t[2],'dn')}
 function openModal(){$('modal').hidden=false;$('mclose').focus()}
-function closeModal(){$('modal').hidden=true;tutI=null;$('mbody').classList.remove('tutm');$('mbody').style.minHeight=''}
+function closeModal(){$('modal').hidden=true;tutI=null;tutLock=false;$('mclose').style.display='';$('mbody').classList.remove('tutm');$('mbody').style.minHeight=''}
 function showRules(){tutI=null;$('mbody').classList.remove('tutm');$('mbody').style.minHeight='';$('mbody').innerHTML=`<h2>How to play</h2><ul>
 <li>Every icon is a word. Some could be more than one.</li>
 <li>A <b>Portmantoe</b> is a made-up word that combines two icons by a shared sound (rabBIT + BITcoin = rabbitcoin).</li>
 <li>The title hints at every Portmantoe on the board. Tap two icons to guess. Find them all to solve the board.</li>
 <li>Real words you make by fusing two icons (car + tune = cartoon) populate your <b>Dictionary</b>. Fusing works by sound, not spelling.</li>
 <li><b>Define</b> shows the words an icon could represent. Each Define spends one word from your Dictionary. Unspent words are included in your score.</li></ul>
-<div class="row" style="margin-top:14px"><button class="b p" id="mtut">Tutorial</button></div>`;$('mtut').onclick=()=>showTut(0);openModal()}
-function tutHTML(i){const t=TUT[i],last=i===TUT.length-1;return `<h2>${t.h}</h2><div class="tv">${t.v()}</div><p>${t.p}</p><div class="dots">${TUT.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
-  <div class="row" style="justify-content:flex-end">${i?'<button class="b" id="tback">Back</button>':''}<button class="b p" id="tnext">${last?"Let's play":'Next'}</button></div>`}
+<div class="row" style="margin-top:14px"><button class="b" id="mfull">Full rules</button><button class="b p" id="mtut">Tutorial</button></div>`;$('mfull').onclick=()=>showTut(0);$('mtut').onclick=()=>{closeModal();startPractice()};openModal()}
+function tutHTML(i){const t=TUT[i],last=i===TUT.length-1;return `<h2>${t.h}</h2>${t.sub?`<p class="tsub">${t.sub}</p>`:''}<div class="tv">${t.v()}</div><p>${t.p}</p><div class="dots">${TUT.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+  <div class="row" style="justify-content:flex-end">${i?'<button class="b" id="tback">Back</button>':''}<button class="b p" id="tnext">${last?'Play tutorial':'Next'}</button></div>${tutLock?'<button class="lk tquit" id="tquit">I am an insane person who thinks I do not need to read the instructions. I accept all responsibility for the confusion that I am about to experience by exiting this tutorial.</button>':''}`}
 function showTut(i){const mb=$('mbody'),last=i===TUT.length-1;if(tutI===null){openModal();mb.classList.add('tutm');mb.style.minHeight='';let h=0;for(let j=0;j<TUT.length;j++){mb.innerHTML=tutHTML(j);h=Math.max(h,mb.offsetHeight)}mb.style.minHeight=h+'px'}
   tutI=i;mb.innerHTML=tutHTML(i);tutBrackets();if(document.fonts)document.fonts.ready.then(tutBrackets);
-  $('tnext').onclick=()=>last?closeModal():showTut(i+1);if($('tback'))$('tback').onclick=()=>showTut(i-1);
+  $('tnext').onclick=()=>last?(closeModal(),startPractice()):showTut(i+1);if($('tquit'))$('tquit').onclick=closeModal;$('mclose').style.display=tutLock?'none':'';if($('tback'))$('tback').onclick=()=>showTut(i-1);
   openModal();$('tnext').focus()}
 $('info').onclick=showRules;$('mclose').onclick=closeModal;
-$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').hidden)closeModal();else if(!document.body.classList.contains('editing')&&(sel.length||trShown!==null||trMode)){sel=[];trShown=null;trMode=false;draw()}});
-let seen=false;try{seen=localStorage.getItem('pmt-tutorial')==='1';localStorage.setItem('pmt-tutorial','1')}catch(e){}
-if(!seen)setTimeout(()=>showTut(0),300);
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!tutLock)closeModal()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').hidden){if(!tutLock)closeModal()}else if(!document.body.classList.contains('editing')&&(sel.length||trShown!==null||trMode)){sel=[];trShown=null;trMode=false;draw()}});
+let seen=false;try{seen=localStorage.getItem('pmt-welcome-2')==='1';localStorage.setItem('pmt-welcome-2','1')}catch(e){}
+function showWelcome(){tutI=null;tutLock=true;const mb=$('mbody');mb.classList.remove('tutm');mb.style.minHeight='';mb.innerHTML=`<h2 style="margin-right:0">Welcome to Port Man Toe</h2><p>You're gonna want to play through the tutorial.</p><div class="row" style="margin-top:14px"><button class="b p" id="wplay">Play tutorial</button></div><button class="lk tquit" id="wquit">I am an insane person who thinks I do not need to read the instructions. I accept all responsibility for the confusion that I am about to experience by exiting this tutorial.</button>`;$('mclose').style.display='none';$('wplay').onclick=()=>{closeModal();startPractice()};$('wquit').onclick=closeModal;openModal();$('wplay').focus()}
+if(!seen)setTimeout(showWelcome,300);
 
+
+// ---------- practice board (end of tutorial) ----------
+const PCFG={title:'Cancerous Carrots Appreciate Music',board:'#0',
+ read:{apple:['apple','fruit'],bitcoin:['bitcoin','coin','crypto','money'],car:['auto','car','vehicle'],crab:['crab','crustacean'],dog:['dog','paw','pet','puppy'],key:['key'],music:['melody','music','note','song','tone','tune'],rabbit:['bunny','hare','rabbit'],watch:['clock','time','watch']},
+ targets:[{w:'crabbit',k:'crab>rabbit',alt:[],d:'A rabbit that walks sideways and holds a grudge',c:'#e2231a',st:'solid',near:[]},{w:'rabbitcoin',k:'rabbit>bitcoin',alt:[],d:'A currency that keeps multiplying when no one is watching',c:'#ffc20e',st:'solid',near:[]},{w:'cryptone',k:'bitcoin>music',alt:[],d:'The notification tone that plays when your life savings disappears in a puff of poorly made decisions',c:'#1e5bc6',st:'solid',near:[]}],
+ bonus:[{w:'cartoon',k:'car>music'},{w:'carpet',k:'car>dog'},{w:'crabapple',k:'crab>apple'},{w:'keynote',k:'key>music'},{w:'watchdog',k:'watch>dog'}],
+ blends:[{w:'dogecoin',k:'dog>bitcoin'}],
+ start:['music','crab','key','dog','bitcoin','car','apple','watch','rabbit']};
+let PR=null;
+const PTTL='<span class="ptl"><span class="bw">Cancerous</span> <span class="bw">Carrots</span> <span class="bw">Appreciate</span> <span class="bw">Music</span></span>';
+const PTTL2=PTTL.replace('class="ptl"','class="ptl" data-only="2"');
+const PWHY='<span class="why" tabindex="0">Why?<span class="tip" role="tooltip">In the zodiac, the <b>crab</b> represents the sign <b>Cancer</b>.<br><br><b>Rabbits</b> are popularly depicted as loving <b>carrots</b>, in large part thanks to Bugs Bunny.</span></span>';
+const IDK=(a,b,w)=>`<span class="why" tabindex="0">idk just tell me<span class="tip" role="tooltip"><b>${a}</b> + <b>${b}</b> = <b>${w}</b></span></span>`;
+const PIDK3='<span class="why" tabindex="0">idk just tell me<span class="tip" role="tooltip"><b>crab</b> + <b>rabbit</b> = <b>crabbit</b></span></span>';
+const PIDK2='<span class="why" tabindex="0">idk just tell me<span class="tip" role="tooltip">If you\'re already stuck here, this game may not be for you.<br><br>I hear Wordle\'s still going.</span></span>';
+const PIDK='<span class="why" tabindex="0">idk just tell me<span class="tip" role="tooltip">To <b>appreciate</b> means to increase in value over time.<br><br>That points to the <b>bitcoin</b>.</span></span>';
+const PSTEPS=[
+ {cue:['crab','rabbit'],done:()=>S.found.includes('crab>rabbit'),t:PTTL+'Find all the hinted Portmantoes to solve the board. A Portmantoe is made by pairing two icons.<br><br>The board title always shows the number of Portmantoes, as well as hinting at which icons to pair. On this board, there\'s 3 Portmantoes<span class="sq3" aria-hidden="true"><i></i><i></i><i></i></span><br><br>Let\'s look at the first one. <b class="c1">Cancerous Carrots</b> points to the <b class="c1">crab</b> and the <b class="c1">rabbit</b>. Tap both of them. '+PWHY,t2:'Type the Portmantoe they make. '+PIDK3},
+ {cue:['car','music'],done:()=>S.bonus.includes('cartoon'),t:'Now a real word. The <b>car</b> and the <b>music note</b> can be read as <b>car</b> and <b>tune</b>. Tap both.',t2:'Type the real word they sound like. '+IDK('car','tune','cartoon')},
+ {cue:['dog'],btn:true,done:()=>S.tr.includes('dog'),t:'<b>cartoon</b> is in your Dictionary. Each Dictionary word pays for one Define. Tap <b>Define</b>, then the <b>dog</b>.',t3:'Now tap the <b>dog</b>.'},
+ {cue:['car','dog'],done:()=>S.bonus.includes('carpet'),t:'The <b>dog</b> can be read as <b>pet</b>. <b>Car</b> plus <b>pet</b> makes another real word.',t2:'Type the word. '+IDK('car','pet','carpet')},
+ {cue:['rabbit'],done:()=>S.found.includes('rabbit>bitcoin'),t:'<b class="c2">Carrots Appreciate</b>: Carrots is the <b class="c2">rabbit</b> again. Which icon does Appreciate point to? '+PIDK,t2:'Type the Portmantoe. '+IDK('rabbit','bitcoin','rabbitcoin')},
+ {cue:['bitcoin'],btn:true,done:()=>S.tr.includes('bitcoin'),t:'Last one: <b class="c3">Appreciate Music</b>.<br><br>On every board, there\'s one Portmantoe icon that has two different readings.<br><br>Since <b>rabbit</b> had the same reading for both pairs that it was a part of, that means the <b class="c3">Bitcoin</b> icon must have a different reading for its second pairing.<br><br>Use your Dictionary word to Define the <b class="c3">Bitcoin</b> icon and see its other possible readings.',t3:'Now tap the <b class="c3">bitcoin</b>.',nf:'Define spends a Dictionary word. Make another real word first.'},
+ {cue:['watch','dog'],done:()=>S.bonus.includes('watchdog'),t:'The <b class="c3">Bitcoin</b> icon can also be read as <b>coin</b>, <b>crypto</b>, or <b>money</b>.<br><br>Earn another Dictionary word. Try the <b>watch</b> and the <b>dog</b>.',t2:'Type the word. '+PIDK2},
+ {cue:['music'],btn:true,done:()=>S.tr.includes('music'),t:PTTL2+'Back to <b class="c3">Appreciate Music</b>: the <b class="c3">Bitcoin</b> icon and the <b class="c3">music note</b>. Define the <b class="c3">music note</b>.',t3:'Now tap the <b class="c3">music note</b>.',nf:'Define spends a Dictionary word. Make another real word first.'},
+ {cue:['bitcoin','music'],done:()=>S.won,t:'Select the <b class="c3">music note</b> and the <b class="c3">Bitcoin</b> icon to see if any of their readings cross over into a Portmantoe.',t2:'Type the Portmantoe. '+IDK('crypto','tone','cryptone'),hl:{crypto:'cryp<b>to</b>',tone:'<b>to</b>ne'}}];
+function advPR(){if(!PR)return;while(PR.step<PSTEPS.length-1&&PSTEPS[PR.step].done())PR.step++}
+function cueT(){if(!PR||S.won)return[];const st=PSTEPS[PR.step];if(st.btn&&!trMode)return[];return st.cue}
+function sqFit(){document.querySelectorAll('#coach .sq3').forEach(q=>{const cs=getComputedStyle(q.parentNode),cx=document.createElement('canvas').getContext('2d');cx.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cx.measureText('x');q.style.setProperty('--xh',m.actualBoundingBoxAscent.toFixed(2)+'px')})}
+function pBrackets(){sqFit();const w=document.querySelector('#coach .ptl');if(!w)return;w.querySelectorAll('.brk').forEach(b=>b.remove());w.style.whiteSpace='nowrap';w.style.fontSize='';let fs=19;while(w.scrollWidth>w.clientWidth+1&&fs>12){fs-=.5;w.style.fontSize=fs+'px'}const t=[...w.querySelectorAll('.bw')],o=w.getBoundingClientRect();
+  for(let i=0;i<t.length-1;i++){const r1=t[i].getBoundingClientRect(),r2=t[i+1].getBoundingClientRect();if(Math.abs(r1.top-r2.top)>2)continue;const e=document.createElement('span');e.className='brk '+(i%2?'dn':'up');e.setAttribute('aria-hidden','true');e.style.borderColor=(PCFG.targets[i]||{}).c||'';e.style.left=(r1.left-o.left+2)+'px';e.style.width=(r2.right-r1.left-4)+'px';if(w.dataset.only&&+w.dataset.only!==i)e.style.opacity='.15';w.appendChild(e)}}
+function placeTip(w){const tp=w.querySelector('.tip');if(!tp)return;tp.style.display='block';const r=w.getBoundingClientRect(),tw=tp.offsetWidth,th=tp.offsetHeight;let top=r.top-th-8;if(top<8)top=Math.min(r.bottom+8,innerHeight-th-8);tp.style.top=top+'px';tp.style.left=Math.max(8,Math.min(r.left+r.width/2-tw/2,document.documentElement.clientWidth-tw-8))+'px';tp.style.display=''}
+['mouseover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const w=e.target.closest&&e.target.closest('#coach .why, .gvw');if(w)placeTip(w)}));
+addEventListener('resize',()=>pBrackets());
+function placeExit(){const b=$('cexit');b.classList.remove('side');b.style.left=b.style.top='';if(b.hidden||innerWidth<=760)return;const g=$('grid').getBoundingClientRect();b.classList.add('side');const w=b.offsetWidth;if(g.left-w-24<8){b.classList.remove('side');return}b.style.left=(g.left+scrollX-w-24)+'px';b.style.top=(g.top+scrollY)+'px'}
+addEventListener('resize',()=>placeExit());
+function coach(){const el=$('coach'),cx=$('cexit');cx.hidden=!PR||S.won;cx.onclick=endPractice;placeExit();$('edit').parentNode.hidden=!!PR;$('trans').classList.remove('cue');if(!PR){el.hidden=true;el.innerHTML='';return}
+  if(S.won){if(flyK){el.hidden=true;return}el.hidden=false;el.innerHTML=`<p>Board solved. Wasn\'t that easy?</p><div class="row"><button class="b p" id="cgo">Play today's board</button></div>`;$('cgo').onclick=endPractice;return}
+  const st=PSTEPS[PR.step],on=sel.map(i=>START[i]);let t=st.t;
+  if(st.btn){if(trMode)t=st.t3;else if(!S.free)t=st.nf||'Define spends a Dictionary word. Make another real word first, then tap <b>Define</b> and the <b>dog</b>.';$('trans').classList.toggle('cue',!trMode&&!!S.free)}
+  else if(st.t2&&sel.length===2&&st.cue.every(n=>on.includes(n)))t=st.t2;
+  el.hidden=false;el.innerHTML=`<p>${t}</p>`;if(st.hl&&sel.length===2&&st.cue.every(n=>on.includes(n)))document.querySelectorAll('#act .chip').forEach(c=>{const h=st.hl[c.textContent];if(h){c.classList.add('hl');c.innerHTML=h}});pBrackets();if(document.fonts)document.fonts.ready.then(pBrackets)}
+function resetUI(){sel=[];trMode=false;trShown=null;say('');$('def').innerHTML=''}
+function startPractice(){if(!PR)PR={real:S};PR.step=0;load(PCFG);S=fresh();S.cv=-1;resetUI();draw();scrollTo({top:0})}
+function endPractice(){if(!PR)return;S=PR.real;PR=null;load(CFG);resetUI();draw();scrollTo({top:0})}
 
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(share());$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked: select the text above'}};
 
@@ -430,6 +492,7 @@ function pairSel(o,i,pre){const[x,y]=o.k.split('>');return `<div class="g2"><div
 function renderEd(){
   $('edf').innerHTML=`<label for="e-title">Board title</label><input id="e-title" data-f="title" value="${esc(E.title)}">
   <label for="e-board">Board label</label><input id="e-board" data-f="board" value="${esc(E.board)}">
+  <label for="e-note">Editor's note (shown at the bottom of the board, about the previous board)</label><input id="e-note" data-f="note" value="${esc(E.note||'')}">
   <h3>Emoji and Translate words</h3><p class="muted">The emoji stands for the icon in the shared result. Translate words are comma-separated, as many as you like. Shown to players in alphabetical order.</p>
   ${NAMES.map(n=>`<div class="er">${svg(n)}<input aria-label="${n} emoji" data-f="emo" data-n="${n}" value="${esc((E.emoji||{})[n]||'')}" style="text-align:center"><input aria-label="${n} translate words" data-f="read" data-n="${n}" value="${esc(E.read[n].slice().sort((a,b)=>a.localeCompare(b)).join(', '))}"></div>`).join('')}
   <h3>Portmantoes</h3><p class="muted">Finding all of these solves the board. Icon order doesn't matter.</p>
@@ -459,7 +522,7 @@ function renderEd(){
 }
 $('edf').addEventListener('input',e=>{const el=e.target,f=el.dataset.f;if(!f)return;const i=+el.dataset.i,v=el.value;
   const setK=(o,side)=>{const p=o.k.split('>');p[side]=v;o.k=p.join('>')};
-  ({emo:()=>{E.emoji=E.emoji||{};E.emoji[el.dataset.n]=v.trim()},title:()=>E.title=v,board:()=>E.board=v,read:()=>E.read[el.dataset.n]=v.split(',').map(x=>x.trim()).filter(Boolean),
+  ({emo:()=>{E.emoji=E.emoji||{};E.emoji[el.dataset.n]=v.trim()},title:()=>E.title=v,board:()=>E.board=v,note:()=>E.note=v,read:()=>E.read[el.dataset.n]=v.split(',').map(x=>x.trim()).filter(Boolean),
     tw:()=>E.targets[i].w=v,ta:()=>E.targets[i].alt=v.split(',').map(x=>x.trim()).filter(Boolean),td:()=>E.targets[i].d=v,tn:()=>E.targets[i].near=v.split(',').map(x=>x.trim()).filter(Boolean),
     t1:()=>setK(E.targets[i],0),t2:()=>setK(E.targets[i],1),
     tk:()=>{E.targets[i].c=v;const sw=el.parentNode.querySelector('.sw');if(sw)sw.style.background=v},ts:()=>E.targets[i].st=v,
@@ -475,7 +538,7 @@ function openEd(){E=JSON.parse(JSON.stringify(CFG));if(!E.kern||E.kern.length!==
 function closeEd(){E=null;renderLogo(CFG);document.body.classList.remove('editing');$('play').hidden=false;$('ed').hidden=true;draw()}
 function edOut(){const c=JSON.parse(JSON.stringify(E));
   for(const k in c.read)c.read[k].sort((a,b)=>a.localeCompare(b));
-  c.title=c.title.trim()||'Untitled';c.board=c.board.trim()||'Board';
+  c.title=c.title.trim()||'Untitled';c.note=(c.note||'').trim();if(!c.note)delete c.note;c.board=c.board.trim()||'Board';
   c.targets=c.targets.map(t=>({...t,w:clean(t.w),alt:t.alt.map(clean).filter(Boolean),near:(t.near||[]).map(clean).filter(Boolean)})).filter(t=>t.w);c.blends=(c.blends||[]).map(t=>({...t,w:clean(t.w)})).filter(t=>t.w);
   c.bonus=c.bonus.map(t=>({...t,w:clean(t.w)})).filter(t=>t.w);return c}
 $('edit').onclick=openEd;$('ecancel').onclick=closeEd;
@@ -489,14 +552,40 @@ $('esave').onclick=async()=>{const c=edOut();const m=$('emsg');
   try{const art=await window.claude?.use?.('artifact');if(!art){m.textContent='Saving is not available in this view. Use Copy board data instead.';return}
     await art.publish(html);m.textContent='Saved. The board reloads with your changes.'}
   catch(e){const r=String(e&&(e.code||e.message)||e);m.textContent=/not_writer|not_granted/.test(r)?'Only the board owner can save changes.':/conflict/.test(r)?'Someone else saved first. The page will reload with their version.':'Could not save: '+r}};
-window.claude?.hot?.snapshot?.(()=>S);
+// ---------- argue my case (prototype: rulings mocked here; live version talks to the Worker) ----------
+let gvNew=false;
+const GAVEL='<svg class="gv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="gh"><path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3L11 9.999"/><path d="M15.973 4.027 9.997 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></g><path class="gb" d="M14.5 22.5h8"/></svg>';
+const gavelHTML=()=>{const h=gvNew;gvNew=false;return `<span class="gvw${h?' hit':''}" tabindex="0" aria-label="Made your case and won. Convinced the editor you were right.">${GAVEL}<span class="tip" role="tooltip">Made your case and won. Convinced the editor you were right.</span></span>`};
+function argBtn(i){return;const b=document.createElement('button');b.className='lk ab';b.textContent='File an appeal';b.onclick=()=>openArg(i);$('msg').appendChild(b)}
+function openArg(i,host){const a=$('arg'),m=(S.missed||[])[i];if(!m)return;(host||$('msg')).after(a);a.hidden=false;const done=!!S.appeal,[x,y]=m.k.split('>');let claim='word';
+  a.innerHTML=`<div class="ap"><span class="tt">${svg(x)}</span><span class="tt">${svg(y)}</span><b>${esc(m.w)}</b></div>${done?`<p class="am">You've already submitted an appeal for this board. Maybe go for a walk or make a cup of tea.</p>`:''}<div class="seg" role="radiogroup" aria-label="Your claim"><button type="button" role="radio" aria-checked="true" data-c="word"${done?' disabled':''}>Dictionary word</button><button type="button" role="radio" aria-checked="false" data-c="pmt"${done?' disabled':''}>Portmantoe</button></div><textarea id="at" maxlength="300" rows="3" placeholder="Make your case." aria-label="Your case"${done?' disabled':''}></textarea><div class="row">${done?'':'<button class="b p" id="asend" disabled>Send to the editor</button>'}<button class="b" id="acancel">${done?'Close':'Cancel'}</button></div>`;
+  a.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{claim=b.dataset.c;a.querySelectorAll('.seg button').forEach(o=>o.setAttribute('aria-checked',String(o===b)))});
+  $('acancel').onclick=closeArg;
+  if(!done){$('at').oninput=()=>{$('asend').disabled=!$('at').value.trim()};$('at').focus();
+    $('asend').onclick=()=>{S.appeal={w:m.w,k:m.k,claim,text:$('at').value.trim().slice(0,300),st:'pending'};closeArg();say('Appeal submitted. The editor will review your case and quite probably disagree, at which point he will be right and you will be wrong. Should your appeal be approved, your score will be adjusted, the leaderboard shall be updated accordingly, and you shall be awarded a mark of recognition. Thank you for taking part in our beautiful legal system.');draw()}}}
+function closeArg(){const a=$('arg');a.hidden=true;a.innerHTML='';$('msg').after(a)}
+function applyAppeal(ap){const w=ap.w,p=pk(ap.k);
+  if(ap.claim==='word'){if(!CFG.bonus.some(b=>pk(b.k)===p&&clean(b.w)===w))CFG.bonus.push({w,k:ap.k})}
+  else{const t=CFG.targets.find(t=>pk(t.k)===p);if(t){if(t.w!==w&&!t.alt.includes(w))t.alt.push(w)}else if(!(CFG.blends=CFG.blends||[]).some(b=>pk(b.k)===p&&clean(b.w)===w))CFG.blends.push({w,k:ap.k})}
+  load(CFG)}
+function rule(ok){const ap=S.appeal;if(!ap||ap.st!=='pending')return;ap.st=ok?'allowed':'denied';
+  if(ok){S.miss=Math.max(0,S.miss-1);applyAppeal(ap);if(ap.claim==='word'&&!S.bonus.includes(ap.w)){S.bonus.push(ap.w);S.free++}gvNew=true;say(`The editor agreed: ${ap.w}.`,'good');$('msg').insertAdjacentHTML('beforeend',gavelHTML());gvNew=true}
+  else say(`The editor wasn't convinced: ${ap.w}.`);
+  draw()}
+function argDraw(){const mr=$('mockr');if(mr){const has=!PR&&!!S.appeal,p=has&&S.appeal.st==='pending';mr.hidden=!has;mr.innerHTML=has?`Prototype only.${p?' Rule as the editor:<button class="lk" id="rok">Allow</button><button class="lk" id="rno">Deny</button>':''}<button class="lk" id="rrs">Reset appeal</button>`:'';if(p){$('rok').onclick=()=>rule(true);$('rno').onclick=()=>rule(false)}if(has)$('rrs').onclick=()=>{S.appeal=null;closeArg();say('');draw()}}
+  const en=$('enote');if(en){const t=!PR&&(CFG.note||'').trim();en.innerHTML=t?`<h3>Editor's note</h3><p>${esc(t)}</p>`:''}
+  const el=$('wmiss');if(!el)return;if($('arg').parentNode===$('win'))return;const ms=S.missed||[],ap=S.appeal;
+  if(PR||(!ms.length&&!S.miss)){el.innerHTML='';return}
+  el.innerHTML=`<p class="wl">Misses ${S.miss}${ap&&ap.st==='allowed'?gavelHTML():''}</p>${ms.length?`<ul>${ms.map((m,i)=>{const mine=ap&&ap.w===m.w&&ap.k===m.k;return `<li>${mine&&ap.st==='allowed'?`<s>${esc(m.w)}</s>`:`<b>${esc(m.w)}</b>`}${mine?`<span class="ms">${ap.st==='pending'?'Appeal submitted':ap.st==='allowed'?'Allowed':'Not convinced'}</span>`:`<button class="lk" data-arg="${i}">File an appeal</button>`}</li>`}).join('')}</ul>`:''}`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#wmiss [data-arg]');if(b)openArg(+b.dataset.arg,$('wmiss'))});
+window.claude?.hot?.snapshot?.(()=>PR?PR.real:S);
 const SK='pmt-state-'+CFG.board;
-function saveS(){if(S&&!E)try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+function saveS(){if(S&&!E&&!PR)try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
 function loadS(){let d;try{d=JSON.parse(localStorage.getItem(SK))}catch(e){return null}if(!d||!Array.isArray(d.found))return null;
   const tk=TARGETS.map(t=>t.k),bw=new Set(CFG.bonus.map(b=>b.w.replace(/[^a-z]/g,'')));
   d.found=d.found.filter(k=>tk.includes(k));d.bonus=(d.bonus||[]).filter(w=>bw.has(w));d.tr=(d.tr||[]).filter(n=>NAMES.includes(n));
   d.hints=d.tr.length;d.free=d.bonus.length-d.hints;d.won=d.found.length===N;d.cv=CV;return {...fresh(),...d}}
-const start=d=>{S=d&&d.found&&d.cv===CV?d:(loadS()||fresh());draw()};
+const start=d=>{S=d&&d.found&&d.cv===CV?d:(loadS()||fresh());if(S.appeal&&S.appeal.st==='allowed')applyAppeal(S.appeal);draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script></body></html>
