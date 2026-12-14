@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Port Man Toe · Appeals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff7f2;--ink:#1d1514;--red:#e5392b;--redd:#c42b1f;--line:#ead7cf;--mute:#6d5a55;--ok:#1f7a4d}
+*{box-sizing:border-box;border-radius:1.5px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:18px max(5vw,16px)}
+header .in{max-width:760px;margin:auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font:700 28px/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em}
+header a{color:#fff;font-size:14px}
+main{max-width:760px;margin:auto;padding:20px max(5vw,16px) 60px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-weight:500;min-height:40px;padding:6px 14px;border-radius:6px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.p{background:var(--ink);color:var(--bg)}
+button.ok{border-color:var(--ok);color:var(--ok)}button.ok.p{background:var(--ok);color:#fff}
+button.no{border-color:var(--redd);color:var(--redd)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--redd);outline-offset:2px}
+.lk{border:0;padding:4px 0;min-height:0;text-decoration:underline;color:var(--mute);font-size:14px}
+input,select{font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);min-height:40px}
+.ct{min-width:22px;height:22px;padding:0 6px;border-radius:6px;background:var(--ink);color:var(--bg);display:inline-grid;place-items:center;font-size:13px;font-weight:700}
+.p .ct{background:var(--bg);color:var(--ink)}
+.grp{background:#fff;border:2px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:14px}
+.gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tt{width:44px;height:44px;border:2px solid var(--line);border-radius:5px;padding:6px;display:grid;place-items:center;flex:none}
+.tt svg{width:100%;height:100%}.tt.nm{width:auto;padding:4px 8px;font-size:13px;color:var(--mute)}
+.wd{font-size:20px;font-weight:700;margin-left:4px}
+.meta{color:var(--mute);font-size:14px}
+.claim{font-size:13px;font-weight:600;padding:1px 8px;border:1.5px solid var(--ink);border-radius:6px}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute)}
+.case{border-top:1.5px solid var(--line);margin-top:12px;padding-top:10px}
+.case p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.case .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.st{font-size:13px;font-weight:600}.st.allowed{color:var(--ok)}.st.denied{color:var(--redd)}
+#msg{min-height:24px;font-weight:500}#msg.bad{color:var(--redd)}#msg.good{color:var(--ok)}
+.empty{color:var(--mute)}
+#gate{max-width:420px}#gate form{display:flex;gap:8px;flex-wrap:wrap}#gate input{flex:1 1 200px}
+.tag{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Appeals</h1><a href="../">Port Man Toe</a></div></header>
+<main>
+<section id="gate" hidden>
+  <p>Enter the editor key.</p>
+  <form id="kf"><input id="key" type="password" autocomplete="current-password" aria-label="Editor key" placeholder="Editor key"><button class="p">Unlock</button></form>
+</section>
+<section id="app" hidden>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-p" aria-selected="true">Pending <span class="ct" id="np">0</span></button>
+    <button role="tab" id="t-d" aria-selected="false">Decided</button>
+    <button class="lk" id="rf">Refresh</button>
+    <button class="lk" id="lo">Forget key</button>
+  </div>
+  <p id="msg" role="status"></p>
+  <div id="list"></div>
+</section>
+</main>
+<script>
+{
+const API='https://pmt-leaderboard.liavlewitt.workers.dev';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pk=k=>k.split('>').slice().sort().join('+');
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+// Icons: read from the live game so new icons show up here too; this copy is the fallback.
+const U=(x,y,s,sm)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke-width="${(1.05/s).toFixed(2)}"><circle cx="12" cy="7" r="4"/><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>${sm?'<path d="M10.4 8.3q1.6 1.2 3.2 0"/>':''}</g>`;
+const ICON={
+infinity:'<path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/>',
+friend:U(-1.8,4.2,.65,1)+U(10.2,4.2,.65,1),
+endorse:'<g transform="translate(0 7) scale(.6)" stroke-width="1.75"><path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284"/><path d="M3 21h18"/></g><g transform="translate(11 1) scale(.55)" stroke-width="1.91"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></g>',
+torso:'<path d="M10 2.5v2.6C8 6.3 4.6 6.4 3.4 9C2.8 10.5 2.6 12.2 2.5 14.2q1.4.5 3 .4V15c.5 2.4 1 4.4.5 6.5h12c-.5-2.1 0-4.1.5-6.5v-.4q1.6.1 3-.4C21.4 12.2 21.2 10.5 20.6 9C19.4 6.4 16 6.3 14 5.1V2.5Z"/><path d="M7.6 11.4q2.2 1.4 4.4 0q2.2 1.4 4.4 0"/><path d="M12 12.6v3.6"/>',
+salt:'<path d="M8 9h8l1.2 11.3a1.5 1.5 0 0 1-1.5 1.7H8.3a1.5 1.5 0 0 1-1.5-1.7Z"/><path d="M8 9V7.4a4 3.6 0 0 1 8 0V9"/><circle cx="10.4" cy="5.6" r=".5" fill="currentColor" stroke="none"/><circle cx="12" cy="4.9" r=".5" fill="currentColor" stroke="none"/><circle cx="13.6" cy="5.6" r=".5" fill="currentColor" stroke="none"/><path d="M8.35 12.5h7.3"/>',
+knee:'<path d="M3.5 3h9a5 5 0 0 1 5 5v11.2l2.4.9a1.2 1.2 0 0 1 .8 1.1V22h-8.2V8.5H3.5"/><path d="M14.8 4.8a3.6 3.6 0 0 1 1.4 2.4"/>',
+ship:'<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',
+bee:'<ellipse cx="13" cy="14.5" rx="6" ry="4"/><circle cx="5.2" cy="14.5" r="2"/><path d="M11 10.7v7.6"/><path d="M14.5 10.6v7.8"/><path d="M19 14.5h2"/><ellipse cx="11" cy="7.4" rx="2.2" ry="3.4" transform="rotate(-22 11 7.4)"/><ellipse cx="15.2" cy="7.6" rx="2" ry="3" transform="rotate(22 15.2 7.6)"/><path d="M4.6 12.6Q4 10.4 2.4 9.8"/>',
+leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>'};
+let ICONS=ICON,CFG=null,tab='pending',rows=[];
+async function loadGame(){try{const h=await (await fetch('../',{cache:'no-store'})).text();
+  const c=h.match(/<script type="application\/json" id="cfg">([\s\S]*?)<\/script>/);if(c)CFG=JSON.parse(c[1]);
+  const u=h.match(/const U=\(x,y,s,sm\)=>[^\n]*\n/),i=h.match(/const ICON=\{[\s\S]*?\};\n/);
+  if(u&&i)ICONS=new Function(u[0]+i[0]+'return ICON;')()}catch(e){}}
+const svg=n=>ICONS[n]?`<span class="tt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg></span>`:`<span class="tt nm">${esc(n)}</span>`;
+const say=(t,c)=>{$('msg').textContent=t;$('msg').className=c||''};
+const key=()=>LS('pmt-editor-key')||'';
+async function api(path,body){const r=await fetch(API+path,{method:body?'POST':'GET',headers:{'X-Editor-Key':key(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));if(r.status===401){LS('pmt-editor-key',null);gate('That key did not work.');throw new Error('key')}if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+function gate(m){$('app').hidden=true;$('gate').hidden=false;if(m)$('gate').querySelector('p').textContent=m;$('key').focus()}
+$('kf').onsubmit=e=>{e.preventDefault();const k=$('key').value.trim();if(!k)return;LS('pmt-editor-key',k);$('key').value='';start()};
+$('lo').onclick=()=>{LS('pmt-editor-key',null);gate('Enter the editor key.')};
+$('rf').onclick=()=>load();
+$('t-p').onclick=()=>{tab='pending';load()};$('t-d').onclick=()=>{tab='decided';load()};
+const isTarget=(board,pair)=>!!(CFG&&CFG.board===board&&CFG.targets.some(t=>pk(t.k)===pk(pair)));
+const defAs=g=>g.claim==='word'?'dict':isTarget(g.board,g.pair)?'variant':'blend';
+const AS=[['dict','Dictionary word'],['variant','Portmantoe (counts for the clued pair)'],['blend','Other blend (no miss, not on the list)']];
+const when=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+function groups(){const m=new Map();for(const r of rows){const k=[r.board,r.word,pk(r.pair),tab==='decided'?r.status+(r.as||''):''].join('|');if(!m.has(k))m.set(k,{board:r.board,word:r.word,pair:r.pair,claim:r.claim,status:r.status,as:r.as,cases:[]});m.get(k).cases.push(r)}return [...m.values()]}
+function render(){$('t-p').classList.toggle('p',tab==='pending');$('t-d').classList.toggle('p',tab==='decided');$('t-p').setAttribute('aria-selected',tab==='pending');$('t-d').setAttribute('aria-selected',tab==='decided');
+  const gs=groups();if(tab==='pending')$('np').textContent=rows.length;
+  if(!gs.length){$('list').innerHTML=`<p class="empty">${tab==='pending'?'No appeals waiting.':'No rulings yet.'}</p>`;return}
+  $('list').innerHTML=gs.map((g,gi)=>{const [a,b]=g.pair.split('>'),n=g.cases.length,claims=[...new Set(g.cases.map(c=>c.claim))];
+    const sel=`<select data-as="${gi}" aria-label="Allow as">${AS.filter(([v])=>v!=='variant'||isTarget(g.board,g.pair)||!CFG||CFG.board!==g.board).map(([v,l])=>`<option value="${v}"${v===(g.as||defAs(g))?' selected':''}>${l}</option>`).join('')}</select>`;
+    const ctl=tab==='pending'
+      ?`<div class="ctl"><label>Allow as</label>${sel}<button class="ok p" data-rule="allowed" data-g="${gi}">${n>1?'Allow all':'Allow'}</button><button class="no" data-rule="denied" data-g="${gi}">${n>1?'Deny all':'Deny'}</button></div>`
+      :`<div class="ctl"><span class="st ${g.status}">${g.status==='allowed'?'Allowed as '+(AS.find(x=>x[0]===g.as)||['',g.as])[1].replace(/ \(.*/,''):'Denied'}</span>${g.status==='allowed'?`<button class="no" data-rule="denied" data-g="${gi}">Change to deny</button>`:`<label>Allow as</label>${sel}<button class="ok" data-rule="allowed" data-g="${gi}">Change to allow</button>`}<button data-rule="pending" data-g="${gi}">Back to pending</button></div>`;
+    return `<div class="grp"><div class="gh">${svg(a)}${svg(b)}<span class="wd">${esc(g.word)}</span>${claims.map(c=>`<span class="claim">${c==='word'?'Dictionary word':'Portmantoe'}</span>`).join('')}</div>
+      <div class="meta">Board ${esc(g.board)}${CFG&&CFG.board===g.board?' · '+esc(CFG.title):''} · ${n} ${n>1?'cases':'case'}</div>${ctl}
+      ${g.cases.map(c=>`<div class="case"><p>${esc(c.text)}</p><div class="row"><span class="meta">${c.name?esc(c.name)+' · ':''}${when(c.created_at)}${tab==='decided'&&c.ruled_at?' · ruled '+when(c.ruled_at):''}</span>${n>1&&tab==='pending'?`<button class="lk" data-one="allowed" data-id="${c.id}" data-g="${gi}">Allow this one</button><button class="lk" data-one="denied" data-id="${c.id}" data-g="${gi}">Deny this one</button>`:''}</div></div>`).join('')}</div>`}).join('');
+  $('list').onclick=async e=>{const b=e.target.closest('[data-rule],[data-one]');if(!b)return;const g=gs[+b.dataset.g],st=b.dataset.rule||b.dataset.one;
+    const ids=b.dataset.one?[+b.dataset.id]:g.cases.map(c=>c.id),as=st==='allowed'?$('list').querySelector(`[data-as="${b.dataset.g}"]`).value:null;
+    $('list').querySelectorAll('button').forEach(x=>x.disabled=true);
+    try{await api('/editor/rule',{ids,status:st,as});say(`${g.word}: ${st==='allowed'?'allowed':st==='denied'?'denied':'back to pending'}${ids.length>1?' ('+ids.length+' cases)':''}.`,'good');await load(true)}
+    catch(err){if(err.message!=='key'){say('Could not save: '+err.message,'bad');render()}}}}
+async function load(keepMsg){if(!keepMsg)say('');$('list').innerHTML='<p class="empty">Loading…</p>';
+  try{rows=await api('/editor/appeals?status='+tab);if(tab==='decided'){const p=await api('/editor/appeals?status=pending');$('np').textContent=p.length}render()}
+  catch(e){if(e.message!=='key'){$('list').innerHTML='';say('Could not load appeals: '+e.message,'bad')}}}
+async function start(){if(!key())return gate();$('gate').hidden=true;$('app').hidden=false;await load()}
+loadGame().then(start);
+}
+</script>
+</body></html>
