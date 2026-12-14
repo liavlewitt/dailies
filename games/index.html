@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games · domtads</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Domtads Garamond";src:url(/domtads/fonts/domtads-garamond-condensed.woff2) format("woff2");font-weight:400;font-display:block}
+:root{color-scheme:light only}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff!important;color:#000!important}
+body{font-family:"Domtads Garamond","Apple Garamond","ITC Garamond",Garamond,Georgia,serif;-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;align-items:center;padding:0 20px 64px}
+header{display:flex;justify-content:center;width:100%;padding:28px 0 14px}
+.home{display:block;position:relative;width:44px;height:44px}
+.spin{position:absolute;inset:0;animation:spin 120s linear infinite}
+.spin img{position:absolute;display:block}
+.globe{left:0;top:0;width:44px;height:44px;z-index:2}
+.ring{left:-9.867px;top:-10.025px;width:63.95px;height:64.2px}
+.cover{position:absolute;left:-9.867px;top:-10.025px;width:63.95px;height:64.2px;display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(16,1fr);z-index:1}
+.cover i{background:#fff;margin:-.25px;transition:opacity 0s linear var(--d)}
+.home:hover .cover i,.home:focus-visible .cover i{opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+ul{list-style:none;margin:clamp(32px,7svh,64px) 0 0;padding:0;width:min(100%,420px)}
+li{border-top:1px solid #000}
+li:last-child{border-bottom:1px solid #000}
+.row{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 2px 14px;text-decoration:none;color:#000!important;cursor:pointer}
+.row.off{color:#a3a3a3!important;cursor:default}
+.who{position:relative;display:flex;align-items:center;min-width:0}
+.logo{position:absolute;pointer-events:none;left:0;top:50%;width:38px;height:38px;margin-top:-19px;object-fit:contain;opacity:0;transform:translateX(-50px);transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .32s ease}
+.txt{display:block;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.nm{display:block;font-size:clamp(30px,7.6vw,40px);line-height:1;letter-spacing:-.01em}
+.cs{display:block;font:500 11px/1 "IBM Plex Mono",Menlo,monospace;margin-top:6px}
+.tag{font:500 12px/1 "IBM Plex Mono",Menlo,monospace;white-space:nowrap}
+.row:hover .txt,.row:focus-visible .txt,.row.tap .txt{transform:translateX(50px)}
+.row:hover .logo,.row:focus-visible .logo,.row.tap .logo{opacity:1;transform:none}
+.off .logo{filter:grayscale(1);opacity:0}
+.row.off:hover .logo,.row.off.tap .logo{opacity:.4}
+</style>
+</head>
+<body>
+<header><a class="home" href="/" aria-label="Home"><span class="spin"><img class="ring" src="/domtads/assets/domtads-globe-ring.svg" alt=""><span class="cover" id="cover"></span><img class="globe" src="/domtads/assets/domtads-globe-plain.svg" alt="Department of Making Things and Doing Stuff"></span></a></header>
+<ul>
+  <li><a class="row" href="/poppies/"><span class="who"><img class="logo" src="/domtads/logos/poppies.svg" alt=""><span class="txt"><span class="nm">Poppies</span></span></span><span class="tag">[Daily]</span></a></li>
+  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/portmantoe.svg" alt=""><span class="txt"><span class="nm">Port Man Toe</span><span class="cs">Coming soon</span></span></span><span class="tag">[Weekly]</span></a></li>
+  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/shelling.png" alt=""><span class="txt"><span class="nm">Shelling</span><span class="cs">Coming soon</span></span></span><span class="tag">[Daily]</span></a></li>
+  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/split.png" alt=""><span class="txt"><span class="nm">Split</span><span class="cs">Coming soon</span></span></span><span class="tag">[Challenge]</span></a></li>
+</ul>
+<script>
+{
+/* 16x16 white blocks over the ring of words; on hover they drop out one by one in a fixed shuffled order */
+let x=7;const r=()=>(x=(x*16807)%2147483647)/2147483647;
+document.getElementById('cover').innerHTML=Array.from({length:256},()=>`<i style="--d:${Math.round(r()*450)}ms"></i>`).join('');
+/* touch screens: first tap shows the slide + logo, second tap follows the link */
+document.querySelectorAll('.row').forEach(a=>a.addEventListener('click',e=>{if(matchMedia('(hover:none)').matches&&!a.classList.contains('tap')){e.preventDefault();document.querySelectorAll('.tap').forEach(z=>z.classList.remove('tap'));a.classList.add('tap')}else if(a.classList.contains('off'))e.preventDefault()}));
+}
+</script>
+</body>
+</html>
