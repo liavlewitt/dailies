@@ -3,22 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>domtads dailies</title>
+<title>domtads</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/domtads/fonts/domtads-garamond-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-body{font-family:system-ui,-apple-system,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1.25rem;color:#1a1a1a;background:#fafaf7}
-h1{font-size:1.6rem;margin-bottom:.25rem}
-p{color:#555}
-a{display:block;margin-top:1.5rem;padding:1rem 1.25rem;border:1px solid #ddd;border-radius:10px;color:inherit;text-decoration:none;background:#fff}
-a:hover{border-color:#999}
-a strong{display:block;font-size:1.1rem}
+@font-face{font-family:"Domtads Garamond";src:url(/domtads/fonts/domtads-garamond-condensed.woff2) format("woff2");font-weight:400;font-display:block}
+:root{color-scheme:light only;
+  --H:max(100svh,560px);
+  --g0:min(62vw,38svh,320px);
+  --g:calc(var(--g0) * .8);
+  --big:calc(clamp(44px,8vmin,80px) * 1.27);
+  --ico:calc(clamp(20px,2.8vmin,28px) * 1.5);
+  --tape:#ffcf33}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#000}
+body{font-family:"Domtads Garamond","Apple Garamond","ITC Garamond",Garamond,Georgia,serif;-webkit-font-smoothing:antialiased}
+img{display:block;user-select:none;-webkit-user-drag:none}
+.stage{position:relative;height:var(--H);overflow:hidden}
+.globe{position:absolute;left:50%;top:calc(var(--H) / 3);width:var(--g);height:var(--g);margin:calc(var(--g) / -2) 0 0 calc(var(--g) / -2);z-index:2}
+.globe img{width:100%;height:100%;animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.uc{position:absolute;left:-20vw;right:-20vw;top:calc(var(--H) / 3 + var(--g0) / 2 + clamp(16px,3svh,30px));margin:0;transform:rotate(3deg);
+  background:var(--tape);padding:.2em 0 .16em;text-align:center;white-space:nowrap;
+  font-weight:400;font-size:clamp(42px,10.5vw,68px);line-height:1;letter-spacing:-.01em;z-index:1}
+.uc span{display:inline-block}
+.s{position:absolute;left:0;top:0;z-index:3;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
+.s img{width:100%;height:auto}
 </style>
 </head>
 <body>
-<h1>Dailies</h1>
-<p>Small daily puzzles.</p>
-<a href="/portmantoe/"><strong>Port Man Toe</strong>Swap icons, find the words.</a>
+<div class="stage" id="st">
+  <div class="globe"><img src="/domtads/assets/domtads-globe.svg" alt="Department of Making Things and Doing Stuff"></div>
+  <h1 class="uc"><span>Under construction</span></h1>
+</div>
+<script>
+{
+const BIG=[['oolg-computer',1.13],['me-sun',1],['me-fire',.74],['me-timers',1.6]];
+const ICO=['cursor','hand','typewriter','scroll','pencil','speaker','mic','floppy','wrench'].map(n=>'icon-'+n);
+const TILT=[-7,5,-4,8,-6,3,-9,6,-3,7,-5,4,-8];
+const st=document.getElementById('st');
+/* 13 stickers, the 4 big graphics spread through the sequence */
+function order(){const out=[],bi=[0,3,7,10];let b=0,i=0;for(let k=0;k<13;k++){if(bi.includes(k)){out.push({n:BIG[b][0],k:BIG[b][1],big:1});b++}else out.push({n:ICO[i++],k:1,big:0})}return out}
+function hero(){const g=st.querySelector('.globe').getBoundingClientRect(),t=st.querySelector('.uc span').getBoundingClientRect(),o=st.getBoundingClientRect();
+ return {l:Math.min(g.left,t.left)-o.left,r:Math.max(g.right,t.right)-o.left,t:g.top-o.top,b:t.bottom-o.top}}
+function px(v){const d=document.createElement('div');d.style.width=v;st.appendChild(d);const w=d.getBoundingClientRect().width;d.remove();return w}
+/* two flanks: zigzag columns either side of the globe, evenly spaced top to bottom */
+function flanks(W,H,h,items,B){const m=Math.min(W,H)*.06+B/2,lx=h.l/2,rx=W-(W-h.r)/2,z=Math.min(h.l*.15,60);
+ const L=items.filter((_,k)=>k%2==0),R=items.filter((_,k)=>k%2==1);
+ const col=(arr,x,flip)=>arr.map((it,k)=>({it,x:x+(k%2?z:-z)*flip,y:m+(H-2*m)*(k/(arr.length-1))}));
+ const all=[...col(L,lx,1),...col(R,rx,-1)];return items.map(it=>all.find(a=>a.it===it))}
+function lay(){st.querySelectorAll('.s').forEach(e=>e.remove());
+ const W=st.clientWidth,H=st.clientHeight,h=hero(),B=px('var(--big)'),I=px('var(--ico)'),items=order(),pts=flanks(W,H,h,items,B);
+ items.forEach((it,k)=>{const p=pts[k],d=document.createElement('div'),sw=it.big?B*it.k:I;d.className='s';p.x=Math.min(W-sw/2-6,Math.max(sw/2+6,p.x));
+  d.style.cssText=`left:${p.x}px;top:${p.y}px;width:${it.big?B*it.k:I}px;--r:${TILT[k]}deg`;
+  d.innerHTML=`<img src="/domtads/assets/${it.n}.svg" alt="">`;st.appendChild(d)})}
+addEventListener('resize',lay);
+document.fonts.ready.then(lay);
+}
+</script>
 </body>
 </html>
