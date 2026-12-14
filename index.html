@@ -8,8 +8,10 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/domtads/fonts/domtads-garamond-condensed.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/domtads/fonts/domtads-garamond-condensed-530.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Domtads Garamond";src:url(/domtads/fonts/domtads-garamond-condensed.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Domtads Garamond";src:url(/domtads/fonts/domtads-garamond-condensed-530.woff2) format("woff2");font-weight:530;font-display:block}
 :root{color-scheme:light only;
   --H:max(100svh,560px);
   --g0:min(62vw,38svh,320px);
@@ -29,14 +31,28 @@ img{display:block;user-select:none;-webkit-user-drag:none}
   background:var(--tape);padding:.2em 0 .16em;text-align:center;white-space:nowrap;
   font-weight:400;font-size:clamp(42px,10.5vw,68px);line-height:1;letter-spacing:-.01em;z-index:1}
 .uc span{display:inline-block}
+.uc{overflow:hidden}
+/* the layout makes room for the text as it was at weight 400; this hidden copy is what it measures */
+.uc .meas{position:absolute;left:50%;top:.2em;transform:translateX(-50%);visibility:hidden}
+.uc .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* the tape: two identical sets of "Under construction *" sliding right by half the track, forever */
+.trk{display:inline-flex!important;white-space:nowrap;font-weight:530;will-change:transform;animation:tape 60s linear infinite}
+.trk b{font-weight:inherit;display:inline-flex;align-items:center}
+.trk i{display:inline-flex;width:.36em;height:.36em;margin:0 .55em;position:relative;top:-.02em;flex:none}
+.trk i svg{width:100%;height:100%;display:block}
+@keyframes tape{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .s{position:absolute;left:0;top:0;z-index:3;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
 .s img{width:100%;height:auto}
+/* each graphic bobs 4px up and down on its own slightly different clock */
+.s img{animation:bob calc(4.138s * var(--fk,1)) ease-in-out var(--fdl,0s) infinite alternate;will-change:transform}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.s img{animation:none}}
 </style>
 </head>
 <body>
 <div class="stage" id="st">
   <div class="globe"><img src="/domtads/assets/domtads-globe.svg" alt="Department of Making Things and Doing Stuff"></div>
-  <h1 class="uc"><span>Under construction</span></h1>
+  <h1 class="uc"><span class="meas" aria-hidden="true">Under construction</span><span class="trk" id="trk" aria-hidden="true"></span><span class="vh">Under construction</span></h1>
 </div>
 <script>
 {
@@ -58,9 +74,14 @@ function lay(){st.querySelectorAll('.s').forEach(e=>e.remove());
  const W=st.clientWidth,H=st.clientHeight,h=hero(),B=px('var(--big)'),I=px('var(--ico)'),items=order(),pts=flanks(W,H,h,items,B);
  items.forEach((it,k)=>{const p=pts[k],d=document.createElement('div'),sw=it.big?B*it.k:I;d.className='s';p.x=Math.min(W-sw/2-6,Math.max(sw/2+6,p.x));
   d.style.cssText=`left:${p.x}px;top:${p.y}px;width:${it.big?B*it.k:I}px;--r:${TILT[k]}deg`;
-  d.innerHTML=`<img src="/domtads/assets/${it.n}.svg" alt="">`;st.appendChild(d)})}
-addEventListener('resize',lay);
-document.fonts.ready.then(lay);
+  {const fr=rng(1000+k);d.innerHTML=`<img src="/domtads/assets/${it.n}.svg" alt="" style="--fk:${(0.85+fr()*0.3).toFixed(3)};--fdl:${(-fr()*12/1.45).toFixed(2)}s">`;}st.appendChild(d)})}
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* pixel asterisk between repeats */
+const AST='<svg viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor">'+['#..#..#','.#.#.#.','..###..','#######','..###..','.#.#.#.','#..#..#'].map((row,y)=>[...row].map((c,x)=>c==='#'?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('')+'</svg>';
+function tape(){const t=document.getElementById('trk'),u=t.parentNode,it=`<b>Under construction<i>${AST}</i></b>`;t.innerHTML=it;const one=t.firstChild.offsetWidth,n=Math.ceil(u.offsetWidth/one)+1;
+ t.innerHTML=Array(2*n).fill(it).join('');t.style.animationDuration=(one*n/15)+'s'}
+addEventListener('resize',()=>{lay();tape()});
+document.fonts.ready.then(()=>{lay();tape()});
 }
 </script>
 </body>
