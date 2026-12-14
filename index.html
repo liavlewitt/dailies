@@ -44,7 +44,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 .trk i{display:inline-flex;width:.36em;height:.36em;margin:0 .55em;position:relative;top:-.02em;flex:none}
 .trk i svg{width:100%;height:100%;display:block}
 @keyframes tape{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-.s{position:absolute;left:0;top:0;z-index:3;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
+.s{display:block;text-decoration:none;color:#000;position:absolute;left:0;top:0;z-index:3;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
 .s img{width:100%;height:auto}
 /* each graphic bobs 4px up and down on its own slightly different clock */
 .s .fl{animation:bob calc(4.138s * var(--fk,1)) ease-in-out var(--fdl,0s) infinite alternate;will-change:transform}
@@ -83,7 +83,7 @@ function flanks(W,H,h,items,B){const m=Math.min(W,H)*.06+B/2,lx=h.l/2,rx=W-(W-h.
  const all=[...col(L,lx,1),...col(R,rx,-1)];return items.map(it=>all.find(a=>a.it===it))}
 function lay(){st.querySelectorAll('.s').forEach(e=>e.remove());
  const W=st.clientWidth,H=st.clientHeight,h=hero(),B=px('var(--big)'),I=px('var(--ico)'),items=order(),pts=flanks(W,H,h,items,B);
- items.forEach((it,k)=>{const p=pts[k],d=document.createElement('div'),sw=it.big?B*it.k:I;d.className='s';p.x=Math.min(W-sw/2-6,Math.max(sw/2+6,p.x));
+ items.forEach((it,k)=>{const p=pts[k],d=document.createElement('a'),sw=it.big?B*it.k:I;d.className='s';d.href='/games/';d.setAttribute('aria-label','Games');p.x=Math.min(W-sw/2-6,Math.max(sw/2+6,p.x));
   d.style.cssText=`left:${p.x}px;top:${p.y}px;width:${it.big?B*it.k:I}px;--r:${TILT[k]}deg`;
   {const fr=rng(1000+k);d.innerHTML=`<div class="fl" style="--fk:${(0.85+fr()*0.3).toFixed(3)};--fdl:${(-fr()*12/1.45).toFixed(2)}s"><img src="/domtads/assets/${it.n}.svg" alt=""><span class="lbl" aria-hidden="true"></span></div>`;}st.appendChild(d);label(d,it.n+'.svg')})}
 function label(d,name){const c=d.querySelector('.lbl');c.innerHTML=[...name].map(ch=>`<i>${ch}</i>`).join('')+'<b class="cur"></b>';
