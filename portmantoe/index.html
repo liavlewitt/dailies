@@ -409,6 +409,7 @@ const PCFG={title:'Cancerous Carrots Appreciate Music',board:'#0',
  start:['music','crab','key','dog','bitcoin','car','apple','watch','rabbit']};
 let PR=null;
 const PTTL='<span class="ptl"><span class="bw">Cancerous</span> <span class="bw">Carrots</span> <span class="bw">Appreciate</span> <span class="bw">Music</span></span>';
+const PTTL1=PTTL.replace('class="ptl"','class="ptl" data-only="1"');
 const PTTL2=PTTL.replace('class="ptl"','class="ptl" data-only="2"');
 const PWHY='<span class="why" tabindex="0">Why?<span class="tip" role="tooltip">In the zodiac, the <b>crab</b> represents the sign <b>Cancer</b>.<br><br><b>Rabbits</b> are popularly depicted as loving <b>carrots</b>, in large part thanks to Bugs Bunny.</span></span>';
 const IDK=(a,b,w)=>`<span class="why" tabindex="0">idk just tell me<span class="tip" role="tooltip"><b>${a}</b> + <b>${b}</b> = <b>${w}</b></span></span>`;
@@ -420,7 +421,7 @@ const PSTEPS=[
  {cue:['car','music'],done:()=>S.bonus.includes('cartoon'),t:'Now a real word. The <b>car</b> and the <b>music note</b> can be read as <b>car</b> and <b>tune</b>. Tap both.',t2:'Type the real word they sound like. '+IDK('car','tune','cartoon')},
  {cue:['dog'],btn:true,done:()=>S.tr.includes('dog'),t:'<b>cartoon</b> is in your Dictionary. Each Dictionary word pays for one Define. Tap <b>Define</b>, then the <b>dog</b>.',t3:'Now tap the <b>dog</b>.'},
  {cue:['car','dog'],done:()=>S.bonus.includes('carpet'),t:'The <b>dog</b> can be read as <b>pet</b>. <b>Car</b> plus <b>pet</b> makes another real word.',t2:'Type the word. '+IDK('car','pet','carpet')},
- {cue:['rabbit'],done:()=>S.found.includes('rabbit>bitcoin'),t:'<b class="c2">Carrots Appreciate</b>: Carrots is the <b class="c2">rabbit</b> again. Which icon does Appreciate point to? '+PIDK,t2:'Type the Portmantoe. '+IDK('rabbit','bitcoin','rabbitcoin')},
+ {cue:['rabbit'],done:()=>S.found.includes('rabbit>bitcoin'),t:PTTL1+'<b class="c2">Carrots Appreciate</b>: Carrots is the <b class="c2">rabbit</b> again. Which icon does Appreciate point to? '+PIDK,t2:'Type the Portmantoe. '+IDK('rabbit','bitcoin','rabbitcoin')},
  {cue:['bitcoin'],btn:true,done:()=>S.tr.includes('bitcoin'),t:'Last one: <b class="c3">Appreciate Music</b>.<br><br>On every board, there\'s one Portmantoe icon that has two different readings.<br><br>Since <b>rabbit</b> had the same reading for both pairs that it was a part of, that means the <b class="c3">Bitcoin</b> icon must have a different reading for its second pairing.<br><br>Use your Dictionary word to Define the <b class="c3">Bitcoin</b> icon and see its other possible readings.',t3:'Now tap the <b class="c3">bitcoin</b>.',nf:'Define spends a Dictionary word. Make another real word first.'},
  {cue:['watch','dog'],done:()=>S.bonus.includes('watchdog'),t:'The <b class="c3">Bitcoin</b> icon can also be read as <b>coin</b>, <b>crypto</b>, or <b>money</b>.<br><br>Earn another Dictionary word. Try the <b>watch</b> and the <b>dog</b>.',t2:'Type the word. '+PIDK2},
  {cue:['music'],btn:true,done:()=>S.tr.includes('music'),t:PTTL2+'Back to <b class="c3">Appreciate Music</b>: the <b class="c3">Bitcoin</b> icon and the <b class="c3">music note</b>. Define the <b class="c3">music note</b>.',t3:'Now tap the <b class="c3">music note</b>.',nf:'Define spends a Dictionary word. Make another real word first.'},
