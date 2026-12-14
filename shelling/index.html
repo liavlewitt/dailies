@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelling</title>
+<meta name="description" content="A daily coordination game. Pick the shell your group will pick.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="brand/shelling-32.png">
+<link rel="icon" type="image/png" sizes="180x180" href="brand/shelling-180.png">
+<link rel="apple-touch-icon" href="brand/shelling-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light;--bg:#fff7f2;--ink:#1d1514;--red:#e5392b;--redd:#c42b1f;--tile:#fff;--line:#ead7cf;--mute:#6d5a55;--gold:#ffc20e;--goldd:#d9a800;--ok:#1f7a4d}
+html,:root[data-theme]{color-scheme:light!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg)!important;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;margin:0}
+header{background:var(--red);color:#fff;padding:18px max(5vw,16px) 0}
+header .in{max-width:640px;margin:auto}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.05}
+nav{display:flex;gap:4px;margin-top:14px}
+nav button{font:600 16px Inter,sans-serif;border:0;background:transparent;color:#fff;padding:10px 16px;min-height:44px;border-radius:6px 6px 0 0;cursor:pointer;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:640px;margin:auto;padding:20px max(5vw,16px) 48px}
+.who{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px;margin-bottom:14px}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:6px;background:var(--ink);color:#fff;padding:10px 18px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,nav button:focus-visible,.tile:focus-visible,.coin:focus-visible{outline:3px solid var(--redd);outline-offset:2px}
+h2{font-size:24px;line-height:1.15}
+.sub{color:var(--mute);margin:4px 0 16px}
+.grid{display:grid;gap:10px;margin:0 auto;width:100%}
+.tile{aspect-ratio:1;border:3px solid transparent;border-radius:8px;background:var(--tile);padding:14%;cursor:pointer;position:relative;display:grid;place-items:center}
+.tile svg{width:100%;height:100%;pointer-events:none}
+.tile.sel{border-color:var(--ink)}
+.tile.top{background:#fff3c4}
+.tile .n{position:absolute;right:6px;bottom:4px;font:700 14px Inter,sans-serif;color:var(--mute)}
+.tile.mine .n{color:var(--red)}
+.tile.mine{border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
+.table{width:100%;max-width:460px;display:block;margin:0 auto;touch-action:manipulation}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,8px);max-width:calc(100% - 40px);padding:12px 18px;background:#fff;border:0;color:#000;font:italic 500 15px/1.35 "Figtree",sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:50}#toast.show{opacity:1;transform:translate(-50%,0)}
+.coin .face{transform-box:fill-box;transform-origin:center}.coin .face.nudge{animation:nudge .42s cubic-bezier(.3,.6,.4,1)}
+@keyframes nudge{0%{transform:none}22%{transform:rotate(var(--a)) translateX(-.3px) scaleX(.9) rotate(calc(-1*var(--a)))}55%{transform:rotate(var(--a)) translateX(.08px) scaleX(1.025) rotate(calc(-1*var(--a)))}80%{transform:rotate(var(--a)) scaleX(.99) rotate(calc(-1*var(--a)))}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.coin .face.nudge{animation:none}}
+.alllit.fresh{animation:alllit .7s ease-out both}@keyframes alllit{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.alllit.fresh{animation:none}#toast{transition:none}}
+.coin{cursor:pointer;-webkit-tap-highlight-color:transparent}.coin .hov{opacity:0;transition:opacity .18s;pointer-events:none}@media(hover:hover){.coin[role=button]:hover .hov{opacity:1}}.coin[role=button]:focus-visible .hov{opacity:1}.coin:focus{outline:none}.coin:focus-visible{outline:none}
+.res{border-top:2px solid var(--line);padding-top:18px;margin-top:22px}
+.res:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.res h2{font-size:20px;margin-bottom:4px}
+.big{font:700 clamp(28px,6vw,36px)/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;margin:0 0 4px}
+.note{color:var(--mute);font-size:14px}
+ul.p{padding-left:18px;margin:8px 0 0}
+.mini{max-width:280px;margin:12px auto 0}
+.empty{color:var(--mute);font-style:italic}
+.wks{display:flex;gap:4px;margin:0 0 6px}.wk{font:600 12px/1 Inter,sans-serif;border:2px solid var(--line);background:transparent;color:var(--mute);border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}.wk[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}.wk:focus-visible{outline:3px solid var(--redd);outline-offset:2px}
+.day .dn{font-size:10.5px;letter-spacing:-.2px;white-space:nowrap}.wks .lay{margin-left:auto;align-self:center;font:600 13px/1 Inter,sans-serif;color:var(--ink);display:none}@media(max-width:560px){.wks .lay{display:block}.day .dn{display:none}.day{min-height:36px}}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 18px}
+.day{font:500 12px/1.2 Inter,sans-serif;border:2px solid var(--line);background:transparent;color:var(--mute);border-radius:6px;padding:6px 2px;min-height:44px;cursor:pointer;display:grid;gap:1px;text-align:center}
+.day b{font-size:13px;color:var(--ink)}
+.day[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}.day[aria-selected=true] b{color:#fff}
+.day:focus-visible,.opt:focus-visible{outline:3px solid var(--redd);outline-offset:2px}
+.fw{max-width:460px;margin:0 auto}.fw.mini2{max-width:320px;margin-top:12px}
+.field{width:100%;display:block;touch-action:manipulation}.opt[role=button]{cursor:pointer}.opt:focus{outline:none}.opt:focus-visible circle{stroke:#c42b1f;stroke-width:1.6}
+.share{display:flex;gap:8px;margin-top:12px}.share input{flex:1;font:16px Inter,sans-serif;padding:8px 10px;min-height:44px;border:2px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 6px}.stats p{margin:0}.stats .big small{font-size:15px;font-weight:600;color:var(--mute)}
+.res h3{font:700 15px/1.2 Inter,sans-serif;margin:16px 0 6px}
+ol.lb,ul.lb{list-style:none;padding:0;margin:0;border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.lb li{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:14px;border-top:1px solid var(--line)}.lb li:first-child{border-top:0}
+.lb .rk{width:18px;color:var(--mute);font-weight:600}.lb .nm{flex:1;display:flex;flex-direction:column}.lb .nm small{color:var(--mute);font-size:12px}
+.lb li b{font-variant-numeric:tabular-nums}.lb li.you{background:#fff4c2}.lb li.gap{justify-content:center;color:var(--mute);padding:2px}
+.crowns li span:nth-child(2){color:var(--mute);margin-right:8px}
+.dbl{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:var(--ink);margin:10px 0 0;min-height:44px}.dbl input{width:20px;height:20px;accent-color:#e5392b}.dbl input:disabled+*{color:var(--mute)}
+.sday .dn{white-space:normal;line-height:1.1}.sday{align-content:center}
+.recap{border:2px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 18px;background:#fff}.recap h2{font-size:17px}.recap .lb{margin-top:10px}.sides{margin-top:6px;line-height:1.5}
+
+/* ---------- Split: black table, one spotlight ---------- */
+body.sp{--ink:#d9d3c7;--mute:#8a847b;--line:#2a2826;--acc:#c8a75e;background:#050505!important;color:var(--ink);min-height:100vh;font-family:"Figtree",system-ui,sans-serif}
+body.sp header{background:#050505;border-bottom:1px solid #1b1a18}
+body.sp h1,body.sp h2,body.sp h3,body.sp .big{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
+body.sp nav button{color:var(--mute);font-family:"Figtree",sans-serif;font-weight:500}
+body.sp nav button[aria-selected=true]{background:#111110;color:var(--ink)}
+body.sp .sub,body.sp .note,body.sp .who,body.sp ul.p,body.sp .empty{color:var(--mute)}
+body.sp .btn{font:italic 700 17px "Barlow Semi Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;background:var(--ink);color:#050505;border:0;border-radius:2px}
+body.sp .btn.ghost{background:transparent;color:var(--ink);border:1px solid #3a3632}
+body.sp .day{font-family:"Figtree",sans-serif;background:transparent;color:var(--mute);border:1px solid #2a2826;border-radius:2px}
+body.sp .day b{color:var(--ink);font-weight:600}
+body.sp .day[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#050505}
+body.sp .day[aria-selected=true] b{color:#050505}
+body.sp .btn:focus-visible,body.sp nav button:focus-visible,body.sp .day:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body.sp .wks .lay{color:var(--ink);font-family:"Figtree",sans-serif}
+body.sp .dbl{color:var(--ink)}body.sp .dbl input{accent-color:#c8a75e}
+body.sp .res{border-top:1px solid #1b1a18}body.sp .res:first-of-type{border-top:0}
+body.sp ol.lb,body.sp ul.lb,body.sp .recap{background:#111110;border:0;border-radius:2px;color:var(--ink)}
+body.sp .lb li{border-top:1px solid #1f1e1c}
+body.sp .lb .rk,body.sp .lb .nm small{color:var(--mute)}
+body.sp .lb li.you{background:transparent;color:var(--acc)}
+body.sp .recap h2{font-size:18px}
+body.sp .share input{font-family:"Figtree",sans-serif;background:#111110;color:var(--ink);border:1px solid #3a3632;border-radius:2px}
+body.sp .share input::placeholder{color:var(--mute)}
+body.sp .table .lbl{font-family:"Figtree",sans-serif;letter-spacing:.12em}
+
+/* ---------- Shelling: light wash sand, in-between watercolor shells (mood board combo 9) ---------- */
+body.od{--bg:#faf8f3;--ink:#2b2722;--mute:#6f675c;--line:#e4ddcf;--red:#b5452f;--redd:#3b332b;background:#faf8f3!important;color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+body.od header{background:#faf8f3;color:var(--ink);border-bottom:1px solid var(--line)}
+body.od h1,body.od h2,body.od .big{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:0}
+body.od nav button{color:var(--mute);font-family:Figtree,sans-serif;font-weight:500}
+body.od nav button[aria-selected=true]{background:#f1ece2;color:var(--ink)}
+body.od .btn{font-family:Figtree,sans-serif;background:var(--ink);color:#faf8f3;border-radius:3px}
+body.od .btn.ghost{background:transparent;color:var(--ink);border:1px solid #cfc6b6}
+body.od .wk,body.od .day{font-family:Figtree,sans-serif;border:1px solid var(--line);border-radius:3px}
+body.od .wk[aria-selected=true],body.od .day[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#faf8f3}
+body.od .dots i.on{background:var(--ink)}
+body.od .grid{aspect-ratio:1;align-content:center;background:#f4eee2 url(wc/sand-light.jpg) center/cover;border-radius:3px;padding:3%;gap:2%}
+body.od .tile{background:transparent;border:0;border-radius:0;padding:12%}
+body.od .tile.sel,body.od .tile.mine{border:0}
+body.od .tile.top{background:radial-gradient(circle,rgba(255,253,246,.75) 0 55%,transparent 70%)}
+body.od .tile .pr{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none}
+body.od .tile .n{font-family:Figtree,sans-serif;color:#5f584e}body.od .tile.mine .n{color:#2b2722}
+body.od .field{border-radius:3px}
+body.od .recap.shr{background:#fff;border:1px solid var(--line);border-radius:3px}body.od .recap.shr h2{font-size:22px}
+.shr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.shr3 figure{margin:0}.shr3 figcaption{font-size:12px;color:var(--mute);text-align:center;margin-top:5px}
+.shr3 .grid{max-width:none;gap:2%;padding:4%}.shr3 .tile{padding:10%;cursor:default}
+body.od .tile:focus-visible,body.od .opt:focus-visible circle{outline:2px solid #3b332b;outline-offset:2px}
+body.od .share input{font-family:Figtree,sans-serif;border:1px solid #cfc6b6;border-radius:3px;background:#fff}
+body.od ol.lb,body.od ul.lb{border:1px solid var(--line);border-radius:3px;background:#fff}
+body.od .lb li.you{background:#f4eee2}body.od .lb .crown{color:#6f675c;font-size:13px;margin-top:2px}
+body.od .res h3{font-family:Figtree,sans-serif}
+body.od .brand{display:flex;align-items:flex-start;gap:12px;margin:2px 0 16px}body.od .brand img{width:52px;height:52px;object-fit:contain;flex:none}body.od .brand span{font:500 34px/1 Newsreader,Georgia,serif;letter-spacing:-.01em;margin-top:13.5px}
+
+.drw{stroke-dasharray:100 100;stroke-dashoffset:100;animation:drw .55s cubic-bezier(.45,.05,.35,1) forwards}@keyframes drw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.drw{animation:none;stroke-dashoffset:0}}
+
+body.od main{padding-top:28px}
+.date{font:500 13px/1.2 Figtree,sans-serif;color:var(--mute);margin:0 0 6px;letter-spacing:.01em}
+footer{max-width:640px;margin:0 auto;padding:0 max(5vw,16px) 36px;font:13px Figtree,sans-serif;color:var(--mute)}
+footer a{color:inherit}
+#pv{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px max(5vw,16px);background:#2b2722;color:#faf8f3;font:13px Figtree,sans-serif}
+#pv button{font:500 12px Figtree,sans-serif;background:transparent;color:#faf8f3;border:1px solid #6f675c;border-radius:3px;padding:5px 8px;cursor:pointer}
+</style></head>
+<body class="od">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="rwc" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="3" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feGaussianBlur in="d" stdDeviation=".7" result="b"/>
+ <feGaussianBlur in="d" stdDeviation="2.2" result="b2"/>
+ <feComposite in="b" in2="b2" operator="arithmetic" k2="1.6" k3="-1.1" result="rim"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="11" result="v"/>
+ <feColorMatrix in="v" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.6 -.35" result="va"/>
+ <feComposite in="b" in2="va" operator="arithmetic" k1=".75" k2=".28" result="wash"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="7" result="g"/>
+ <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.8 1.25" result="ga"/>
+ <feComposite in="wash" in2="ga" operator="arithmetic" k1="1" result="wg"/>
+ <feMerge result="m"><feMergeNode in="wg"/><feMergeNode in="rim"/></feMerge>
+ <feComposite in="m" in2="b" operator="in"/>
+</filter>
+</defs></svg>
+<main id="v"></main>
+<footer><a href="https://www.domtads.net/">© 2026 domtads</a></footer>
+<script>
+// ---------- boards ----------
+const C={r:'#e2231a',b:'#1e5bc6',y:'#ffc20e',g:'#1f9e4a'};
+// tile: [shape, color, scale, rotation]
+const ODD=[
+  {name:'Board 1',cols:3,tiles:Array.from({length:6},()=>['clam','b',1,0])},
+  {name:'Board 2',cols:3,tiles:[['whelk','y',1,0],['whelk','y',1,0],['whelk','g',1,0],['whelk','y',1,0],['whelk','y',1,0],['whelk','y',1,0],['whelk','y',1,180],['whelk','y',1,0],['whelk','y',1,0]]},
+  {name:'Board 3',cols:4,tiles:[['scallop','g',1,0],['conch','b',1,0],['whelk','r',1,0],['clam','y',1,0],['conch','y',1,0],['clam','b',1,0],['scallop','r',1,0],['whelk','g',1,0],['whelk','b',1,0],['scallop','y',1,0],['clam','r',1,0],['conch','g',1,0],['clam','g',1,0],['whelk','y',1,0],['conch','r',1,0],['scallop','b',1,0]]}
+];
+
+// ---------- shells (from shells/shells.js) ----------
+const D='rgba(0,0,0,.28)',L='rgba(255,255,255,.45)';
+const P=(d,f,extra='')=>`<path d="${d}" fill="${f}" ${extra}/>`;
+const S=(d,w=2,c=D)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+let cid=0;
+const clip=(body,inner)=>{const id='sc'+(++cid);return `<defs><clipPath id="${id}">${body}</clipPath></defs>${body}<g clip-path="url(#${id})">${inner}</g>`};
+const pol=(cx,cy,r,a)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)].map(v=>+v.toFixed(1));
+function fan(F,{n=9,cx=50,cy=50,r=40,a0=200,a1=340,hx=50,hy=90,bump=4,ears=true,ribs=true}={}){
+  const pts=[];for(let i=0;i<=n;i++)pts.push(pol(cx,cy,r,a0+(a1-a0)*i/n));
+  let d=`M${hx} ${hy} L${pts[0]}`;
+  for(let i=1;i<pts.length;i++){const m=pol(cx,cy,r+bump,a0+(a1-a0)*(i-.5)/n);d+=` Q${m} ${pts[i]}`}
+  d+=' Z';
+  let s=P(d,F);
+  if(ribs)s+=pts.slice(1,-1).map(p=>S(`M${hx} ${hy-2} L${p}`,1.8)).join('');
+  if(ears)s+=P(`M${hx-16} ${hy-8} L${hx+16} ${hy-8} L${hx+20} ${hy+4} L${hx-20} ${hy+4} Z`,F)+S(`M${hx-16} ${hy-8} L${hx+16} ${hy-8}`,1.6);
+  return s;
+}
+const SH={
+  scallop:F=>fan(F,{n:9,cx:50,cy:54,r:42,a0:198,a1:342,hy:90}),
+  clam:F=>clip(P('M50 18 C84 18 96 56 82 76 Q50 92 18 76 C4 56 16 18 50 18Z',F),[0,10,20].map(o=>S(`M4 ${56-o} Q50 ${92-o*1.3} 96 ${56-o}`,1.8)).join('')+`<ellipse cx="50" cy="22" rx="8" ry="5" fill="${L}"/>`),
+  conch:F=>P('M24 34 L30 22 L36 30 L42 14 L50 26 L58 10 L64 24 L74 18 L76 32 C92 44 92 70 74 86 Q58 98 40 94 L30 98 L32 86 C20 70 18 48 24 34Z',F)
+    +P('M58 42 C80 48 82 72 62 86 C54 72 52 56 58 42Z',L)+S('M28 40 Q50 32 74 34',1.6)+S('M30 52 Q46 46 58 46',1.6),
+  whelk:F=>P('M50 6 L58 22 C72 30 76 50 66 66 C62 72 58 76 56 82 L53 96 L47 96 L44 82 C42 76 38 72 34 66 C24 50 28 30 42 22Z',F)
+    +S('M44 18 L56 14',1.6)+S('M40 28 L60 24',1.6)+S('M34 42 Q50 38 68 40',1.6)+P('M54 46 C66 50 64 66 55 74 C52 64 52 54 54 46Z',L),
+};
+// Painted shells (mood board combo 9 set), one image per shape and color.
+const shape=(s,c,k,rot,fx=1)=>`<g transform="rotate(${rot} 50 50) translate(50 50) scale(${k*fx} ${k}) translate(-50 -50)"><image href="wc/btwA-${s}-${c}.png" x="2" y="2" width="96" height="96" preserveAspectRatio="xMidYMid meet"/></g>`;
+// A loose pencil circle for the selected shell (and a red one for your pick in results).
+const PRING='M50 6 C76 5 95 24 94 50 C93 77 74 95 49 94 C23 93 6 75 7 49 C8 25 26 8 53 7 C60 7 66 9 70 11';
+const pring=(cx,cy,R,col,dr,w=1.4)=>{const st=RST[rsty];w*=st.w;return `<path${dr?' class="drw"':''} pathLength="100" d="${PRING}" transform="translate(${cx-R} ${cy-R}) scale(${R/50})" fill="none" stroke="${st.c}" stroke-width="${(w*50/R).toFixed(2)}" stroke-linecap="round" opacity="${st.o}"${st.f?` filter="url(#${st.f})"`:''}/>`}
+const tring=(col,dr)=>`<svg class="pr" viewBox="0 0 100 100" aria-hidden="true">${pring(50,50,47,col,dr,4.4)}</svg>`;
+
+// ---------- days: one layout per weekday ----------
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const COMBOS=seed=>{const a=[];for(const sh of ['clam','scallop','whelk','conch'])for(const c of ['r','b','y','g'])a.push([sh,c]);const R=rng(seed);for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const scatter=(n,seed,r)=>{const R=rng(seed),p=[];let k=0;while(p.length<n&&k++<20000){const x=r+5+R()*(90-2*r),y=r+5+R()*(90-2*r);if(p.every(q=>Math.hypot(q[0]-x,q[1]-y)>2*r+6))p.push([+x.toFixed(1),+y.toFixed(1)])}return p};
+const ring=(n,rad)=>Array.from({length:n},(_,i)=>{const a=(-90+360/n*i)*Math.PI/180;return [50+rad*Math.cos(a),50+rad*Math.sin(a)]});
+const pyramid=(top,rows)=>{const p=[],h=84/rows,w=86/(top+rows-1);for(let k=0;k<rows;k++){const n=top+k;for(let j=0;j<n;j++)p.push([50+(j-(n-1)/2)*w,8+h/2+k*h])}return p};
+const SNAKE=[[9,15],[91,15],[91,50],[9,50],[9,85],[91,85]];
+const along=n=>{const seg=SNAKE.slice(1).map((q,i)=>Math.hypot(q[0]-SNAKE[i][0],q[1]-SNAKE[i][1])),tot=seg.reduce((a,b)=>a+b,0);
+  return Array.from({length:n},(_,i)=>{let d=tot*i/(n-1),k=0;while(k<seg.length-1&&d>seg[k]){d-=seg[k];k++}const a=SNAKE[k],b=SNAKE[k+1],f=d/seg[k];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]})};
+const same=(n,sh,c)=>Array.from({length:n},()=>[sh,c]);
+const put=(arr,i,v)=>{arr[i]=v;return arr};
+const mk=(name,r,pos,specs,extra={})=>({name,r,items:pos.map((p,i)=>{const t=specs[i]||specs[0];return {x:p[0],y:p[1],s:t[0],c:t[1],k:t[2]||1,rot:t[3]||0,fx:t[4]||1}}),...extra});
+const quin=(cx,cy)=>[[cx,cy],[cx-10,cy-10],[cx+10,cy-10],[cx-10,cy+10],[cx+10,cy+10]];
+const snakeDeco=`<polyline points="${SNAKE.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#8a7656" stroke-opacity=".28" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+const DAYS=[
+  {d:'Sun',name:'Grid',boards:ODD.map(b=>({...b,grid:true}))},
+  {d:'Mon',name:'Scatter',boards:[
+    mk('Board 1',8,[[20,24],[48,18],[78,28],[22,72],[54,82],[82,70]],same(6,'scallop','y')),
+    mk('Board 2',7,[[18,20],[50,50],[80,18],[30,62],[70,38],[20,84],[56,82],[84,68],[44,24]],put(put(put(same(9,'clam','b'),7,['clam','r']),2,['clam','b',1.3]),4,['scallop','b'])),
+    mk('Board 3',6,scatter(16,11,6),COMBOS(3))]},
+  {d:'Tue',name:'Circle',boards:[
+    mk('Board 1',8,ring(6,32),put(put(same(4,'clam','b'),3,['clam','r']),1,['scallop','b'])),
+    mk('Board 2',7,ring(9,33),put(put(same(9,'whelk','y'),3,['whelk','g']),7,['whelk','y',1,180])),
+    mk('Board 3',6,ring(12,37),Array.from({length:12},(_,i)=>['clam','rbyg'[i%4]]))]},
+  {d:'Wed',name:'Align',boards:[
+    mk('Board 1',6.5,Array.from({length:6},(_,i)=>[11+i*15.6,50]),same(6,'scallop','b')),
+    mk('Board 2',5.5,Array.from({length:8},(_,i)=>[9+i*82/7,50]),put(put(same(8,'whelk','y'),1,['whelk','g']),5,['whelk','y',1,180])),
+    mk('Board 3',4.6,Array.from({length:10},(_,i)=>[7+i*9.6,50]),Array.from({length:10},(_,i)=>['clam',i===2?'r':'b',i===7?.5:.6+i*.07]))]},
+  {d:'Thu',name:'Pyramid',boards:[
+    mk('Board 1',9,pyramid(3,2),put(put(same(5,'clam','b'),2,['clam','r']),4,['scallop','b'])),
+    mk('Board 2',8,pyramid(2,3),put(put(same(9,'scallop','y'),2,['scallop','g']),7,['clam','y'])),
+    mk('Board 3',6.5,pyramid(2,4),put(put(Array.from({length:14},(_,i)=>['clam','rbyg'[i%4]]),7,['conch','g']),12,['clam','y',1.35]))]},
+  {d:'Fri',name:'Clusters',boards:[
+    mk('Board 1',7,[[18,24],[32,24],[66,76],[80,76],[66,24],[80,24]],same(6,'clam','b')),
+    mk('Board 2',6.5,[[18,20],[32,20],[25,33],[70,24],[84,24],[77,37],[40,70],[54,70],[47,83]],put(put(same(9,'scallop','y'),7,['scallop','r']),1,['scallop','y',1,45])),
+    mk('Board 3',5.5,[...quin(24,24),...quin(76,24),...quin(24,76),...quin(76,76)],[...same(5,'clam','r'),...put(same(5,'clam','b'),2,['clam','b',1.35]),...put(same(5,'clam','y'),3,['conch','y']),...same(5,'clam','g')])]},
+  {d:'Sat',name:'Path',boards:[
+    mk('Board 1',7.5,along(6),same(6,'clam','g'),{deco:snakeDeco}),
+    mk('Board 2',6.5,along(9),put(put(same(9,'whelk','b'),5,['whelk','r']),2,['whelk','b',1,180]),{deco:snakeDeco}),
+    mk('Board 3',5.5,along(16),COMBOS(7),{deco:snakeDeco})]}
+];
+// ---------- Week B layouts ----------
+const arc=(n,rad,off=0,cx=50,cy=50)=>Array.from({length:n},(_,i)=>{const a=(off+360/n*i)*Math.PI/180;return [+(cx+rad*Math.cos(a)).toFixed(1),+(cy+rad*Math.sin(a)).toFixed(1)]});
+const coils=(n,r0,r1,turns)=>{const m=n/2,p=[];for(const c of [0,180])for(let i=0;i<m;i++){const t=m>1?i/(m-1):0,a=(c-90+t*turns*360)*Math.PI/180,r=r0+(r1-r0)*t;p.push([+(50+r*Math.cos(a)).toFixed(1),+(50+r*Math.sin(a)).toFixed(1)])}return p};
+const coilDeco=(r0,r1,turns)=>[0,180].map(c=>{let d='';for(let i=0;i<=120;i++){const t=i/120,a=(c-90+t*turns*360)*Math.PI/180,r=r0+(r1-r0)*t;d+=(i?' L':'M')+(50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1)}return `<path d="${d}" fill="none" stroke="#8a7656" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round"/>`}).join('');
+const ringDeco=(...rs)=>rs.map(r=>`<circle cx="50" cy="50" r="${r}" fill="none" stroke="#8a7656" stroke-opacity=".28" stroke-width="1.6"/>`).join('');
+const twins=pts=>pts.flatMap(([dx,y])=>[[50-dx,y],[50+dx,y]]);
+const twinSpecs=sp=>sp.flatMap(t=>[t,[t[0],t[1],t[2]||1,t[3]||0,-1]]);
+const foldDeco=`<line x1="50" y1="2" x2="50" y2="98" stroke="#8a7656" stroke-opacity=".28" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+const pairPts=(cs,gap)=>cs.flatMap(([x,y])=>[[x-gap/2,y],[x+gap/2,y]]);
+const heap=(x,y,n,dx,dy)=>n===3?[[x-dx/2,y],[x+dx/2,y],[x,y-dy]]:[[x-dx,y],[x,y],[x+dx,y],[x,y-dy]];
+const net=(pts,edges)=>edges.map(([a,b])=>`<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="#8a7656" stroke-opacity=".28" stroke-width="1.8" stroke-linecap="round"/>`).join('');
+const C1=[[30,40],[70,60],[12,18],[16,74],[88,26],[84,84]],E1=[[0,1],[0,2],[0,3],[1,4],[1,5]];
+const C2=[[30,36],[70,64],[10,12],[8,50],[40,10],[92,36],[90,88],[58,90],[26,86]],E2=[[0,1],[0,2],[0,3],[0,4],[1,5],[1,6],[1,7],[3,8]];
+const C3=[[32,34],[68,66],[12,10],[8,42],[34,8],[56,22],[92,90],[93,58],[66,94],[44,78],[78,10],[94,30],[8,76],[26,92]],E3=[[0,1],[0,2],[0,3],[0,4],[0,5],[1,6],[1,7],[1,8],[1,9],[5,10],[10,11],[3,12],[12,13]];
+const WEEKB=[
+  {d:'Sun',name:'Spiral',boards:[
+    mk('Board 1',8,coils(6,14,40,.75),put(put(same(6,'clam','b'),1,['clam','r']),5,['scallop','b']),{deco:coilDeco(14,40,.75)}),
+    mk('Board 2',6.5,coils(10,12,42,1.05),put(put(same(10,'whelk','y'),3,['whelk','g']),8,['whelk','y',1,180]),{deco:coilDeco(12,42,1.05)}),
+    mk('Board 3',5.5,coils(16,10,43,1.4),COMBOS(5),{deco:coilDeco(10,43,1.4)})]},
+  {d:'Mon',name:'Shoreline',boards:[
+    mk('Board 1',8,[[22,17],[52,32],[82,47],[14,53],[44,68],[74,83]],put(put(same(4,'scallop','y'),3,['scallop','r']),1,['scallop','y',1.3]),{bg:'sand-shoreline.jpg'}),
+    mk('Board 2',7,[[26,13],[56,28],[86,43],[14,33],[44,48],[74,63],[8,56],[38,71],[68,86]],put(put(same(9,'clam','b'),6,['clam','r']),1,['conch','b']),{bg:'sand-shoreline.jpg'}),
+    mk('Board 3',5.5,[[20,5],[44,16],[68,27],[92,37],[12,21],[36,32],[60,43],[84,54],[20,45],[44,56],[68,67],[92,77],[8,60],[32,70],[56,81],[80,92]],COMBOS(9),{bg:'sand-shoreline.jpg'})]},
+  {d:'Tue',name:'Bullseye',boards:[
+    mk('Board 1',8,[...arc(3,18,-90),...arc(3,38,-30)],put(put(same(6,'whelk','b'),1,['whelk','r']),4,['scallop','b']),{deco:ringDeco(18,38)}),
+    mk('Board 2',7,[...arc(4,18,-45),...arc(6,38,0)],put(put(same(10,'clam','g'),2,['clam','y']),7,['clam','g',1.3]),{deco:ringDeco(18,38)}),
+    mk('Board 3',5.5,[...arc(5,20,-90),...arc(11,40,-90)],COMBOS(11),{deco:ringDeco(20,40)})]},
+  {d:'Wed',name:'Pairs',boards:[
+    mk('Board 1',8,pairPts([[28,20],[72,50],[28,80]],20),put(put(same(4,'clam','b'),3,['clam','r']),0,['clam','b',1.25])),
+    mk('Board 2',7,pairPts([[26,26],[74,26],[26,74],[74,74]],18),put(put(same(8,'whelk','y'),2,['whelk','g']),5,['whelk','y',1,180])),
+    mk('Board 3',5.5,pairPts([[26,14],[74,14],[26,38],[74,38],[26,62],[74,62],[26,86],[74,86]],15),COMBOS(13))]},
+  {d:'Thu',name:'Pile',boards:[
+    mk('Board 1',11,[...heap(28,62,3,19,15),...heap(72,62,3,19,15)],put(put(same(6,'scallop','b'),0,['scallop','r']),5,['conch','b'])),
+    mk('Board 2',9,[...heap(18,60,3,15,12),...heap(50,60,3,15,12),...heap(82,60,3,15,12)],put(put(same(9,'clam','y'),7,['clam','g']),2,['clam','y',1.3])),
+    mk('Board 3',7.5,[...heap(28,40,4,13,11),...heap(72,40,4,13,11),...heap(28,84,4,13,11),...heap(72,84,4,13,11)],COMBOS(17))]},
+  {d:'Fri',name:'Mirror',boards:[
+    mk('Board 1',7.5,twins([[14,20],[34,50],[16,80]]),twinSpecs([['whelk','b'],['scallop','b'],['clam','b']]),{deco:foldDeco}),
+    mk('Board 2',6.5,twins([[12,18],[36,40],[20,64],[38,88]]),twinSpecs([['clam','y'],['clam','g'],['clam','y',1.3],['clam','y']]),{deco:foldDeco}),
+    mk('Board 3',5,twins([[10,10],[30,22],[12,36],[36,48],[18,62],[38,74],[10,86],[28,94]]),twinSpecs(COMBOS(23).slice(0,8)),{deco:foldDeco})]},
+  {d:'Sat',name:'Constellation',boards:[
+    mk('Board 1',8,C1,put(put(same(6,'conch','b'),2,['conch','r']),5,['scallop','b']),{deco:net(C1,E1)}),
+    mk('Board 2',6.5,C2,put(put(same(9,'scallop','y'),6,['scallop','g']),3,['scallop','y',1,180]),{deco:net(C2,E2)}),
+    mk('Board 3',5.5,C3,COMBOS(19).slice(0,14),{deco:net(C3,E3)})]}
+];
+// ---------- standout ramp: board 1 has 2 competing standouts, board 2 has 3, board 3 has 4 ----------
+// No value is ever alone: every color, shape, size and facing on a board appears at least twice, so nothing pops out by one feature.
+// A standout is a rare COMBINATION (the only yellow clam, where there are other yellow shells and other clams).
+// Every other shell shares its whole look with at least one other shell. Standouts never sit on a spot that is special by position.
+const VARS=['color','shape','size','facing'];
+const PAIRS=[['color','shape'],['size','facing'],['color','size'],['shape','facing'],['color','facing'],['shape','size']];
+const AVOID={Align:n=>[0,n-1],Path:n=>[0,n-1],Pyramid:(n,bi)=>bi===0?[0,1,2]:[0,1],Clusters:(n,bi)=>bi===2?[0,5,10,15]:[],Spiral:n=>[0,n/2],
+  Pile:(n,bi)=>bi===2?[3,7,11,15]:[2,5,8],Constellation:()=>[0,1],Grid:(n)=>n===9?[4]:[]};
+const DEF={color:null,shape:null,size:1,facing:0};
+function analyze(all,vs){
+  for(const v of vs){const c={};for(const x of all)c[x[v]]=(c[x[v]]||0)+1;const vals=Object.values(c);if(vals.length<2||Math.min(...vals)<2)return null}
+  const prs=[];for(let i=0;i<vs.length;i++)for(let j=i+1;j<vs.length;j++)prs.push([vs[i],vs[j]]);
+  const key=(x,pr)=>pr.map(v=>x[v]).join('|'),cnt=prs.map(pr=>{const c={};for(const x of all){const k=key(x,pr);c[k]=(c[k]||0)+1}return c});
+  const st=[],used=new Set();
+  all.forEach((x,i)=>{const u=prs.map((pr,pi)=>cnt[pi][key(x,pr)]===1?pi:-1).filter(pi=>pi>=0);if(u.length){st.push(i);u.forEach(pi=>used.add(pi))}});
+  return {st,used:used.size,np:prs.length};
+}
+function rampSpecs(n,g,bi,lay,twin){
+  const R=rng(1000+g*7+bi),COL=['b','y','g','r'],SHP=['clam','scallop','whelk','conch'],nv=bi===2?3:2;
+  const V={color:Array.from({length:nv},(_,i)=>COL[(g+i)%4]),shape:Array.from({length:nv},(_,i)=>SHP[(g+bi+1+i)%4]),size:[.72,1],facing:[0,180]};
+  const pair=PAIRS[g%6],rest=VARS.filter(v=>!pair.includes(v)),vs=bi===0?pair:bi===1?[...pair,rest[g%2]]:VARS.slice(),m=bi+2;
+  const rnd=a=>a[Math.floor(R()*a.length)],tup=()=>{const o={};for(const v of VARS)o[v]=vs.includes(v)?rnd(V[v]):(DEF[v]??V[v][0]);return o};
+  const fine=a=>a&&a.used>=Math.min(m,a.np);
+  let all=null,stIdx=null;
+  for(let t=0;t<40000&&!all;t++){
+    if(twin){ // Mirror: twins match; a standout replaces one side of a twin pair
+      const h=n/2,tw=Array.from({length:h},tup),cand=tw.flatMap(x=>[x,{...x}]),ids=[...Array(h).keys()].sort(()=>R()-.5).slice(0,m),ch=ids.map((i,k)=>2*i+(k%2));
+      ch.forEach(i=>cand[i]=tup());const a=analyze(cand,vs);
+      const fk=x=>VARS.map(v=>x[v]).join('|'),fc={};cand.forEach(x=>fc[fk(x)]=(fc[fk(x)]||0)+1);
+      if(fine(a)&&a.st.length===m&&ch.every(i=>a.st.includes(i))&&cand.every((x,i)=>ch.includes(i)||fc[fk(x)]>1)){all=cand;stIdx=ch}
+    }else{
+      const k=n-m,bg=[];for(let i=0;i<Math.floor(k/2);i++){const x=tup();bg.push(x,{...x})}if(k%2)bg.push({...bg[bg.length-1]});
+      const cand=[...Array.from({length:m},tup),...bg],a=analyze(cand,vs);
+      if(fine(a)&&a.st.length===m&&a.st.every(i=>i<m)){all=cand;stIdx=[0,1,2,3].slice(0,m)}
+    }
+  }
+  if(!all)throw new Error('no board for '+lay+' '+(bi+1));
+  let out;
+  if(twin)out=all;
+  else{ // standouts go to allowed, spread-out spots; the rest fill the other spots at random
+    const avoid=(AVOID[lay]||(()=>[]))(n,bi),ok=[...Array(n).keys()].filter(i=>!avoid.includes(i)),pick=[];let tries=0;
+    while(pick.length<m&&tries++<500){const i=ok[Math.floor(R()*ok.length)];if(!pick.includes(i)&&(tries>200||pick.every(j=>Math.abs(j-i)>1)))pick.push(i)}
+    const restPos=[...Array(n).keys()].filter(i=>!pick.includes(i)).sort(()=>R()-.5);out=Array(n);
+    all.forEach((x,i)=>{out[i<m?pick[i]:restPos[i-m]]=x});
+  }
+  return out.map(x=>[x.shape,x.color,x.size,x.facing]);
+}
+
+const RST={wc:{c:'#43505e',w:1.57,o:1,f:'rwc'}},rsty='wc';
+const BRAND='<div class="brand"><img src="wc/shelling-mark.png" alt=""><span>Shelling</span></div>';
+let FID=0;
+function field(b,o){
+  const h=b.h||100,r=b.r,id='k'+(++FID);
+  // Drawn lines are masked out under every shell, so no line shows through the translucent paint.
+  const knock=b.deco?`<defs><filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12 0"/></filter><mask id="${id}m" maskUnits="userSpaceOnUse" x="-2" y="-2" width="104" height="${h+4}"><rect x="-2" y="-2" width="104" height="${h+4}" fill="#fff"/>${b.items.map(t=>`<svg x="${t.x-r}" y="${t.y-r}" width="${2*r}" height="${2*r}" viewBox="0 0 100 100" overflow="visible"><g filter="url(#${id}f)">${shape(t.s,t.c,t.k,t.rot,t.fx)}</g></svg>`).join('')}</mask></defs><g mask="url(#${id}m)">${b.deco}</g>`:'';
+  return `<svg class="field" viewBox="-2 -2 104 ${h+4}" role="group" aria-label="${b.name}"><image href="wc/${b.bg||'sand-light.jpg'}" x="-2" y="-2" width="104" height="${h+4}" preserveAspectRatio="xMidYMid slice"/>${knock}${b.items.map((t,i)=>{
+    const top=o.cnt&&o.mx>0&&o.cnt[i]===o.mx,ring=o.sel===i||(o.tops&&o.tops.includes(i))?'#3b332b':o.mine===i?'#3b332b':null;
+    return `<g class="opt" data-i="${i}" ${o.play?`role="button" tabindex="0" aria-pressed="${o.sel===i}"`:'role="img"'} aria-label="Option ${i+1}"><circle cx="${t.x}" cy="${t.y}" r="${r*1.3}" fill="#fffdf6" fill-opacity="${top?.7:0}"/>${ring?`<g class="${o.sel===i?'selring':''}">${pring(t.x,t.y,r*1.3,ring)}</g>`:''}<svg x="${t.x-r}" y="${t.y-r}" width="${2*r}" height="${2*r}" viewBox="0 0 100 100" overflow="visible">${shape(t.s,t.c,t.k,t.rot,t.fx)}</svg>${o.cnt&&o.cnt[i]?`<text x="${t.x+r*1.15}" y="${t.y+r*1.35}" font-size="4.2" font-weight="700" font-family="Figtree,sans-serif" fill="${o.mine===i?'#2b2722':'#5f584e'}">${o.cnt[i]}</text>`:''}</g>`}).join('')}</svg>`;
+}
+
+
+
+// ---------- Shelling (site) ----------
+// Days are UTC dates; weeks run Sunday to Saturday. Week A and Week B layouts alternate from EPOCH,
+// and the shells on each board change every two weeks (the layouts repeat, the looks don't).
+const API='https://shelling.liavlewitt.workers.dev',SIM=API.startsWith('__');
+const EPOCH='2026-12-13';
+const dayOf=ms=>new Date(ms).toISOString().slice(0,10);
+const shift=(d,n)=>dayOf(Date.parse(d+'T00:00:00Z')+n*864e5);
+const dowOf=d=>new Date(d+'T00:00:00Z').getUTCDay();
+const nice=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
+const bcache={};
+function boardsFor(d){
+  if(bcache[d])return bcache[d];
+  const K=Math.floor((Date.parse(d)-Date.parse(EPOCH))/(7*864e5)),wi=((K%2)+2)%2,di=dowOf(d);
+  const D=JSON.parse(JSON.stringify((wi?WEEKB:DAYS)[di])),g=wi*7+di+14*Math.max(0,Math.floor(K/2));
+  D.boards.forEach((b,bi)=>{
+    if(b.grid){b.tiles=rampSpecs(b.tiles.length,g,bi,D.name);return}
+    const sp=rampSpecs(b.items.length,g,bi,D.name,D.name==='Mirror');
+    b.items.forEach((t,i)=>{t.s=sp[i][0];t.c=sp[i][1];t.k=sp[i][2];t.rot=sp[i][3];if(D.name==='Mirror')t.fx=i%2?-1:1});
+  });
+  return bcache[d]=D;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+let device=ls.get('shell-device');if(!/^[0-9a-f-]{36}$/.test(device||'')){device=uuid();ls.set('shell-device',device)}
+const hashGroup=()=>{const m=/^#g-([a-z0-9]{6})$/.exec(location.hash||'');return m?m[1]:null};
+const newId=()=>{const a=crypto.getRandomValues(new Uint8Array(6));return [...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
+let group=hashGroup()||ls.get('shell-group')||null,ST=null,err=null,step=0,draft=[],copied=false,busy=false;
+if(group&&!hashGroup())try{history.replaceState(null,'','#g-'+group)}catch(e){}
+
+// ---------- server (or a simulated one in preview) ----------
+async function call(path,body){
+  if(SIM)return simCall(path,body);
+  const r=await fetch(API+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>null);
+  if(!j||(j.error&&r.status!==409))throw new Error(j&&j.error||'server');
+  return j;
+}
+async function load(){
+  try{const n=await call('/state?'+new URLSearchParams(group?{g:group,device}:{device}));if(ST&&n.day!==ST.day){step=0;draft=[]}ST=n;err=null}catch(e){err=e.message}
+  render();
+}
+
+// ---------- screens ----------
+function recap(){
+  if(!group||!ST.y||ST.y.n<2||ls.get('shell-recap')===group+':'+ST.day)return '';
+  const D=boardsFor(ST.y.day),C=ST.y.counts,n=ST.y.n;
+  const boards=D.boards.map((b,bi)=>{
+    const cnt=(b.tiles||b.items).map((_,i)=>C[bi][i]||0),mx=Math.max(...cnt),tops=cnt.map((c,i)=>c===mx?i:-1).filter(i=>i>=0);
+    const pic=b.grid?`<div class="grid" style="grid-template-columns:repeat(${b.cols},minmax(0,1fr))">${b.tiles.map((t,i)=>`<div class="tile"><svg viewBox="0 0 100 100">${shape(...t)}</svg>${tops.includes(i)?tring('#3b332b'):''}</div>`).join('')}</div>`:field(b,{tops});
+    return `<figure>${pic}<figcaption>${tops.length>1?`Tie, ${mx} each`:`${mx} of ${n}`}</figcaption></figure>`}).join('');
+  return `<div class="recap shr"><div class="row" style="margin:0"><h2>Yesterday</h2><button class="btn ghost" id="closeshr">Close</button></div>
+  <p class="note">Your group's top pick on each board.</p><div class="shr3">${boards}</div></div>`;
+}
+const dateLine=()=>`<p class="date">${nice(ST.day)}</p>`;
+function board(){
+  const B=boardsFor(ST.day).boards,b=B[step],sel=draft[step];
+  return `${step===0?recap():''}${dateLine()}<h2>${b.name}</h2><p class="sub">${group?`Pick the one the rest of your group will pick.`:'Pick the one you think your group will pick. You get a link to share once you lock in.'}</p>
+  ${b.grid?`<div class="grid" style="grid-template-columns:repeat(${b.cols},minmax(0,1fr));max-width:${b.cols*110}px">${b.tiles.map((t,i)=>`<button class="tile${sel===i?' sel':''}" data-i="${i}" aria-label="Shell ${i+1}" aria-pressed="${sel===i}"><svg viewBox="0 0 100 100">${shape(...t)}</svg>${sel===i?tring('#3b332b').replace('class="pr"','class="pr selring"'):''}</button>`).join('')}</div>`:`<div class="fw">${field(b,{sel,play:true})}</div>`}
+  <div class="row"><div class="dots">${B.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>
+  <div style="display:flex;gap:8px">${step?'<button class="btn ghost" id="back">Back</button>':''}<button class="btn" id="go" ${sel==null||busy?'disabled':''}>${step<B.length-1?'Next':'Lock in'}</button></div></div>`;
+}
+const band=n=>n<=2?'duo':n===3?'trio':n<=6?'small':'big';
+const BANDS={trio:'Best trio',small:'Best group of 4–6',big:'Best group of 7+'};
+function lbList(rows,crown){
+  const top=rows.slice(0,5),i=rows.findIndex(x=>x.mine);
+  const row=(x,k)=>`<li class="${x.mine?'you':''}"><span class="rk">${k+1}</span><span class="nm">${x.mine?'Your group':'Group '+esc(x.label)}${crown.get(x)?`<small class="crown">👑 ${crown.get(x)}</small>`:''}</span><b>${x.tot}</b></li>`;
+  return `<ol class="lb">${top.map(row).join('')}${i>=5?`<li class="gap">…</li>${row(rows[i],i)}`:''}</ol>`;
+}
+function scoreBlock(){
+  const T=ST.board||[],m=T.find(x=>x.mine);
+  if(!m)return `<div class="res"><h2>This week</h2><p class="note">Points start once a second person in your group plays today.</p></div>`;
+  const duo=band(m.size)==='duo',pool=T.filter(x=>(band(x.size)==='duo')===duo),rank=pool.indexOf(m)+1;
+  const crown=new Map();if(!duo)Object.keys(BANDS).forEach(b=>{const w=T.find(x=>band(x.size)===b);if(w)crown.set(w,BANDS[b])});
+  return `<div class="res"><h2>This week</h2>
+  <div class="stats"><div><p class="big">${m.today!=null?m.today:'–'}</p><p class="note">Today</p></div><div><p class="big">${m.tot}</p><p class="note">Week total</p></div><div><p class="big">${rank}<small> of ${pool.length}</small></p><p class="note">${duo?'Couples':'Groups'}</p></div></div>
+  <h3>${duo?'Couples Leaderboard &lt;3':'Leaderboard'}</h3>${lbList(pool,crown)}</div>`;
+}
+function results(){
+  const D=boardsFor(ST.day),others=Math.max(0,(ST.n||1)-1);let hits=0;
+  const parts=D.boards.map((b,bi)=>{
+    const mine=ST.me[bi],cnt=(b.tiles||b.items).map((_,i)=>((ST.counts&&ST.counts[bi][i])||0)-(i===mine?1:0)),mx=Math.max(...cnt);
+    const hit=others&&cnt[mine]===mx;if(hit)hits++;
+    return `<div class="res"><h2>${b.name}</h2><p class="note">${others?`${cnt[mine]} of ${others} picked the same one.`:'<span class="empty">No one else yet.</span>'}</p>
+    ${b.grid?`<div class="grid mini" style="grid-template-columns:repeat(${b.cols},minmax(0,1fr))">${b.tiles.map((t,i)=>`<div class="tile${i===mine?' mine':''}${others&&cnt[i]===mx&&mx>0?' top':''}"><svg viewBox="0 0 100 100">${shape(...t)}</svg>${i===mine?tring('#3b332b'):''}${cnt[i]?`<span class="n">${cnt[i]}</span>`:''}</div>`).join('')}</div>`:`<div class="fw mini2">${field(b,{cnt:others?cnt:null,mine,mx})}</div>`}</div>`;});
+  const link=location.origin+location.pathname+'#g-'+group;
+  return dateLine()+`<div class="res"><p class="big">${others?`${hits} of 3`:'Locked in'}</p><p class="note">${others?`Boards where you matched your group's top pick. Group of ${others+1}.`:'Share the link. Results fill in as your group plays.'}</p>
+  <div class="share"><input id="link" readonly value="${esc(link)}" aria-label="Group link"><button class="btn" id="copy">${copied?'Copied':'Copy link'}</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost" id="newg">Start a new group</button></div></div>`+scoreBlock()+parts.join('');
+}
+function render(){
+  const v=document.getElementById('v');
+  if(err&&!ST){v.innerHTML=BRAND+`<p class="note">Couldn't reach the game server.</p><button class="btn ghost" id="retry">Try again</button>`;return}
+  if(!ST){v.innerHTML=BRAND+'<p class="note">Loading…</p>';return}
+  v.innerHTML=BRAND+(ST.me?results():board());
+}
+
+// Selecting a shell only swaps the ring, so the images never reload (no flicker) and the ring draws itself.
+function pickInPlace(el,i){
+  if(draft[step]===i)return;
+  draft[step]=i;
+  const v=document.getElementById('v');
+  v.querySelectorAll('.selring').forEach(n=>n.remove());
+  v.querySelectorAll('[aria-pressed=true]').forEach(n=>n.setAttribute('aria-pressed','false'));
+  v.querySelectorAll('.tile.sel').forEach(n=>n.classList.remove('sel'));
+  el.setAttribute('aria-pressed','true');
+  if(el.classList.contains('tile')){el.classList.add('sel');el.insertAdjacentHTML('beforeend',tring('#3b332b',true).replace('class="pr"','class="pr selring"'))}
+  else{const b=boardsFor(ST.day).boards[step],t=b.items[i],r=b.r;
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','selring');
+    g.innerHTML=pring(t.x,t.y,r*1.3,'#3b332b',true);el.insertBefore(g,el.children[1]||null)}
+  const go=document.getElementById('go');if(go)go.disabled=false;
+}
+document.getElementById('v').addEventListener('click',async e=>{
+  if(e.target.closest('#retry')){err=null;render();load();return}
+  if(e.target.closest('#copy')){const inp=document.getElementById('link');try{await navigator.clipboard.writeText(inp.value);copied=true}catch(x){inp.select();copied=false}render();return}
+  if(e.target.closest('#newg')){group=null;copied=false;ls.set('shell-group','');try{history.replaceState(null,'',location.pathname+location.search)}catch(x){location.hash=''}step=0;draft=[];ST={...ST,me:null,counts:null,y:null,n:0,board:(ST.board||[]).map(x=>({...x,mine:false}))};render();return}
+  if(e.target.closest('#closeshr')){ls.set('shell-recap',group+':'+ST.day);render();return}
+  const op=e.target.closest('.opt[role=button]');if(op){pickInPlace(op,+op.dataset.i);return}
+  const t=e.target.closest('.tile[data-i]');if(t){pickInPlace(t,+t.dataset.i);return}
+  if(e.target.closest('#back')){step--;render();return}
+  if(e.target.closest('#go')){
+    const B=boardsFor(ST.day).boards;
+    if(step<B.length-1){step++;render();return}
+    if(busy)return;busy=true;render();
+    const g=group||newId();
+    try{const r=await call('/pick',{g,device,picks:draft.slice()});group=g;ls.set('shell-group',g);try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null;step=0;draft=[];window.scrollTo(0,0)}
+    catch(x){alert("Couldn't save your picks. Try again.")}
+    busy=false;render();
+  }
+});
+document.getElementById('v').addEventListener('keydown',e=>{const c=e.target.closest('.opt[role=button]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+window.addEventListener('hashchange',()=>{const g=hashGroup();if(g&&g!==group){group=g;ls.set('shell-group',g);copied=false;step=0;draft=[];ST=null;render();load()}});
+// Keep results fresh while the group plays, and pick up a new day after midnight UTC.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ST&&(ST.me||ST.day!==dayOf(Date.now())))load()});
+setInterval(()=>{if(!document.hidden&&ST&&ST.me)load()},30000);
+render();load();
+
+</script>
+</body></html>
