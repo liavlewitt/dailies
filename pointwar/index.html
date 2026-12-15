@@ -142,6 +142,8 @@ body.sp .brand{display:flex;align-items:center;gap:12px;margin:2px 0 18px}body.s
 body.sp .brand span{font:italic 700 30px/1 "Barlow Semi Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
 body.sp .day:disabled{opacity:.35;cursor:default}
 body.sp .big{margin-top:4px}
+body.sp .day .dn{display:block!important;font-size:10.5px;color:inherit;white-space:nowrap;letter-spacing:-.2px}
+body.sp #go{transition:opacity .15s}@media(hover:hover){body.sp #go:not(:disabled):hover{opacity:.8}}
 footer{max-width:640px;margin:0 auto;padding:0 max(5vw,16px) 36px;font:13px Figtree,sans-serif;color:var(--mute)}
 footer a{color:inherit}
 #pv{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px max(5vw,16px);background:#2b2722;color:#faf8f3;font:13px Figtree,sans-serif}
@@ -291,7 +293,7 @@ const dateOf=k=>shift(ST.season,k);
 const wday=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'});
 const mday=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const resetAt=()=>{const t=new Date(Date.parse(ST.day+'T00:00:00Z')+864e5);return !t.getHours()&&!t.getMinutes()?'midnight':t.toLocaleTimeString('en-US',{hour:'numeric',minute:t.getMinutes()?'2-digit':undefined})};
-function splitBar(){return `<div class="wks"><span class="note">Season ${mday(ST.season)} to ${mday(dateOf(6))}</span></div><div class="days" role="tablist" aria-label="Day">${SPLIT.map((x,k)=>`<button role="tab" class="day sday" data-day="${k}" aria-selected="${k===sday}" ${k>ST.i?'disabled':''}><b>${wday(dateOf(k))}</b></button>`).join('')}</div>`}
+function splitBar(){return `<div class="days" role="tablist" aria-label="Day">${SPLIT.map((x,k)=>`<button role="tab" class="day sday" data-day="${k}" aria-selected="${k===sday}" ${k>ST.i?'disabled':''}><span class="dn">${mday(dateOf(k))}</span><b>${wday(dateOf(k))}</b></button>`).join('')}</div>`}
 const sides=x=>`<p class="note sides">Across the table: ${x.across.map(esc).join(', ')||'no one'}<br>Your side: ${x.same.length?'you, '+x.same.map(esc).join(', '):'just you'}</p>`;
 const lbRows=rows=>`<ol class="lb">${rows.map((y,k)=>`<li class="${y.you?'you':''}"><span class="rk">${k+1}</span><span class="nm">${esc(y.name)}${y.last?'<small>Last season’s winner</small>':''}</span><b>${y.t}</b></li>`).join('')}</ol>`;
 function recap(){
