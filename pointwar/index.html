@@ -309,24 +309,24 @@ function splitBar(){if(!ST.started)return '';return `<div class="days" role="tab
 const cdText=()=>{const ms=Math.max(0,Date.parse(ST.day+'T00:00:00Z')+864e5-Date.now()-(SIM?simDB().off*864e5:0)),t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return 'T−'+h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
 setInterval(()=>{const el=document.getElementById('cd');if(!el||!ST)return;el.textContent=cdText();if(el.textContent==='T−0:00:00')setTimeout(load,1500)},1000);
 const sides=x=>`<p class="note sides">Across the table: ${x.across.map(esc).join(', ')||'no one'}<br>Your side: ${x.same.length?'you, '+x.same.map(esc).join(', '):'just you'}</p>`;
-const lbRows=rows=>`<ol class="lb">${rows.map((y,k)=>`<li class="${y.you?'you':''}"><span class="rk">${k+1}</span><span class="nm">${esc(y.name)}${y.last?'<small>Last season’s winner</small>':''}</span><b>${y.t}</b></li>`).join('')}</ol>`;
+const lbRows=rows=>`<ol class="lb">${rows.map((y,k)=>`<li class="${y.you?'you':''}"><span class="rk">${k+1}</span><span class="nm">${esc(y.name)}${y.last?'<small>Last week’s winner</small>':''}</span><b>${y.t}</b></li>`).join('')}</ol>`;
 function recap(){
   const R=ST.recap;if(!R||!group||ls.get('pw-recap')===group+':'+ST.day)return '';
   return `<div class="recap"><div class="row" style="margin:0"><h2>Yesterday</h2><button class="btn ghost" id="closerecap">Close</button></div>
   <p class="note">You scored ${R.score}. ${R.rank} of ${R.of} in the standings.</p>${sides(R)}${lbRows(R.rows)}</div>`;
 }
 function board(){
-  if(ST.full)return `${splitBar()}<div class="res"><p class="big">Challenge full</p><p class="note">This head-to-head already has two players this season.</p><button class="btn" id="duel" style="margin-top:10px">Start your own challenge</button></div>`;
+  if(ST.full)return `${splitBar()}<div class="res"><p class="big">Challenge full</p><p class="note">This head-to-head already has two players this week.</p><button class="btn" id="duel" style="margin-top:10px">Start your own challenge</button></div>`;
   const b=SPLIT[ST.i],cl=draft.c,mine=cl.reduce((s,j)=>s+b.coins[j][2],0),dd=ST.dbl;
   return `${recap()}${splitBar()}<p class="sub">Choose which coins you want to take. Any coins chosen by both players are lost. Coins you keep get added to your score. The winner is the player with the highest total score after one week of play.</p>
   ${table(ST.i,ST.side,cl)}
   <p class="note" style="text-align:center;margin:8px 0 0">Claimed ${mine} of ${coinTotal(b)}</p>
-  ${DOUBLE?`<label class="dbl"><input type="checkbox" id="dbl" ${draft.dbl?'checked':''} ${dd>=0?'disabled':''}> ${dd>=0?`Double used on ${wday(dateOf(dd))}`:'Play your Double: this day counts twice. One per season.'}</label>`:''}
+  ${DOUBLE?`<label class="dbl"><input type="checkbox" id="dbl" ${draft.dbl?'checked':''} ${dd>=0?'disabled':''}> ${dd>=0?`Double used on ${wday(dateOf(dd))}`:'Play your Double: this day counts twice. One per week.'}</label>`:''}
   <div class="row"><span></span><button class="btn" id="go" ${busy?'disabled':''}>Lock in</button></div>`;
 }
 function weekBlock(){
   const link=location.origin+location.pathname+'#g-'+group;
-  return `<div class="res"><h2>${ST.duel?'Head to head':'This season'}</h2><p class="note">Totals through yesterday. Ties go to whoever lost fewer coins.</p>
+  return `<div class="res"><h2>${ST.duel?'Head to head':'This week'}</h2><p class="note">Totals through yesterday. Ties go to whoever lost fewer coins.</p>
   ${ST.standings.length?lbRows(ST.standings):'<p class="empty">No one yet.</p>'}
   <div class="share"><input id="pname" maxlength="20" placeholder="Your name" value="${esc(ST.name||'')}" aria-label="Your name"><button class="btn ghost sbtn" id="savename">Save name</button></div>
   <div class="share"><input id="link" readonly value="${esc(link)}" aria-label="Group link"><button class="btn sbtn" id="copy">${copied?'Copied':'Copy link'}</button></div>
