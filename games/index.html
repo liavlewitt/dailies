@@ -188,7 +188,7 @@ document.querySelectorAll('.row').forEach(a=>a.addEventListener('click',e=>{if(m
  const SEQ={'1':['A','B','K','D'],'2':['C','B','H','A'],'3':['A','E','C','F'],'4':['A','B','C','D']},ALT={},AS={},PTR={'1':0,'2':0,'3':0,'4':0};
  const seq=m=>SEQ[m].map(o=>o||AS[m]);
  const mk=document.getElementById('mk'),mkb=document.getElementById('mkb'),R=document.documentElement.style;
- const RM=matchMedia('(prefers-reduced-motion: reduce)');let cur=0,hov=false,tm=[],dirty=false;
+ const RM=matchMedia('(prefers-reduced-motion: reduce)');let cur=Math.floor(Math.random()*4)/* each load starts on a random mark (Liav) */,hov=false,tm=[],dirty=false;
  const NAME=[['DEPARTMENT','OF','MAKING'],['THINGS','AND','DOING','STUFF']];
  const clr=()=>{tm.forEach(t=>{clearTimeout(t);clearInterval(t)});tm=[]};
  const ch=(t,o=0)=>[...t].map((c,i)=>`<span class="c${(c==='['||c===']')?' b':''}" style="--i:${i+o}">${c}</span>`).join('');
