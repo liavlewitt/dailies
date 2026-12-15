@@ -15,7 +15,7 @@
 @font-face{font-family:"Domtads Garamond Title";src:url(/domtads/fonts/domtads-garamond-condensed-800-90.woff2) format("woff2");font-weight:800;font-display:block}
 :root{color-scheme:light only}
 *{box-sizing:border-box}
-html,body{margin:0;background:#fff!important;color:#000!important}
+html,body{margin:0;background:#fffbf6!important;color:#000!important}
 body{font-family:"Domtads Garamond","Apple Garamond","ITC Garamond",Garamond,Georgia,serif;-webkit-font-smoothing:antialiased;
   display:flex;flex-direction:column;align-items:center;padding:0 20px;min-height:100vh;min-height:100svh}
 header{position:relative;display:flex;justify-content:center;width:100%;padding:20px 0 22px}
@@ -38,7 +38,7 @@ footer .home{position:absolute;left:0;bottom:20px}
 .cr .od{overflow:hidden}
 .cr .oc{display:block}
 /* the mark: IBM Plex Mono, cycles 1 -> 2 -> 3 -> 4 on click */
-.mk{position:relative;display:block;isolation:isolate;pointer-events:none;background:#fff;font-family:"IBM Plex Mono",monospace;font-weight:var(--mw,500);font-size:var(--ms,14px);letter-spacing:var(--mt,0em);line-height:1;white-space:pre;color:#000}
+.mk{position:relative;display:block;isolation:isolate;pointer-events:none;background:#fffbf6;font-family:"IBM Plex Mono",monospace;font-weight:var(--mw,500);font-size:var(--ms,14px);letter-spacing:var(--mt,0em);line-height:1;white-space:pre;color:#000}
 .mk .l{position:relative;display:block;text-align:center}
 .mk .nl,.mk .nr{position:absolute;top:0}
 .mk .nl{right:100%}
@@ -76,7 +76,7 @@ footer .home{position:absolute;left:0;bottom:20px}
 .mk.box::before{content:"";position:absolute;inset:var(--bi,0px);pointer-events:none;z-index:2;--k:51%;
   background:linear-gradient(#000 0 0) left top/var(--k) 1px,linear-gradient(#000 0 0) right top/var(--k) 1px,linear-gradient(#000 0 0) left bottom/var(--k) 1px,linear-gradient(#000 0 0) right bottom/var(--k) 1px,linear-gradient(#000 0 0) left top/1px var(--k),linear-gradient(#000 0 0) left bottom/1px var(--k),linear-gradient(#000 0 0) right top/1px var(--k),linear-gradient(#000 0 0) right bottom/1px var(--k);
   background-repeat:no-repeat;transition:--k .42s cubic-bezier(.2,.7,.2,1),inset .3s cubic-bezier(.2,.7,.2,1)}
-.mk[data-h="2-A"]::after,.mk[data-h="3-B"]::after{content:"";position:absolute;inset:0;z-index:3;background:#fff;mix-blend-mode:difference;transform:scaleX(0);transform-origin:left;transition:transform .32s cubic-bezier(.4,0,.2,1);pointer-events:none}
+.mk[data-h="2-A"]::after,.mk[data-h="3-B"]::after{content:"";position:absolute;inset:0;z-index:3;background:#fffbf6;mix-blend-mode:difference;transform:scaleX(0);transform-origin:left;transition:transform .32s cubic-bezier(.4,0,.2,1);pointer-events:none}
 .mk[data-h="2-A"].h::after,.mk[data-h="3-B"].h::after{transform:none}
 .mk.br{padding:.14em .1em;margin:-.14em -.1em}
 .mk[data-h="2-B"]{transition:transform .14s ease,box-shadow .14s ease}
@@ -88,13 +88,13 @@ footer .home{position:absolute;left:0;bottom:20px}
 .mk[data-h="2-E"].h .bx{display:block}
 .mk[data-h="2-E"].h .bx rect{stroke-dasharray:100 100;animation:mdraw .62s cubic-bezier(.45,0,.25,1) both}
 @keyframes mdraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-.mk[data-h="2-F"]{transition:box-shadow .26s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 0 0 #fff,0 0 0 0 #000}
-.mk[data-h="2-F"].h{box-shadow:0 0 0 2px #fff,0 0 0 3px #000}
+.mk[data-h="2-F"]{transition:box-shadow .26s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 0 0 #fffbf6,0 0 0 0 #000}
+.mk[data-h="2-F"].h{box-shadow:0 0 0 2px #fffbf6,0 0 0 3px #000}
 /* Triple: the second outline comes out of the box, then the third comes out of the second */
 .mk[data-h="2-H"]{animation:mtrir .5s cubic-bezier(.2,.7,.2,1) reverse both}
 .mk[data-h="2-H"].h{animation:mtri .5s cubic-bezier(.2,.7,.2,1) both}
-@keyframes mtri{0%{box-shadow:0 0 0 0 #fff,0 0 0 0 #000,0 0 0 0 #fff,0 0 0 0 #000}45%{box-shadow:0 0 0 2px #fff,0 0 0 3px #000,0 0 0 2px #fff,0 0 0 3px #000}100%{box-shadow:0 0 0 2px #fff,0 0 0 3px #000,0 0 0 5px #fff,0 0 0 6px #000}}
-@keyframes mtrir{0%{box-shadow:0 0 0 0 #fff,0 0 0 0 #000,0 0 0 0 #fff,0 0 0 0 #000}45%{box-shadow:0 0 0 2px #fff,0 0 0 3px #000,0 0 0 2px #fff,0 0 0 3px #000}100%{box-shadow:0 0 0 2px #fff,0 0 0 3px #000,0 0 0 5px #fff,0 0 0 6px #000}}
+@keyframes mtri{0%{box-shadow:0 0 0 0 #fffbf6,0 0 0 0 #000,0 0 0 0 #fffbf6,0 0 0 0 #000}45%{box-shadow:0 0 0 2px #fffbf6,0 0 0 3px #000,0 0 0 2px #fffbf6,0 0 0 3px #000}100%{box-shadow:0 0 0 2px #fffbf6,0 0 0 3px #000,0 0 0 5px #fffbf6,0 0 0 6px #000}}
+@keyframes mtrir{0%{box-shadow:0 0 0 0 #fffbf6,0 0 0 0 #000,0 0 0 0 #fffbf6,0 0 0 0 #000}45%{box-shadow:0 0 0 2px #fffbf6,0 0 0 3px #000,0 0 0 2px #fffbf6,0 0 0 3px #000}100%{box-shadow:0 0 0 2px #fffbf6,0 0 0 3px #000,0 0 0 5px #fffbf6,0 0 0 6px #000}}
 .mk[data-h="2-G"]{transition:transform .12s ease}
 .mk[data-h="2-G"].h{transform:translate(1px,1px) scale(.95)}
 /* mark 3: [DOMTADS] */
@@ -118,7 +118,7 @@ footer .home{position:absolute;left:0;bottom:20px}
 .home[data-g="U"] .ring{transition:opacity .35s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .home[data-g="U"].h .ring{opacity:1;transform:none}
 /* Night: the dark side sweeps across the globe (difference blend inverts it), then day returns */
-.gw::after{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;mix-blend-mode:difference;background:linear-gradient(90deg,transparent 0 44%,#fff 56% 100%) 0 0/250% 100% no-repeat;opacity:0;transition:background-position .7s cubic-bezier(.4,0,.2,1),opacity 0s linear .7s}
+.gw::after{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;mix-blend-mode:difference;background:linear-gradient(90deg,transparent 0 44%,#fffbf6 56% 100%) 0 0/250% 100% no-repeat;opacity:0;transition:background-position .7s cubic-bezier(.4,0,.2,1),opacity 0s linear .7s}
 .home[data-g="N"].h .gw::after{opacity:1;background-position:100% 0;transition:background-position .9s cubic-bezier(.4,0,.2,1),opacity 0s}
 /* Halftone: the lines break into a newsprint dot screen */
 .home[data-g="T"] .gw{-webkit-mask:radial-gradient(circle,#000 55%,transparent 66%) 0 0/1.4px 1.4px;mask:radial-gradient(circle,#000 55%,transparent 66%) 0 0/1.4px 1.4px;transition:-webkit-mask-size .3s ease,mask-size .3s ease}
