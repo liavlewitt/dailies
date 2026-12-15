@@ -32,7 +32,10 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inheri
 [hidden]{display:none!important}
 .F{font-family:"Helvetica Neue","TeX Gyre Heros",Helvetica,Arial,sans-serif}
 .bl{filter:url(#bleed)}.bs{filter:url(#bleedS)}
-#paper{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.6;z-index:0}
+/* Paper grain scrolls with the page. A fixed layer touching the screen edges makes Safari 26 paint its top and
+   bottom bars solid (it tints them from fixed elements), so the grain spans the whole document instead. */
+body{position:relative;min-height:100vh}
+#paper{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:.6;z-index:0}
 .page{position:relative;z-index:1;width:100%;max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;overflow-x:clip}
 .wrap{position:relative}
 .cols{display:flex;flex-direction:column}
@@ -230,9 +233,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inheri
 <div class="ov" id="shsheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Share">
     <div class="sh-top bs"><b>Share</b><button class="x" type="button" data-close>Close</button></div>
-    <div class="seg bs"><button type="button" id="toimg" class="on"><span class="ink3">Image</span></button><i></i><button type="button" id="toemo"><span class="ink3">Emojis</span></button></div>
-    <div class="car" id="carimg"></div>
-    <div class="car" id="caremo" hidden></div>
+    <div class="seg bs"><button type="button" id="toemo" class="on"><span class="ink3">Text</span></button><i></i><button type="button" id="toimg"><span class="ink3">Image</span></button></div>
+    <div class="car" id="carimg" hidden></div>
+    <div class="car" id="caremo"></div>
     <div class="dots bs" id="dots"><span id="cap"></span><div id="dotrow"></div></div>
     <button class="btn ox big bs" type="button" id="docopy">Copy image</button>
   </div>
@@ -652,7 +655,7 @@ function copyText(text) {
   const fallback = () => { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); };
   try { navigator.clipboard.writeText(text).catch(fallback); } catch (e) { fallback(); }
 }
-let SH = { imgs: [], pngs: [], txts: [], caps: [], mode: 'img', i: 0 };
+let SH = { imgs: [], pngs: [], txts: [], caps: [], mode: 'emo', i: 0 };
 const toPng = (uri) => new Promise((res, rej) => {
   const im = new Image();
   im.onload = () => {
@@ -666,7 +669,7 @@ const toPng = (uri) => new Promise((res, rej) => {
 function openShare() {
   const sc = screen();
   SH = sc === 'week' ? weekShare() : dayShare();
-  SH.mode = 'img'; SH.i = 0;
+  SH.mode = 'emo'; SH.i = 0;
   // Share images are SVGs drawn at 3x and turned into PNGs once, so phones show and copy the full-resolution
   // ink (Safari renders SVG filters in an image at its own pixel size, which wipes out small text at 1x).
   SH.pngs = SH.imgs.map(toPng);
@@ -676,7 +679,7 @@ function openShare() {
   $('caremo').innerHTML = SH.txts.map((t) => `<div class="slide"><div class="emo">${esc(t)}</div></div>`).join('');
   $('dotrow').innerHTML = SH.imgs.length > 1 ? SH.imgs.map((_, i) => `<button type="button" aria-label="Option ${i + 1}" data-i="${i}"></button>`).join('') : '';
   $('dots').hidden = SH.imgs.length < 2;
-  openOv('shsheet'); ink3($('shsheet')); setMode('img'); $('carimg').scrollLeft = 0; shUpdate();
+  openOv('shsheet'); ink3($('shsheet')); setMode('emo'); $('caremo').scrollLeft = 0; shUpdate();
 }
 function shUpdate(done) {
   const img = SH.mode === 'img';
