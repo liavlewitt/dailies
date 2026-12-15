@@ -261,7 +261,7 @@ let S,sel=[],trMode=false,trShown=null,shine={icons:[],until:0},flyK=null,flyB=n
 const fresh=()=>({cv:CV,tr:[],found:[],bonus:[],hints:0,free:0,miss:0,won:false,hu:0,hk:[]});
 const HMAX=3;
 const nextHint=()=>TARGETS.find(t=>t.d&&!S.found.includes(t.k)&&!(S.hk||[]).includes(t.k));
-function say(t,c){const m=$('msg');m.textContent=t;m.className=c||'';if(t&&$('def'))$('def').innerHTML=''}
+function say(t,c){const m=$('msg');delete m.dataset.t;m.textContent=t;m.className=c||'';if(t&&$('def'))$('def').innerHTML=''}
 function svg(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||TICON[n]}</svg>`}
 const fg=c=>{const n=parseInt(c.slice(1),16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return l>.6?'var(--ink)':'#fff'};
 function centerBt(){const go=()=>{const cv=document.createElement('canvas').getContext('2d'),el=$('bt').querySelector('i');if(!el)return;const cs=getComputedStyle(el);cv.font=`700 ${cs.fontSize} "Space Mono",ui-monospace,monospace`;
@@ -305,8 +305,10 @@ function draw(){if(ARCH)return;saveS();advPR();
 }
 const BOOKF='<svg class="bk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7v13" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const chips=n=>`<div id="tr" style="margin-bottom:10px">${READ[n].map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`;
+const tie=()=>{$('msg').dataset.t='1'};
 function act(){
   const a=$('act');
+  if(!(sel.length>=2&&!trMode&&trShown===null)&&$('msg').dataset.t&&$('arg').hidden)say('');
   if(trShown!==null){a.innerHTML=chips(START[trShown]);return}
   if(trMode){a.innerHTML='';return}
   const rd=sel.filter(i=>S.tr.includes(START[i])).map(i=>chips(START[i])).join('');
@@ -350,15 +352,15 @@ function guess(raw){
   if(t){if(S.found.includes(t.k))say(`Already found: ${TW(t)}.`);else{S.found.push(t.k);(S.typed=S.typed||{})[t.k]=w;shine={icons:t.k.split('>'),k:t.k,start:Date.now(),until:Date.now()+1300};flyK=t.k;setTimeout(()=>{if(Date.now()>=shine.until)draw()},1350);queueMicrotask(()=>fly(t));
       if(S.found.length===N)S.won=true;if(t.d){say('');$('def').innerHTML=`<b>${esc(TW(t))}</b>: ${esc(DF(t))}`;fitSlots()}else say(S.won?`${TW(t)}. Board solved.`:`${TW(t)}. ${N-S.found.length} to go.`,'good')}sel=[];draw();return}
   const nm=TARGETS.find(t=>pk(t.k)===p&&(t.near||[]).map(x=>x.replace(/[^a-z]/g,'')).includes(w));
-  if(nm){say(S.found.includes(nm.k)?'Nice one, but not on today\'s list.':'Right pair, the title wants a different word.');return}
+  if(nm){say(S.found.includes(nm.k)?'Nice one, but not on today\'s list.':'Right pair, the title wants a different word.');tie();return}
   const rm=TARGETS.find(t=>pk(t.k)===p&&(t.nr||[]).map(x=>x.replace(/[^a-z]/g,'')).includes(w));
-  if(rm){say(S.found.includes(rm.k)?'Nice one, but not on today\'s list.':'Right pair, but each icon keeps one reading in all of today\'s Portmantoes.');return}
-  if((BLENDS[p]||[]).includes(w)){say('Nice one, but not on today\'s list.');return}
+  if(rm){say(S.found.includes(rm.k)?'Nice one, but not on today\'s list.':'Right pair, but each icon keeps one reading in all of today\'s Portmantoes.');tie();return}
+  if((BLENDS[p]||[]).includes(w)){say('Nice one, but not on today\'s list.');tie();return}
   const near=TARGETS.find(t=>pk(t.k)===p&&!S.found.includes(t.k)&&[t.w,...t.alt].some(x=>lev1(x,w)));
-  if(near){say('So close. One letter off.','bad');return}
+  if(near){say('So close. One letter off.','bad');tie();return}
   const bw=(BONUS[p]||[]).map(b=>b.replace(/[^a-z]/g,'')).find(b=>b===w);
   if(bw){if(S.bonus.includes(bw))say('Already in your Dictionary.');else{S.bonus.push(bw);S.free++;say('');flyB=bw;const ab=sel.slice();queueMicrotask(()=>flyBonus(bw,ab))}sel=[];draw();return}
-  S.miss++;(S.missed=S.missed||[]).push({w,k:START[sel[0]]+'>'+START[sel[1]]});say('Not on this board.','bad');argBtn(S.missed.length-1);draw();
+  S.miss++;(S.missed=S.missed||[]).push({w,k:START[sel[0]]+'>'+START[sel[1]]});say('Not on this board.','bad');tie();argBtn(S.missed.length-1);draw();
 }
 
 function share(){const EM=CFG.emoji||{};const g=[0,3,6].map(r=>{const row=START.slice(r,r+3);return row.map(n=>EM[n]||'⬜').join('')+'   '+row.map(n=>S.tr.includes(n)?'🟨':'🟩').join('')}).join('\n');const nb=new Set(CFG.bonus.filter(b=>!b.x).map(b=>b.w.replace(/[^a-z]/g,''))).size;
