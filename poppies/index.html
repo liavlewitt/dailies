@@ -152,10 +152,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inheri
 .seg button{flex:1;height:34px;border:0;border-radius:0;margin:0;background:transparent;color:#2e2a24;font:700 14px "Helvetica Neue","TeX Gyre Heros",Helvetica,Arial,sans-serif;padding:0}
 .seg button.on{background:#2e2a24;color:#ece2cb}
 .seg i{width:2px;background:#2e2a24}
+/* iPhone and iPad: Safari draws SVG filters at 1x, which smears light text on a dark fill, so that text skips the ink there. */
+@supports (-webkit-touch-callout:none){.wkbar .bs{filter:none}.seg.bs{filter:none}.seg button:not(.on){filter:url(#bleedS)}}
 .car{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:32px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .car::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;height:330px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center}
 .slide img{display:block;max-width:100%;max-height:330px;border:1px solid #2e2a24;box-sizing:border-box}
+.slide img:not([src]){visibility:hidden}
 .emo{background:#ece2cb;border:1px solid #2e2a24;padding:12px 14px;box-sizing:border-box;width:100%;max-height:330px;overflow-y:auto;white-space:pre-wrap;font:400 13px/1.5 "Helvetica Neue","TeX Gyre Heros",Helvetica,Arial,sans-serif;color:#2e2a24;text-align:left}
 .dots{display:flex;flex-direction:column;align-items:center;gap:6px}
 .dots span{font-size:12px;min-height:15px}
@@ -289,6 +292,7 @@ const now = () => Date.now() + skew;
 
 // ---------- view state ----------
 let pos = 0, val = 0, picked = false, drag = null, sowing = false, sowMsg = '';
+let uiRaf = 0, plantAt = 0, plantN = null, lastV = null, lastT = 0;
 const weekSeen = () => store.get('poppies-weekseen');
 
 function screen() {
@@ -346,7 +350,7 @@ function yesterday() {
     <div class="row"><span>Top score</span><b>${none || !y.top ? '–' : y.top}</b></div>
     <div class="row"><span>Got cut</span><b>${cutTxt}</b></div>
     <div class="row"><span>Your pick</span><b>${mine}</b></div>
-    <div class="wkbar"><span class="l"><span class="t">Your weekly total</span>${pend}</span><b>${S ? S.total : 0}</b></div></div>`;
+    </div><div class="wkbar"><span class="l bs"><span class="t">Your weekly total</span>${pend}</span><b class="bs">${S ? S.total : 0}</b></div>`;
 }
 const msgLine = () => (net || sowMsg ? `<div class="msg bs">${esc(net || sowMsg)}</div>` : '');
 
@@ -406,6 +410,8 @@ function figRows(W, M, mineOnly) {
 // ---------- render ----------
 let shown = '';
 function render() {
+  if (uiRaf) { cancelAnimationFrame(uiRaf); uiRaf = 0; val = Math.round(pos); }
+  plantN = val; lastV = null;
   const sc = screen();
   const vol = S ? S.vol : null;
   $('vol').textContent = $('fvol').textContent = S ? volLabel(vol) : 'Vol.';
@@ -452,15 +458,26 @@ function glide(v) {
   };
   glideRaf = requestAnimationFrame(step);
 }
+// The tape moves on every event; the number, plant and aria value catch up once per frame.
+// During a fast drag or fling the plant redraws at most every 90ms, and always once motion settles.
 function setPos(p, snap) {
-  pos = clamp(p); const v = Math.round(pos);
-  if (snap) pos = v;
+  pos = clamp(p);
+  if (snap) pos = Math.round(pos);
+  if (!$('tape')) { stopGlide(); return; }
   $('tape').style.transform = `translateX(${-pos * 30}px)`;
-  if (v !== val) {
-    val = v; $('no').textContent = 'No. ' + v;
-    $('plant').innerHTML = plantSvg(v, 70, 100, '-38.89 -86.67 77.78 111.11');
-    $('ruler').setAttribute('aria-valuenow', v);
+  if (snap) { if (uiRaf) cancelAnimationFrame(uiRaf); uiRaf = 0; paintNum(true); }
+  else if (!uiRaf) uiRaf = requestAnimationFrame(() => { uiRaf = 0; paintNum(false); });
+}
+function paintNum(force) {
+  if (!$('no')) return;
+  const v = Math.round(pos), t = performance.now();
+  const fast = lastV !== null && Math.abs(v - lastV) > 1 && t - lastT < 40;
+  lastV = v; lastT = t;
+  if (v !== val) { val = v; $('no').textContent = 'No. ' + v; $('ruler').setAttribute('aria-valuenow', v); }
+  if (plantN !== v && (force || !fast || t - plantAt > 90)) {
+    plantN = v; plantAt = t; $('plant').innerHTML = plantSvg(v, 70, 100, '-38.89 -86.67 77.78 111.11');
   }
+  if (plantN !== v && !uiRaf) uiRaf = requestAnimationFrame(() => { uiRaf = 0; paintNum(false); });
 }
 function bind() {
   const r = $('ruler');
@@ -494,7 +511,7 @@ function bind() {
     r.addEventListener('wheel', (e) => {
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (!d) return; e.preventDefault(); setPos(pos + d / 30);
-      setPicked(false); clearTimeout(wt); wt = setTimeout(() => { setPos(val, true); setPicked(true); }, 160);
+      setPicked(false); clearTimeout(wt); wt = setTimeout(() => { setPos(Math.round(pos), true); setPicked(true); }, 160);
     }, { passive: false });
   }
   const sow = $('sow');
@@ -603,12 +620,27 @@ function copyText(text) {
   const fallback = () => { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); };
   try { navigator.clipboard.writeText(text).catch(fallback); } catch (e) { fallback(); }
 }
-let SH = { imgs: [], txts: [], caps: [], mode: 'img', i: 0 };
+let SH = { imgs: [], pngs: [], txts: [], caps: [], mode: 'img', i: 0 };
+const toPng = (uri) => new Promise((res, rej) => {
+  const im = new Image();
+  im.onload = () => {
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const draw = () => { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); c.toBlob((b) => (b ? res(b) : rej(new Error('no image'))), 'image/png'); };
+    // Safari can report an SVG image loaded before its embedded fonts are ready; give it a beat.
+    (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => setTimeout(draw, 60));
+  };
+  im.onerror = rej; im.src = uri;
+});
 function openShare() {
   const sc = screen();
   SH = sc === 'week' ? weekShare() : dayShare();
   SH.mode = 'img'; SH.i = 0;
-  $('carimg').innerHTML = SH.imgs.map((u) => `<div class="slide"><img src="${u}" alt="" draggable="false"></div>`).join('');
+  // Share images are SVGs drawn at 3x and turned into PNGs once, so phones show and copy the full-resolution
+  // ink (Safari renders SVG filters in an image at its own pixel size, which wipes out small text at 1x).
+  SH.pngs = SH.imgs.map(toPng);
+  $('carimg').innerHTML = SH.imgs.map(() => `<div class="slide"><img alt="" draggable="false"></div>`).join('');
+  const ims = $('carimg').querySelectorAll('img'), shown = SH;
+  SH.pngs.forEach((pr, i) => pr.then((b) => { if (SH === shown) ims[i].src = URL.createObjectURL(b); }).catch(() => {}));
   $('caremo').innerHTML = SH.txts.map((t) => `<div class="slide"><div class="emo">${esc(t)}</div></div>`).join('');
   $('dotrow').innerHTML = SH.imgs.length > 1 ? SH.imgs.map((_, i) => `<button type="button" aria-label="Option ${i + 1}" data-i="${i}"></button>`).join('') : '';
   $('dots').hidden = SH.imgs.length < 2;
@@ -641,16 +673,7 @@ $('dotrow').onclick = (e) => {
 };
 $('docopy').onclick = () => {
   if (SH.mode === 'emo') { copyText(SH.txts[SH.i]); shUpdate('Copied'); return; }
-  const uri = SH.imgs[SH.i];
-  const png = new Promise((res, rej) => {
-    const im = new Image();
-    im.onload = () => {
-      const c = document.createElement('canvas'); c.width = im.naturalWidth * 3; c.height = im.naturalHeight * 3;
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      c.toBlob((b) => (b ? res(b) : rej(new Error('no image'))), 'image/png');
-    };
-    im.onerror = rej; im.src = uri;
-  });
+  const png = SH.pngs[SH.i];
   const save = () => png.then((b) => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'poppies.png';
     document.body.appendChild(a); a.click(); a.remove(); shUpdate('Saved');
@@ -672,7 +695,7 @@ const fontsReady = PREVIEW && PARTS.fontcss ? Promise.resolve(fontCss = PARTS.fo
   fontCss = `@font-face{font-family:"TeX Gyre Heros";font-weight:400;src:url(${r}) format("woff2")}@font-face{font-family:"TeX Gyre Heros";font-weight:700;src:url(${b}) format("woff2")}`;
 }).catch(() => {});
 const wrapSvg = (w, h, body, defs) => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w * 3}" height="${h * 3}" viewBox="0 0 ${w} ${h}">` +
     `<style>${fontCss} text{font-family:'Helvetica Neue','TeX Gyre Heros',Helvetica,Arial,sans-serif;}</style><defs>${PARTS.filters}${PARTS.ground}${defs || ''}</defs>` +
     `<rect width="${w}" height="${h}" fill="${PAPER}"/><g opacity=".6"><rect width="${w}" height="${h}" filter="url(#grain)"/><rect width="${w}" height="${h}" filter="url(#blotch)"/></g>${body}</svg>`;
   return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
