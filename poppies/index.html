@@ -383,7 +383,6 @@ function yesterday() {
   return `<div class="figs bs">
     <div class="hdr" style="font-size:12px"><span>Yesterday’s figures</span><span>${S ? shortDate(shift(S.day, -1)) : ''}</span></div>
     <div class="row"><span>Players</span><b>${none ? 0 : fmt(y.players)}</b></div>
-    <div class="row"><span>Highest safe pick</span><b>${none || !y.top ? '–' : y.top}</b></div>
     <div class="row"><span>Median pick</span><b>${f.median}</b></div>
     <div class="row"><span>Most picked number</span><b>${f.most}</b></div>
     <div class="row"><span>Your pick</span><b>${mine}</b></div>
