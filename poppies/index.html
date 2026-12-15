@@ -254,6 +254,8 @@ const outer = (id) => { const e = document.getElementById(id); return e ? e.oute
 PARTS.filters = ['worn', 'grain', 'blotch', 'bleed', 'bleedS'].map(outer).join('');
 PARTS.logo = outer('logo-tight'); PARTS.ground = outer('gr-ground');
 const $ = (id) => document.getElementById(id);
+// Highest safe picks per day are hidden from the week for now (Liav); flip to show them again.
+const SHOW_TOPS = false;
 const INK = '#2e2a24', PAPER = '#ece2cb', CARD = '#f3ebd8', POPPY = '#c2523c', OX = '#7c2f25', SAGE = '#76845a', BLUE = '#5b7688';
 const FONTS = '"Helvetica Neue","TeX Gyre Heros",Helvetica,Arial,sans-serif';
 const LINK = 'www.domtads.net/poppies';
@@ -427,7 +429,7 @@ function weekScreen() {
   return `<div class="cols"><div class="col L">
     <div class="slate"><div class="l bs"><span>Your weekly total</span><span>${ord(M.rank)} of ${fmt(W.players)} ${W.players === 1 ? 'player' : 'players'}</span><span>Top ${M.pct}%</span></div><b class="bl">${M.total}</b></div>
     <div class="blk"><div class="hdr bs"><span>Your garden</span><span>${range(W.week, true)}</span></div><div class="garden">${gard}</div></div>
-    <div class="blk bs"><div class="hdr" style="justify-content:center"><span>Highest safe picks</span></div><div class="tops">${tops}</div></div>
+    ${SHOW_TOPS ? `<div class="blk bs"><div class="hdr" style="justify-content:center"><span>Highest safe picks</span></div><div class="tops">${tops}</div></div>` : ''}
   </div><div class="vrule bs"></div><div class="col R">
     <div class="blk figs bs first"><div class="hdr"><span>The week’s figures</span><span>Final</span></div>${rows}</div>
     <div class="wk-stamps">${shareStamp('', 'Poppies · ' + M.total).replace('class="stamp share stb "', 'class="stamp share stb"')}<button class="stamp new stb" type="button" id="newweek"><span class="t bs">Poppies · ${shortDate(S.day)}</span><span class="big bl">New week</span><span class="bs">tap to start</span></button></div>
@@ -992,10 +994,10 @@ function weekShare() {
   const mine = `📅 Best day: ${b1}\n📏 Average margin: ${b2}\n🔥 Longest streak: ${b3}`;
   const all = figRows(W, M);
   const tops = W.days.map((x) => (x.players ? x.top : '–')).join(' ');
-  const allf = `🔝 Highest safe picks: ${tops}\n\n👥 Players this week: ${all[0][1]}\n🏆 Highest weekly total: ${all[1][1]}\n🎯 Most picked number: ${all[2][1]}\n🫥 Loneliest number: ${all[3][1]}\n🦚 Hubris count: ${all[4][1]}\n` + mine;
+  const allf = (SHOW_TOPS ? `🔝 Highest safe picks: ${tops}\n\n` : '') + `👥 Players this week: ${all[0][1]}\n🏆 Highest weekly total: ${all[1][1]}\n🎯 Most picked number: ${all[2][1]}\n🫥 Loneliest number: ${all[3][1]}\n🦚 Hubris count: ${all[4][1]}\n` + mine;
   const txts = [head, head + '\n' + gard, head + '\n' + gard + '\n' + mine, head + '\n\n' + gard + '\n' + allf].map((t) => t + '\n\n' + LINK);
   return {
-    n: 4, imgs: () => [build(['slate']), build(['slate', 'garden']), build(['slate', 'garden', 'mine']), build(['slate', 'garden', 'top', 'all'])],
+    n: 4, imgs: () => [build(['slate']), build(['slate', 'garden']), build(['slate', 'garden', 'mine']), build(SHOW_TOPS ? ['slate', 'garden', 'top', 'all'] : ['slate', 'garden', 'all'])],
     txts, caps: ['Total', 'Total and garden', 'Total, garden and your figures', 'Total, garden and all figures'],
   };
 }
