@@ -366,15 +366,14 @@ function stats() {
   return `<div class="stats bs"><span><b>${S ? fmt(p) : '–'}</b> ${p === 1 ? 'player' : 'players'} today</span><span>Time left <b style="font-variant-numeric:tabular-nums" id="tm">${tm}</b></span></div>`;
 }
 const times = (t) => (t === 1 ? 'once' : `${fmt(t)} times`);
-// Yesterday's median, most picked number (lowest wins a tie) and hubris count, from its [num, count] histogram.
+// Yesterday's median and most picked number (lowest wins a tie), from its [num, count] histogram.
 function dayFigs(counts) {
   const n = counts.reduce((a, [, c]) => a + c, 0);
-  if (!n) return { median: '–', most: '–', hubris: '–' };
+  if (!n) return { median: '–', most: '–' };
   const at = (i) => { let s = 0; for (const [v, c] of counts) { s += c; if (i < s) return v; } };
   const m = (at(Math.floor((n - 1) / 2)) + at(Math.floor(n / 2))) / 2;
   const top = counts.reduce((b, x) => (x[1] > b[1] || (x[1] === b[1] && x[0] < b[0]) ? x : b));
-  const h = (counts.find(([v]) => v === 100) || [0, 0])[1];
-  return { median: String(m), most: `${top[0]}, picked ${times(top[1])}`, hubris: `${fmt(h)} ${h === 1 ? 'player' : 'players'} picked 100` };
+  return { median: String(m), most: `${top[0]}, picked ${times(top[1])}` };
 }
 function yesterday() {
   const y = S && S.yesterday, none = !y || !y.players;
@@ -387,7 +386,6 @@ function yesterday() {
     <div class="row"><span>Highest safe pick</span><b>${none || !y.top ? '–' : y.top}</b></div>
     <div class="row"><span>Median pick</span><b>${f.median}</b></div>
     <div class="row"><span>Most picked number</span><b>${f.most}</b></div>
-    <div class="row"><span>Hubris count</span><b>${f.hubris}</b></div>
     <div class="row"><span>Your pick</span><b>${mine}</b></div>
     </div><div class="wkbar"><span class="l bs"><span class="t ink3">Your weekly total</span>${pend}</span><b class="bs"><span class="ink3">${S ? S.total : 0}</span></b></div>`;
 }
