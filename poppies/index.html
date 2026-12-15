@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Poppies</title>
-<meta name="description" content="Plant a number from 1 to 100. It’s your score unless it’s in the top 10% of today’s picks.">
+<meta name="description" content="Plant a number from 1 to 100. It’s your score unless it’s in the highest 10% of today’s picks.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Poppies">
-<meta property="og:description" content="Plant a number from 1 to 100. It’s your score unless it’s in the top 10% of today’s picks.">
+<meta property="og:description" content="Plant a number from 1 to 100. It’s your score unless it’s in the highest 10% of today’s picks.">
 <meta property="og:url" content="https://www.domtads.net/poppies/">
 <meta property="og:image" content="https://www.domtads.net/poppies/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -333,7 +333,7 @@ const card = (n, stamp) => `<div class="card">${stamp || ''}<div class="card-in"
   <div class="lab-row"><div class="lab bs">Today’s poppy</div></div>
   <div class="prow"><div class="plant" id="plant">${plantSvg(n, 70, 100, '-38.89 -86.67 77.78 111.11')}</div>
   <div class="contents"><small class="bs">Contents</small><div class="no bl" id="no">No. ${n}</div></div></div>
-  <p class="rules bs">Plant a number from 1 to 100. It’s your score unless it’s in the top 10% of today’s picks.</p></div></div>`;
+  <p class="rules bs">Plant a number from 1 to 100. It’s your score unless it’s in the highest 10% of today’s picks.</p></div></div>`;
 function ruler() {
   let t = '<div class="bl"><div style="position:absolute;left:0;right:0;top:0;border-top:2px solid #2e2a24"></div>';
   for (let i = 0; i <= 100; i++) { const c = i % 10 === 0 ? 'm10' : i % 5 === 0 ? 'm5' : ''; t += `<i class="${c}" style="left:${i * 30}px"></i><b class="${c}" style="left:${i * 30}px">${i}</b>`; }
@@ -366,7 +366,7 @@ function yesterday() {
   return `<div class="figs bs">
     <div class="hdr" style="font-size:12px"><span>Yesterday’s figures</span><span>${S ? shortDate(shift(S.day, -1)) : ''}</span></div>
     <div class="row"><span>Players</span><b>${none ? 0 : fmt(y.players)}</b></div>
-    <div class="row"><span>Top score</span><b>${none || !y.top ? '–' : y.top}</b></div>
+    <div class="row"><span>Highest safe pick</span><b>${none || !y.top ? '–' : y.top}</b></div>
     <div class="row"><span>Got cut</span><b>${cutTxt}</b></div>
     <div class="row"><span>Your pick</span><b>${mine}</b></div>
     </div><div class="wkbar"><span class="l bs"><span class="t ink3">Your weekly total</span>${pend}</span><b class="bs"><span class="ink3">${S ? S.total : 0}</span></b></div>`;
@@ -410,7 +410,7 @@ function weekScreen() {
   return `<div class="cols"><div class="col L">
     <div class="slate"><div class="l bs"><span>Your weekly total</span><span>${ord(M.rank)} of ${fmt(W.players)} ${W.players === 1 ? 'player' : 'players'}</span><span>Top ${M.pct}%</span></div><b class="bl">${M.total}</b></div>
     <div class="blk"><div class="hdr bs"><span>Your garden</span><span>${range(W.week, true)}</span></div><div class="garden">${gard}</div></div>
-    <div class="blk bs"><div class="hdr" style="justify-content:center"><span>Top safe picks</span></div><div class="tops">${tops}</div></div>
+    <div class="blk bs"><div class="hdr" style="justify-content:center"><span>Highest safe picks</span></div><div class="tops">${tops}</div></div>
   </div><div class="vrule bs"></div><div class="col R">
     <div class="blk figs bs first"><div class="hdr"><span>The week’s figures</span><span>Final</span></div>${rows}</div>
     <div class="wk-stamps">${shareStamp('', 'Poppies · ' + M.total).replace('class="stamp share stb "', 'class="stamp share stb"')}<button class="stamp new stb" type="button" id="newweek"><span class="t bs">Poppies · ${shortDate(S.day)}</span><span class="big bl">New week</span><span class="bs">tap to start</span></button></div>
@@ -421,7 +421,7 @@ function figRows(W, M, mineOnly) {
   const mine = [['Your best day', best], ['Your average margin', M.margin == null ? '–' : `${M.margin} under the cut`], ['Your longest streak', `${M.streak} ${M.streak === 1 ? 'day' : 'days'}`]];
   if (mineOnly) return mine;
   const mp = W.mostPicked, lo = W.loneliest, times = (t) => (t === 1 ? 'once' : `${fmt(t)} times`);
-  return [['Players this week', fmt(W.players)], ['Top weekly total', String(W.topTotal)],
+  return [['Players this week', fmt(W.players)], ['Highest weekly total', String(W.topTotal)],
     ['Most picked number', mp ? `${mp.num}, picked ${times(mp.times)}` : '–'], ['Loneliest number', lo ? `${lo.num}, picked ${times(lo.times)}` : '–'],
     ['Hubris count', `${fmt(W.hubris)} ${W.hubris === 1 ? 'player' : 'players'} picked 100`], ...mine];
 }
@@ -749,7 +749,7 @@ function dayImage(cut) {
   b.push(T(tx - 1, bl(row + 36, 36, 36), cut ? 'Cut (so far)' : 'Safe (so far)', 36, 700, 'start', cut ? POPPY : SAGE, -1, 'bleed'));
   const cx = x0 + cw / 2;
   b.push(T(cx, bl(y0 + 180, 18.2, 13), 'Plant a number from 1 to 100. It’s your score', 13, 400, 'middle'));
-  b.push(T(cx, bl(y0 + 198.2, 18.2, 13), 'unless it’s in the top 10% of today’s picks.', 13, 400, 'middle'));
+  b.push(T(cx, bl(y0 + 198.2, 18.2, 13), 'unless it’s in the highest 10% of today’s picks.', 13, 400, 'middle'));
   const sx = x0 + cw - 26, sy = y0 + 20;
   b.push(`<g transform="translate(${sx},${sy}) rotate(-10)" opacity=".9" filter="url(#bleed)"><circle r="57.5" fill="none" stroke="${OX}" stroke-width="3"/>` +
     T(0, -14, 'Poppies · ' + shortDate(S.day), 11, 700, 'middle', OX, 0, '') + T(0, 10, 'Sown', 24, 700, 'middle', OX, 0, '') + T(0, 27, clock(sownAt()), 11, 400, 'middle', OX, 0, '') + '</g>');
@@ -797,7 +797,7 @@ function weekShare() {
     return [g, h + 12 + 116 + 13 + 19];
   };
   const topsafe = (y) => {
-    let [g, h] = hdr(y, 'Top safe picks', null, true);
+    let [g, h] = hdr(y, 'Highest safe picks', null, true);
     const top = y + h + 8;
     W.days.forEach((x, i) => { const cx = 18 + 24 + i * 51; g += T(cx, bl(top, 13, 11), LET[i], 11, 700, 'middle') + T(cx, bl(top + 14, 18, 15), x.players ? String(x.top) : '–', 15, 700, 'middle'); });
     return [g, h + 8 + 32];
@@ -835,7 +835,7 @@ function weekShare() {
   const mine = `📅 Best day: ${b1}\n📏 Average margin: ${b2}\n🔥 Longest streak: ${b3}`;
   const all = figRows(W, M);
   const tops = W.days.map((x) => (x.players ? x.top : '–')).join(' ');
-  const allf = `🔝 Top safe picks: ${tops}\n\n👥 Players this week: ${all[0][1]}\n🏆 Top weekly total: ${all[1][1]}\n🎯 Most picked number: ${all[2][1]}\n🫥 Loneliest number: ${all[3][1]}\n🦚 Hubris count: ${all[4][1]}\n` + mine;
+  const allf = `🔝 Highest safe picks: ${tops}\n\n👥 Players this week: ${all[0][1]}\n🏆 Highest weekly total: ${all[1][1]}\n🎯 Most picked number: ${all[2][1]}\n🫥 Loneliest number: ${all[3][1]}\n🦚 Hubris count: ${all[4][1]}\n` + mine;
   const txts = [head, head + '\n' + gard, head + '\n' + gard + '\n' + mine, head + '\n\n' + gard + '\n' + allf].map((t) => t + '\n\n' + LINK);
   return {
     imgs: [build(['slate']), build(['slate', 'garden']), build(['slate', 'garden', 'mine']), build(['slate', 'garden', 'top', 'all'])],
