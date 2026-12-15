@@ -143,7 +143,8 @@ body.sp .brand span{font:italic 700 30px/1 "Barlow Semi Condensed",sans-serif;te
 body.sp .day:disabled{opacity:.35;cursor:default}
 body.sp .big{margin-top:4px}
 body.sp .day .dn{display:block!important;font-size:10.5px;color:inherit;white-space:nowrap;letter-spacing:-.2px}
-body.sp .invite{margin-top:10px}
+body.sp .days{margin-bottom:4px}.cdrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 18px}#cd{font:500 11px/1.2 Figtree,sans-serif;font-variant-numeric:tabular-nums;color:var(--mute);text-align:center;white-space:nowrap}
+body.sp .invite{margin-top:10px}body.sp .invite2{margin-top:6px}.share .sbtn{width:132px;flex:none}
 .tip{position:relative;text-decoration:underline dotted;text-underline-offset:3px;cursor:help;outline-offset:2px}
 .tipx{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:min(240px,80vw);padding:8px 12px;background:#fff;color:#000;font:13px/1.35 Figtree,sans-serif;text-align:left;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
 .tip:focus-visible .tipx,.tip.open .tipx{opacity:1}@media(hover:hover){.tip:hover .tipx{opacity:1}}
@@ -158,7 +159,7 @@ footer a{color:inherit}
 <footer><a href="https://www.domtads.net/">© 2026 domtads</a></footer>
 <script>
 // ---------- Point War rules (shared by the Worker and the preview's simulated server) ----------
-// A group's season starts on the UTC day it first plays and runs 7 days. Board i = season day i.
+// A group's season starts on the UTC day a second player joins and runs 7 days. Board i = season day i.
 // Everyone in the group plays the day's table. Each player sits on one side; your score for a day is the
 // average you kept against each player across the table (coins both of you claimed are lost), doubled on your Double.
 // Picks are never shown to anyone else; only scores, standings and who sat on which side.
@@ -171,6 +172,7 @@ const SPLIT=[
   {d:'Fri',name:'Two on the line',coins:[[28,50,10],[72,50,10],[22,82,5],[76,80,5],[24,18,5],[78,20,5]]},
   {d:'Sat',name:'Showdown',coins:[[50,50,30],[22,80,2],[78,80,2],[22,20,2],[78,20,2],[10,50,2]]}
 ];
+const DOUBLE=false; // the Double is switched off for now (Liav 2026-12-15); lock-ins never count twice
 const dayOf=ms=>new Date(ms).toISOString().slice(0,10);
 const shift=(d,n)=>dayOf(Date.parse(d+'T00:00:00Z')+n*864e5);
 const diff=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
@@ -179,7 +181,12 @@ const coinTotal=b=>b.coins.reduce((s,c)=>s+c[2],0);
 const hsh=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
 const r1=x=>Math.round(x*10)/10;
 // plays: [{day, device, side, claims:[coin indexes], dbl:0|1, at}], players: [{device, name, at}]
+// The season starts on the day a second player first plays (until then there is no game to play against).
+// Returns that day, or null while only one player has played.
+function anchorOf(plays){const first=new Map();for(const p of plays)if(!first.has(p.device)||p.day<first.get(p.device))first.set(p.device,p.day);const d=[...first.values()].sort();return d.length>1?d[1]:null}
 function pwState({plays,players,start,device,today,group}){
+  // Before the season starts, only today's lone play matters; earlier lone plays score nothing and are dropped.
+  plays=start?plays.filter(p=>p.day>=start):plays.filter(p=>p.day===today);
   const st=start||today,s=seasonStart(st,today),i=diff(s,today);
   const joined=players.slice().sort((a,b)=>a.at-b.at||(a.device<b.device?-1:1));
   const nameOf=d=>{const k=joined.findIndex(p=>p.device===d),p=joined[k];return p&&p.name?p.name:'Player '+(k<0?joined.length+1:k+1)};
@@ -194,7 +201,7 @@ function pwState({plays,players,start,device,today,group}){
     const kept=ps.map(p=>mine.claims.filter(j=>!p.claims.includes(j)).reduce((t,j)=>t+b.coins[j][2],0));
     const avg=r1(kept.reduce((a,x)=>a+x,0)/kept.length);
     const lost=mine.claims.filter(j=>ps.some(p=>p.claims.includes(j))).reduce((t,j)=>t+b.coins[j][2],0);
-    return {...out,avg,n:ps.length,score:r1(avg*(mine.dbl?2:1)),lost};
+    return {...out,avg,n:ps.length,score:r1(avg*(DOUBLE&&mine.dbl?2:1)),lost};
   }
   // Totals for a season, counting days before `until` (results come out at midnight UTC).
   function standings(ss,until){
@@ -212,9 +219,9 @@ function pwState({plays,players,start,device,today,group}){
     if(n[0]!==n[1])side=n[0]<n[1]?0:1;
     else{const c=[0,0];plays.filter(p=>p.device===device&&p.day>=s&&p.day<today).forEach(p=>c[p.side]++);side=c[0]!==c[1]?(c[0]<c[1]?0:1):hsh(device+today)%2}
   }
-  const dblP=plays.find(p=>p.device===device&&p.dbl&&p.day>=s&&p.day<=today);
+  const dblP=DOUBLE&&plays.find(p=>p.device===device&&p.dbl&&p.day>=s&&p.day<=today);
   const days=[...Array(i)].map((_,k)=>{const x=dayResult(device,shift(s,k));return x?{k,...x}:{k}});
-  const out={day:today,season:s,i,side,me:me?{claims:me.claims,dbl:me.dbl}:null,dbl:dblP?diff(s,dblP.day):-1,days,
+  const out={day:today,started:!!start,season:s,i,side,me:me?{claims:me.claims,dbl:me.dbl}:null,dbl:dblP?diff(s,dblP.day):-1,days,
     standings:standings(s,today).map(row),name:(players.find(p=>p.device===device)||{}).name||''};
   if(group&&group[0]==='x'){
     const first=new Map();plays.filter(p=>p.day>=s).sort((a,b)=>a.at-b.at).forEach(p=>{if(!first.has(p.device))first.set(p.device,1)});
@@ -234,7 +241,7 @@ function pwCheck(st,{side,claims,dbl}){
   if(st.full)return 'full';
   if(side!==0&&side!==1)return 'bad side';
   if(!Array.isArray(claims)||claims.length>b.coins.length||new Set(claims).size!==claims.length||claims.some(j=>!Number.isInteger(j)||j<0||j>=b.coins.length))return 'bad claims';
-  if(dbl&&st.dbl>=0)return 'double used';
+  if(DOUBLE&&dbl&&st.dbl>=0)return 'double used';
   return null;
 }
 
@@ -297,7 +304,10 @@ const dateOf=k=>shift(ST.season,k);
 const wday=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'});
 const mday=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const resetAt=()=>{const t=new Date(Date.parse(ST.day+'T00:00:00Z')+864e5);return !t.getHours()&&!t.getMinutes()?'midnight':t.toLocaleTimeString('en-US',{hour:'numeric',minute:t.getMinutes()?'2-digit':undefined})};
-function splitBar(){return `<div class="days" role="tablist" aria-label="Day">${SPLIT.map((x,k)=>`<button role="tab" class="day sday" data-day="${k}" aria-selected="${k===sday}" ${k>ST.i?'disabled':''}><span class="dn">${mday(dateOf(k))}</span><b>${wday(dateOf(k))}</b></button>`).join('')}</div>`}
+function splitBar(){if(!ST.started)return '';return `<div class="days" role="tablist" aria-label="Day">${SPLIT.map((x,k)=>`<button role="tab" class="day sday" data-day="${k}" aria-selected="${k===sday}" ${k>ST.i?'disabled':''}><span class="dn">${mday(dateOf(k))}</span><b>${wday(dateOf(k))}</b></button>`).join('')}</div><div class="cdrow"><span id="cd" style="grid-column:${ST.i+1}">${cdText()}</span></div>`}
+// Time left in today's game day (days end at midnight UTC).
+const cdText=()=>{const ms=Math.max(0,Date.parse(ST.day+'T00:00:00Z')+864e5-Date.now()-(SIM?simDB().off*864e5:0)),t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return 'T−'+h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+setInterval(()=>{const el=document.getElementById('cd');if(!el||!ST)return;el.textContent=cdText();if(el.textContent==='T−0:00:00')setTimeout(load,1500)},1000);
 const sides=x=>`<p class="note sides">Across the table: ${x.across.map(esc).join(', ')||'no one'}<br>Your side: ${x.same.length?'you, '+x.same.map(esc).join(', '):'just you'}</p>`;
 const lbRows=rows=>`<ol class="lb">${rows.map((y,k)=>`<li class="${y.you?'you':''}"><span class="rk">${k+1}</span><span class="nm">${esc(y.name)}${y.last?'<small>Last season’s winner</small>':''}</span><b>${y.t}</b></li>`).join('')}</ol>`;
 function recap(){
@@ -311,17 +321,17 @@ function board(){
   return `${recap()}${splitBar()}<p class="sub">Choose which coins you want to take. Any coins chosen by both players are lost. Coins you keep get added to your score. The winner is the player with the highest total score after one week of play.</p>
   ${table(ST.i,ST.side,cl)}
   <p class="note" style="text-align:center;margin:8px 0 0">Claimed ${mine} of ${coinTotal(b)}</p>
-  <label class="dbl"><input type="checkbox" id="dbl" ${draft.dbl?'checked':''} ${dd>=0?'disabled':''}> ${dd>=0?`Double used on ${wday(dateOf(dd))}`:'Play your Double: this day counts twice. One per season.'}</label>
+  ${DOUBLE?`<label class="dbl"><input type="checkbox" id="dbl" ${draft.dbl?'checked':''} ${dd>=0?'disabled':''}> ${dd>=0?`Double used on ${wday(dateOf(dd))}`:'Play your Double: this day counts twice. One per season.'}</label>`:''}
   <div class="row"><span></span><button class="btn" id="go" ${busy?'disabled':''}>Lock in</button></div>`;
 }
 function weekBlock(){
   const link=location.origin+location.pathname+'#g-'+group;
   return `<div class="res"><h2>${ST.duel?'Head to head':'This season'}</h2><p class="note">Totals through yesterday. Ties go to whoever lost fewer coins.</p>
   ${ST.standings.length?lbRows(ST.standings):'<p class="empty">No one yet.</p>'}
-  <div class="share"><input id="pname" maxlength="20" placeholder="Your name" value="${esc(ST.name||'')}" aria-label="Your name"><button class="btn ghost" id="savename">Save name</button></div>
-  <div class="share"><input id="link" readonly value="${esc(link)}" aria-label="Group link"><button class="btn" id="copy">${copied?'Copied':'Copy link'}</button></div>
-  ${ls.get('pw-made')===group+':'+ST.day?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them.</p>`:''}
-  ${ST.duel?'':'<button class="btn ghost" id="duel" style="margin-top:10px">Challenge one person</button>'}</div>`;
+  <div class="share"><input id="pname" maxlength="20" placeholder="Your name" value="${esc(ST.name||'')}" aria-label="Your name"><button class="btn ghost sbtn" id="savename">Save name</button></div>
+  <div class="share"><input id="link" readonly value="${esc(link)}" aria-label="Group link"><button class="btn sbtn" id="copy">${copied?'Copied':'Copy link'}</button></div>
+  ${ls.get('pw-made')===group+':'+ST.day?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. The week begins when at least one other person joins.</p><p class="note invite2">(Groups can be any size, but the game is best with 2–8 players.)</p>`:''}
+</div>`;
 }
 function today(){
   const b=SPLIT[ST.i],m=ST.me,claim=m.claims.reduce((s,j)=>s+b.coins[j][2],0);
@@ -361,7 +371,7 @@ document.getElementById('v').addEventListener('click',async e=>{
   if(e.target.closest('#go')){
     if(busy)return;busy=true;render();
     const made=!group,g=group||newId();
-    try{const r=await call('/pick',{g,device,side:ST.side,claims:draft.c.slice(),dbl:draft.dbl&&ST.dbl<0});group=g;ls.set('pw-group',g);if(made)ls.set('pw-made',g+':'+r.day);try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null;draft={c:[],dbl:false};window.scrollTo(0,0)}
+    try{const r=await call('/pick',{g,device,side:ST.side,claims:draft.c.slice(),dbl:DOUBLE&&draft.dbl&&ST.dbl<0});group=g;ls.set('pw-group',g);if(made)ls.set('pw-made',g+':'+r.day);try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null;draft={c:[],dbl:false};window.scrollTo(0,0)}
     catch(x){alert(x.message==='full'?'This challenge already has two players.':"Couldn't save your claims. Try again.")}
     busy=false;render();
   }
