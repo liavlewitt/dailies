@@ -143,6 +143,10 @@ body.sp .brand span{font:italic 700 30px/1 "Barlow Semi Condensed",sans-serif;te
 body.sp .day:disabled{opacity:.35;cursor:default}
 body.sp .big{margin-top:4px}
 body.sp .day .dn{display:block!important;font-size:10.5px;color:inherit;white-space:nowrap;letter-spacing:-.2px}
+body.sp .invite{margin-top:10px}
+.tip{position:relative;text-decoration:underline dotted;text-underline-offset:3px;cursor:help;outline-offset:2px}
+.tipx{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:min(240px,80vw);padding:8px 12px;background:#fff;color:#000;font:13px/1.35 Figtree,sans-serif;text-align:left;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.tip:focus-visible .tipx,.tip.open .tipx{opacity:1}@media(hover:hover){.tip:hover .tipx{opacity:1}}
 body.sp #go{transition:opacity .15s}@media(hover:hover){body.sp #go:not(:disabled):hover{opacity:.8}}
 footer{max-width:640px;margin:0 auto;padding:0 max(5vw,16px) 36px;font:13px Figtree,sans-serif;color:var(--mute)}
 footer a{color:inherit}
@@ -304,7 +308,7 @@ function recap(){
 function board(){
   if(ST.full)return `${splitBar()}<div class="res"><p class="big">Challenge full</p><p class="note">This head-to-head already has two players this season.</p><button class="btn" id="duel" style="margin-top:10px">Start your own challenge</button></div>`;
   const b=SPLIT[ST.i],cl=draft.c,mine=cl.reduce((s,j)=>s+b.coins[j][2],0),dd=ST.dbl;
-  return `${recap()}${splitBar()}<p class="sub">Claim coins. Any coins claimed by both players are lost.${group?'':' You get a link to share once you lock in.'}</p>
+  return `${recap()}${splitBar()}<p class="sub">Choose which coins you want to take. Any coins chosen by both players are lost. Coins you keep get added to your score. The winner is the player with the highest total score after one week of play.</p>
   ${table(ST.i,ST.side,cl)}
   <p class="note" style="text-align:center;margin:8px 0 0">Claimed ${mine} of ${coinTotal(b)}</p>
   <label class="dbl"><input type="checkbox" id="dbl" ${draft.dbl?'checked':''} ${dd>=0?'disabled':''}> ${dd>=0?`Double used on ${wday(dateOf(dd))}`:'Play your Double: this day counts twice. One per season.'}</label>
@@ -316,6 +320,7 @@ function weekBlock(){
   ${ST.standings.length?lbRows(ST.standings):'<p class="empty">No one yet.</p>'}
   <div class="share"><input id="pname" maxlength="20" placeholder="Your name" value="${esc(ST.name||'')}" aria-label="Your name"><button class="btn ghost" id="savename">Save name</button></div>
   <div class="share"><input id="link" readonly value="${esc(link)}" aria-label="Group link"><button class="btn" id="copy">${copied?'Copied':'Copy link'}</button></div>
+  ${ls.get('pw-made')===group+':'+ST.day?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them.</p>`:''}
   ${ST.duel?'':'<button class="btn ghost" id="duel" style="margin-top:10px">Challenge one person</button>'}</div>`;
 }
 function today(){
@@ -342,6 +347,7 @@ document.getElementById('v').addEventListener('click',async e=>{
   if(e.target.closest('#retry')){err=null;render();load();return}
   if(e.target.closest('#copy')){const inp=document.getElementById('link');try{await navigator.clipboard.writeText(inp.value);copied=true}catch(x){inp.select();copied=false}render();return}
   if(e.target.closest('#duel')){setGroup('x'+newId(5));return}
+  const tp=e.target.closest('.tip');if(tp){tp.classList.toggle('open');return}
   if(e.target.closest('#closerecap')){ls.set('pw-recap',group+':'+ST.day);render();return}
   const sd=e.target.closest('.sday');if(sd&&!sd.disabled){sday=+sd.dataset.day;render();return}
   if(e.target.closest('#dbl')){draft.dbl=e.target.checked;render();return}
@@ -354,8 +360,8 @@ document.getElementById('v').addEventListener('click',async e=>{
     if(j<0&&a.length===n)toast('“Take what you can, give nothing back!”');return}
   if(e.target.closest('#go')){
     if(busy)return;busy=true;render();
-    const g=group||newId();
-    try{const r=await call('/pick',{g,device,side:ST.side,claims:draft.c.slice(),dbl:draft.dbl&&ST.dbl<0});group=g;ls.set('pw-group',g);try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null;draft={c:[],dbl:false};window.scrollTo(0,0)}
+    const made=!group,g=group||newId();
+    try{const r=await call('/pick',{g,device,side:ST.side,claims:draft.c.slice(),dbl:draft.dbl&&ST.dbl<0});group=g;ls.set('pw-group',g);if(made)ls.set('pw-made',g+':'+r.day);try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null;draft={c:[],dbl:false};window.scrollTo(0,0)}
     catch(x){alert(x.message==='full'?'This challenge already has two players.':"Couldn't save your claims. Try again.")}
     busy=false;render();
   }
