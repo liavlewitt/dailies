@@ -61,12 +61,18 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 .globe,.uc{cursor:pointer}
 .globe{touch-action:none}.uc{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 html.grabbing,html.grabbing *{cursor:grabbing!important}
+/* footer center: (c) 2026, IBM Plex Mono 500 14px, 20px from the bottom; the hit area (.crw) never moves, effects run on .cr */
+.crw{position:absolute;left:50%;bottom:20px;z-index:4;height:44px;width:3.6em;margin-left:-1.8em;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:14px;cursor:default}
+.cr{display:block;pointer-events:none;white-space:pre;line-height:1;color:#000;text-align:center}
+.cr .c{display:inline-block;vertical-align:top;height:1em}
+.cr .co{transform-origin:50% .526em;scale:1.15}
 </style>
 </head>
 <body>
 <div class="stage" id="st">
   <div class="globe"><img src="/domtads/assets/domtads-globe.svg" alt="Department of Making Things and Doing Stuff"></div>
   <h1 class="uc"><span class="meas" aria-hidden="true">Under construction</span><span class="trk" id="trk" aria-hidden="true"></span><span class="vh">Under construction</span></h1>
+  <span class="crw" id="crw" aria-label="Copyright 2026"><span class="cr" id="cr" aria-hidden="true"><span class="c co">©</span><span class="c"> </span><span class="c">2</span><span class="c">0</span><span class="c">2</span><span class="c">6</span></span></span>
 </div>
 <script>
 {
@@ -128,6 +134,32 @@ const V0=()=>15;
 
 addEventListener('resize',()=>{lay();tape()});
 document.fonts.ready.then(()=>{lay();tape()});
+}
+</script>
+<script>
+{
+/* footer (c) 2026: each hover plays the next effect in order (Symbols, Roll, Scramble, Copyleft, Spell out); an effect always plays to the end */
+const crw=document.getElementById('crw'),cr=document.getElementById('cr');
+const TXT='© 2026',CO=['S','R','X','L','W'];let cp=0,busy=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const build=()=>{cr.innerHTML=[...TXT].map((ch,i)=>`<span class="c${i?'':' co'}">${ch}</span>`).join('');return [...cr.children]};
+let C=build();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const frames=(ms,fn)=>new Promise(r=>{const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/ms);fn(k);if(k<1)requestAnimationFrame(st);else r()};requestAnimationFrame(st)});
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+const FX={
+ async S(){for(const ch of ['®','™','№','§','¶','†','‡','@','&','∞','©']){await wait(75);C[0].textContent=ch}},
+ async X(){const t0=performance.now(),st=[560,720,880,1040];await new Promise(r=>{const iv=setInterval(()=>{const t=performance.now()-t0;let done=true;[2,3,4,5].forEach((i,j)=>{if(t>=st[j])C[i].textContent=TXT[i];else{done=false;let d;do d=''+(Math.random()*10|0);while(d===C[i].textContent);C[i].textContent=d}});if(done){clearInterval(iv);r()}},95)})},
+ async R(){const c=C[0],n=TXT.length-1,deg=Math.round(n*.6/(.3*(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cs'))||1.15))*180/Math.PI/180)*180/n;
+  const at=x=>{c.style.transform=`translateX(${(x*.6).toFixed(4)}em) rotate(${(x*deg).toFixed(2)}deg)`;for(let i=1;i<=n;i++)C[i].style.visibility=x>=i-.5?'hidden':''};
+  await frames(n*130,k=>at(n*ease(k)));await wait(450);await frames(n*130,k=>at(n*(1-ease(k))))},
+ async L(){const c=C[0];c.style.transform='perspective(60px) rotateY(0deg)';c.offsetWidth;c.style.transition='transform .34s cubic-bezier(.45,0,.3,1)';c.style.transform='perspective(60px) rotateY(180deg)';await wait(340+550);c.style.transform='perspective(60px) rotateY(0deg)';await wait(360)},
+ /* the year spells itself out: each digit grows into its word, letter by letter, all at once (2 Two, 0 Thousand, 2 Twenty, 6 Six); holds; folds back */
+ async W(){const w=['Two','Thousand','Twenty','Six'],D=[2,3,4,5];/* if the full line would run into a neighbour (globe, mark, graphic), it spells out on two lines: Two Thousand / Twenty Six */const q=crw.getBoundingClientRect(),cx=(q.left+q.right)/2,cw=C[1].getBoundingClientRect().width;let room=1e9;document.querySelectorAll('.home,.mark,.s').forEach(e=>{const r=e.getBoundingClientRect();if(r.bottom<q.top-8||r.top>q.bottom+8)return;if(r.right<=cx)room=Math.min(room,cx-r.right);else if(r.left>=cx)room=Math.min(room,r.left-cx)});const two=25*cw/2>room-12;if(two)C[3].after(document.createElement('br'));const show=k=>D.forEach((i,j)=>{const s=w[j];C[i].textContent=k===0?TXT[i]:s.slice(0,k)+(j<3&&!(two&&j===1)&&k>=s.length?' ':'')});for(let k=1;k<=8;k++){show(k);await wait(55)}await wait(window.HOLD??1000);for(let k=7;k>=0;k--){show(k);await wait(45)}},
+};
+const go=async()=>{if(busy)return;const o=CO[cp];cp=(cp+1)%CO.length;busy=true;if(!RM.matches){try{await FX[o]()}catch(e){}}C=build();busy=false};
+crw.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')go()});
+crw.addEventListener('click',()=>{if(matchMedia('(hover:none)').matches)go()});
 }
 </script>
 </body>

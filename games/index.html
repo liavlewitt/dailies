@@ -12,20 +12,131 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"Domtads Garamond";src:url(/domtads/fonts/domtads-garamond-condensed.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Domtads Garamond Title";src:url(/domtads/fonts/domtads-garamond-condensed-800-90.woff2) format("woff2");font-weight:800;font-display:block}
 :root{color-scheme:light only}
 *{box-sizing:border-box}
 html,body{margin:0;background:#fff!important;color:#000!important}
 body{font-family:"Domtads Garamond","Apple Garamond","ITC Garamond",Garamond,Georgia,serif;-webkit-font-smoothing:antialiased;
-  display:flex;flex-direction:column;align-items:center;padding:0 20px 64px}
-header{display:flex;justify-content:center;width:100%;padding:28px 0 14px}
+  display:flex;flex-direction:column;align-items:center;padding:0 20px;min-height:100vh;min-height:100svh}
+header{position:relative;display:flex;justify-content:center;width:100%;padding:20px 0 22px}
+/* page title, top center. The globe home link and the DOMTADS mark sit in the bottom corners, 20px from the bottom and side edges; on a long page they follow the list */
+footer{position:relative;width:100%;height:84px;margin-top:auto;flex:none;overflow-y:clip}
+footer .home{position:absolute;left:0;bottom:20px}
+/* DOMTADS mark, top right, mirrors the globe: 20px from the top and right edges, centered on the globe's height */
+.mark{position:absolute;right:0;bottom:20px;height:44px;display:flex;align-items:center;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* phones: the footer stacks, centered: DOMTADS mark, then the globe, then (c) 2026 */
+@media (max-width:599px){footer{height:auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0 20px}
+ footer .home,footer .mark,footer .crw{position:relative;left:auto;right:auto;bottom:auto;margin:0}
+ footer .mark{order:1}footer .home{order:2}footer .crw{order:3}}
+.mark:focus-visible{outline:1px dotted #000;outline-offset:4px}
+/* footer center: (c) 2026, IBM Plex Mono like the mark; the hit area (.crw) never moves, effects run on .cr */
+.crw{position:absolute;left:50%;bottom:20px;height:44px;width:3.6em;margin-left:-1.8em;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:14px;cursor:default}
+.cr{display:block;pointer-events:none;white-space:pre;line-height:1;color:#000;text-align:center}
+.crink .cr{filter:url(#ink)}
+.cr .co{transform-origin:50% .526em;scale:var(--cs,1.15)}
+.cr .c{display:inline-block;vertical-align:top;height:1em}
+.cr .od{overflow:hidden}
+.cr .oc{display:block}
+/* the mark: IBM Plex Mono, cycles 1 -> 2 -> 3 -> 4 on click */
+.mk{position:relative;display:block;isolation:isolate;pointer-events:none;background:#fff;font-family:"IBM Plex Mono",monospace;font-weight:var(--mw,500);font-size:var(--ms,14px);letter-spacing:var(--mt,0em);line-height:1;white-space:pre;color:#000}
+.mk .l{position:relative;display:block;text-align:center}
+.mk .nl,.mk .nr{position:absolute;top:0}
+.mk .nl{right:100%}
+.mk .nr{left:100%}
+.mk.right .l{text-align:right}
+.mk .c{display:inline-block}
+.ink .mk{filter:url(#ink)}
+.mk .bc{display:none;width:.6em;height:.95em;vertical-align:-.1em;background:currentColor;animation:blink 1s steps(1) infinite}
+.mk .bc.on{display:inline-block}
+.mk .bc.ov{margin-right:-.6em;position:relative;z-index:1}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+/* mark 1: DOM over TADS, right-aligned */
+.mk[data-h^="1-"] .l,.mk[data-h="1-B"] .c{transition:transform .38s cubic-bezier(.2,.7,.2,1)}
+.mk[data-h="1-A"].h .l{transform:translateX(var(--dx,0))}
+.mk[data-h="1-B"].h .c{transform:translateX(var(--jx,0))}
+.mk[data-h="1-G"].h .l:first-child{transform:translateY(-.22em)}
+.mk[data-h="1-G"].h .l:last-child{transform:translateY(.22em)}
+.mk[data-h="1-G"]::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;margin-top:-.5px;background:#000;transform:scaleX(0);transform-origin:right;transition:transform .34s cubic-bezier(.4,0,.2,1)}
+.mk[data-h="1-G"].h::after{transform:none;transition-delay:.1s}
+/* Part, long rule: wider gap, the rule runs on past DOM to the left */
+.mk[data-h="1-I"].h .l:first-child{transform:translateY(-.3em)}
+.mk[data-h="1-I"].h .l:last-child{transform:translateY(.3em)}
+.mk[data-h="1-I"]::after{content:"";position:absolute;left:-1.8em;right:0;top:50%;height:1px;margin-top:-.5px;background:#000;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.mk[data-h="1-I"].h::after{transform:none;transition-delay:.08s}
+/* Part, spring: the rule draws out from the middle first, then the lines spring apart */
+.mk[data-h="1-J"] .l{transition:transform .26s cubic-bezier(.4,0,.2,1)}
+.mk[data-h="1-J"].h .l{transition:transform .55s cubic-bezier(.3,1.8,.5,1) .16s}
+.mk[data-h="1-J"].h .l:first-child{transform:translateY(-.22em)}
+.mk[data-h="1-J"].h .l:last-child{transform:translateY(.22em)}
+.mk[data-h="1-J"]::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;margin-top:-.5px;background:#000;transform:scaleX(0);transition:transform .2s cubic-bezier(.4,0,.2,1) .12s}
+.mk[data-h="1-J"].h::after{transform:none;transition:transform .22s cubic-bezier(.4,0,.2,1)}
+/* mark 2: boxed; the box is drawn as 8 segments so it can pull back into corners */
+@property --k{syntax:"<length-percentage>";inherits:false;initial-value:51%}
+.mk.box{padding:.3em .45em}
+.mk.box::before{content:"";position:absolute;inset:var(--bi,0px);pointer-events:none;z-index:2;--k:51%;
+  background:linear-gradient(#000 0 0) left top/var(--k) 1px,linear-gradient(#000 0 0) right top/var(--k) 1px,linear-gradient(#000 0 0) left bottom/var(--k) 1px,linear-gradient(#000 0 0) right bottom/var(--k) 1px,linear-gradient(#000 0 0) left top/1px var(--k),linear-gradient(#000 0 0) left bottom/1px var(--k),linear-gradient(#000 0 0) right top/1px var(--k),linear-gradient(#000 0 0) right bottom/1px var(--k);
+  background-repeat:no-repeat;transition:--k .42s cubic-bezier(.2,.7,.2,1),inset .3s cubic-bezier(.2,.7,.2,1)}
+.mk[data-h="2-A"]::after,.mk[data-h="3-B"]::after{content:"";position:absolute;inset:0;z-index:3;background:#fff;mix-blend-mode:difference;transform:scaleX(0);transform-origin:left;transition:transform .32s cubic-bezier(.4,0,.2,1);pointer-events:none}
+.mk[data-h="2-A"].h::after,.mk[data-h="3-B"].h::after{transform:none}
+.mk.br{padding:.14em .1em;margin:-.14em -.1em}
+.mk[data-h="2-B"]{transition:transform .14s ease,box-shadow .14s ease}
+.mk[data-h="2-B"].h{transform:translate(-2px,-2px);box-shadow:2px 2px 0 #000}
+.mk[data-h="2-C"].h::before{--k:.38em}
+.mk[data-h="2-D"].h::before{--bi:-3px}
+.mk .bx{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;display:none;fill:none;stroke:#000;stroke-width:1px;pointer-events:none;z-index:2}
+.mk[data-h="2-E"].h::before{opacity:0}
+.mk[data-h="2-E"].h .bx{display:block}
+.mk[data-h="2-E"].h .bx rect{stroke-dasharray:100 100;animation:mdraw .62s cubic-bezier(.45,0,.25,1) both}
+@keyframes mdraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.mk[data-h="2-F"]{transition:box-shadow .26s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 0 0 #fff,0 0 0 0 #000}
+.mk[data-h="2-F"].h{box-shadow:0 0 0 2px #fff,0 0 0 3px #000}
+/* Triple: the second outline comes out of the box, then the third comes out of the second */
+.mk[data-h="2-H"]{animation:mtrir .5s cubic-bezier(.2,.7,.2,1) reverse both}
+.mk[data-h="2-H"].h{animation:mtri .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mtri{0%{box-shadow:0 0 0 0 #fff,0 0 0 0 #000,0 0 0 0 #fff,0 0 0 0 #000}45%{box-shadow:0 0 0 2px #fff,0 0 0 3px #000,0 0 0 2px #fff,0 0 0 3px #000}100%{box-shadow:0 0 0 2px #fff,0 0 0 3px #000,0 0 0 5px #fff,0 0 0 6px #000}}
+@keyframes mtrir{0%{box-shadow:0 0 0 0 #fff,0 0 0 0 #000,0 0 0 0 #fff,0 0 0 0 #000}45%{box-shadow:0 0 0 2px #fff,0 0 0 3px #000,0 0 0 2px #fff,0 0 0 3px #000}100%{box-shadow:0 0 0 2px #fff,0 0 0 3px #000,0 0 0 5px #fff,0 0 0 6px #000}}
+.mk[data-h="2-G"]{transition:transform .12s ease}
+.mk[data-h="2-G"].h{transform:translate(1px,1px) scale(.95)}
+/* mark 3: [DOMTADS] */
+.mk[data-h="3-A"] .b{transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.mk[data-h="3-A"].h .b{transition:transform .55s cubic-bezier(.3,1.65,.45,1)}
+.mk[data-h="3-A"].h .b:first-child{transform:translateX(-1.1em)}
+.mk[data-h="3-A"].h .b:last-child{transform:translateX(1.1em)}
+.mk[data-h="3-G"] .c{transition:margin .34s cubic-bezier(.2,.7,.2,1)}
+.mk[data-h="3-G"].h .c:not(:last-child){margin-right:.32em}
+/* mark 4: domtads.net */
+.mk[data-h="4-B"]::after{content:"";position:absolute;left:0;right:0;bottom:-.22em;height:1px;background:#000;transform:scaleX(0);transform-origin:left;transition:transform .36s cubic-bezier(.4,0,.2,1)}
+.mk[data-h="4-B"].h::after{transform:none}
+@media (prefers-reduced-motion:reduce){.mk,.mk *,.mk::before,.mk::after{transition:none!important;animation:none!important}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.ttl{height:44px;display:flex;align-items:center;margin:0;font-family:"Domtads Garamond Title","Domtads Garamond",Garamond,Georgia,serif;font-weight:800;font-size:28px;line-height:1;letter-spacing:-.01em}
+/* ring of words on hover: review switches between the current pixel blocks and three alternatives */
+/* globe hover, in order: Unwind, then the picked ideas */
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.home .ring{opacity:0;transform:rotate(-50deg)}
+/* Unwind is the only hover that shows the ring of words; the others move the globe itself */
+.home[data-g="U"] .ring{transition:opacity .35s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.home[data-g="U"].h .ring{opacity:1;transform:none}
+/* Night: the dark side sweeps across the globe (difference blend inverts it), then day returns */
+.gw::after{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;mix-blend-mode:difference;background:linear-gradient(90deg,transparent 0 44%,#fff 56% 100%) 0 0/250% 100% no-repeat;opacity:0;transition:background-position .7s cubic-bezier(.4,0,.2,1),opacity 0s linear .7s}
+.home[data-g="N"].h .gw::after{opacity:1;background-position:100% 0;transition:background-position .9s cubic-bezier(.4,0,.2,1),opacity 0s}
+/* Halftone: the lines break into a newsprint dot screen */
+.home[data-g="T"] .gw{-webkit-mask:radial-gradient(circle,#000 55%,transparent 66%) 0 0/1.4px 1.4px;mask:radial-gradient(circle,#000 55%,transparent 66%) 0 0/1.4px 1.4px;transition:-webkit-mask-size .3s ease,mask-size .3s ease}
+.home[data-g="T"].h .gw{-webkit-mask-size:2.8px 2.8px;mask-size:2.8px 2.8px;transition:-webkit-mask-size .3s cubic-bezier(.2,.7,.2,1),mask-size .3s cubic-bezier(.2,.7,.2,1)}
+.home[data-g="T"]:not(.h) .gw{-webkit-mask:none;mask:none}
+/* Reprint: a roller passes top to bottom and prints the globe again behind it */
+.home::after{content:"";position:absolute;left:-6px;right:-6px;top:0;height:2px;background:#000;opacity:0;pointer-events:none}
+.home[data-g="R"].h::after{animation:groll 2.4s linear both}
+.home[data-g="R"].h .gw{animation:gprint 2.4s linear both}
+@keyframes groll{0%{opacity:0;top:44px;animation-timing-function:linear}4%{opacity:1;top:44px;animation-timing-function:cubic-bezier(.45,0,.3,1)}38%{opacity:1;top:-2px}60%{opacity:1;top:-2px;animation-timing-function:cubic-bezier(.45,0,.3,1)}94%{opacity:1;top:44px}100%{opacity:0;top:44px}}
+@keyframes gprint{0%,4%{clip-path:inset(0 0 0 0);animation-timing-function:cubic-bezier(.45,0,.3,1)}38%,60%{clip-path:inset(0 0 100% 0);animation-timing-function:cubic-bezier(.45,0,.3,1)}94%,100%{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.home,.home *{transition:none!important}}
 .home{display:block;position:relative;width:44px;height:44px}
-.spin{position:absolute;inset:0;animation:spin 120s linear infinite}
+.gw{position:absolute;inset:0;display:block;pointer-events:none}
+.spin{position:absolute;inset:0;animation:spin var(--gsp,46s) linear infinite}
 .spin img{position:absolute;display:block}
 .globe{left:0;top:0;width:44px;height:44px;z-index:2}
 .ring{left:-9.867px;top:-10.025px;width:63.95px;height:64.2px}
-.cover{position:absolute;left:-9.867px;top:-10.025px;width:63.95px;height:64.2px;display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(16,1fr);z-index:1}
-.cover i{background:#fff;margin:-.25px;transition:opacity 0s linear var(--d)}
-.home:hover .cover i,.home:focus-visible .cover i{opacity:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 ul{list-style:none;margin:clamp(32px,7svh,64px) 0 0;padding:0;width:min(100%,420px)}
 li{border-top:1px solid #000}
@@ -39,27 +150,146 @@ li:last-child{border-bottom:1px solid #000}
 .cs{display:block;font:500 11px/1 "IBM Plex Mono",Menlo,monospace;margin-top:6px}
 .pd{letter-spacing:-.28em}
 .tag{font:500 12px/1 "IBM Plex Mono",Menlo,monospace;white-space:nowrap}
+/* matchup icons under the tag (review: style switch in the panel) */
+.rt{display:flex;flex-direction:column;align-items:flex-end}
+.vs{display:none;align-items:center;gap:4px;margin-top:7px;height:14px;color:#000}
+.vs svg{display:block}
+.vs svg[shape-rendering]{fill:currentColor}
+.vs b{font:500 10px/1 "IBM Plex Mono",Menlo,monospace;letter-spacing:0}
+.row.off .vs{color:#a3a3a3}
+body.mi .vs{display:flex}
+body.mi .cs .vt,body.mi .cs .sep,body.mi .cs.only{display:none}
 .row:hover .txt,.row:focus-visible .txt,.row.tap .txt{transform:translateX(50px)}
 .row:hover .logo,.row:focus-visible .logo,.row.tap .logo{opacity:1;transform:none}
 .off .logo{filter:grayscale(1);opacity:0}
 .row.off:hover .logo,.row.off.tap .logo{opacity:.4}
 </style>
 </head>
-<body>
-<header><a class="home" href="/" aria-label="Home"><span class="spin"><img class="ring" src="/domtads/assets/domtads-globe-ring.svg" alt=""><span class="cover" id="cover"></span><img class="globe" src="/domtads/assets/domtads-globe-plain.svg" alt="Department of Making Things and Doing Stuff"></span></a></header>
+<body class="ink mi">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gink" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="gk-b" in="SourceAlpha" stdDeviation="0.2" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="5" result="n"/><feDisplacementMap id="gk-x" in="b" in2="n" scale="0.5" xChannelSelector="R" yChannelSelector="G" result="r"/><feComponentTransfer in="r" result="k"><feFuncA id="gk-t" type="linear" slope="4" intercept="-1.5"/></feComponentTransfer><feFlood flood-color="#000"/><feComposite operator="in" in2="k"/></filter><filter id="gcmyk" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feOffset id="cm-c" in="SourceAlpha" result="ca"/><feFlood flood-color="#00aeef"/><feComposite operator="in" in2="ca" result="c"/><feOffset id="cm-m" in="SourceAlpha" result="ma"/><feFlood flood-color="#ec008c"/><feComposite operator="in" in2="ma" result="m"/><feOffset id="cm-y" in="SourceAlpha" result="ya"/><feFlood flood-color="#fff200"/><feComposite operator="in" in2="ya" result="y"/><feBlend mode="multiply" in="c" in2="m" result="cm"/><feBlend mode="multiply" in="cm" in2="y" result="cmy"/><feBlend mode="multiply" in="SourceGraphic" in2="cmy"/></filter><filter id="ink" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur id="ik-b" in="SourceGraphic" stdDeviation="0.5" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap id="ik-x" in="b" in2="n" scale="1.100" xChannelSelector="R" yChannelSelector="G" result="r"/><feComponentTransfer in="r"><feFuncR class="ik-c" type="linear" slope="4" intercept="-2.1"/><feFuncG class="ik-c" type="linear" slope="4" intercept="-2.1"/><feFuncB class="ik-c" type="linear" slope="4" intercept="-2.1"/><feFuncA id="ik-t" type="linear" slope="4" intercept="-0.900"/></feComponentTransfer></filter></svg>
+<header><h1 class="ttl">Games</h1></header>
 <ul>
-  <li><a class="row" href="/poppies/"><span class="who"><img class="logo" src="/domtads/logos/poppies.svg" alt=""><span class="txt"><span class="nm">Poppies</span><span class="cs">You vs<span class="pd">.</span> the world</span></span></span><span class="tag">[Daily]</span></a></li>
-  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/portmantoe.svg" alt=""><span class="txt"><span class="nm">Port Man Toe</span><span class="cs">You vs<span class="pd">.</span> the world · Coming soon</span></span></span><span class="tag">[Weekly]</span></a></li>
-  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/shelling.png" alt=""><span class="txt"><span class="nm">Shelling</span><span class="cs">Team vs<span class="pd">.</span> the world · Coming soon</span></span></span><span class="tag">[Daily]</span></a></li>
-  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/split.png" alt=""><span class="txt"><span class="nm">Split</span><span class="cs">You vs<span class="pd">.</span> friends · Coming soon</span></span></span><span class="tag">[Challenge]</span></a></li>
+  <li><a class="row" href="/poppies/"><span class="who"><img class="logo" src="/domtads/logos/poppies.svg" alt=""><span class="txt"><span class="nm">Poppies</span><span class="cs only"><span class="vt">You vs<span class="pd">.</span> the world</span></span></span></span><span class="rt"><span class="tag">[Daily]</span><span class="vs" role="img" aria-label="You vs. the world"><svg viewBox="0 0 9 13" width="9" height="13" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h5v1h-5zM1 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM7 3h1v1h-1zM2 4h5v1h-5zM2 6h5v1h-5zM1 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM0 9h1v1h-1zM8 9h1v1h-1zM0 10h1v1h-1zM8 10h1v1h-1zM0 11h1v1h-1zM8 11h1v1h-1zM0 12h9v1h-9z"/></svg><b aria-hidden="true">VS</b><svg viewBox="0 0 13 13" width="13" height="13" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h5v1h-5zM2 1h2v1h-2zM6 1h1v1h-1zM9 1h2v1h-2zM1 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM4 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM0 6h13v1h-13zM0 7h1v1h-1zM4 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM8 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM5 10h1v1h-1zM7 10h1v1h-1zM11 10h1v1h-1zM2 11h2v1h-2zM6 11h1v1h-1zM9 11h2v1h-2zM4 12h5v1h-5z"/></svg></span></span></a></li>
+  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/portmantoe.svg" alt=""><span class="txt"><span class="nm">Port Man Toe</span><span class="cs"><span class="vt">You vs<span class="pd">.</span> the world</span><span class="sep"> · </span>Coming soon</span></span></span><span class="rt"><span class="tag">[Weekly]</span><span class="vs" role="img" aria-label="You vs. the world"><svg viewBox="0 0 9 13" width="9" height="13" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h5v1h-5zM1 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM7 3h1v1h-1zM2 4h5v1h-5zM2 6h5v1h-5zM1 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM0 9h1v1h-1zM8 9h1v1h-1zM0 10h1v1h-1zM8 10h1v1h-1zM0 11h1v1h-1zM8 11h1v1h-1zM0 12h9v1h-9z"/></svg><b aria-hidden="true">VS</b><svg viewBox="0 0 13 13" width="13" height="13" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h5v1h-5zM2 1h2v1h-2zM6 1h1v1h-1zM9 1h2v1h-2zM1 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM4 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM0 6h13v1h-13zM0 7h1v1h-1zM4 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM8 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM5 10h1v1h-1zM7 10h1v1h-1zM11 10h1v1h-1zM2 11h2v1h-2zM6 11h1v1h-1zM9 11h2v1h-2zM4 12h5v1h-5z"/></svg></span></span></a></li>
+  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/shelling.png" alt=""><span class="txt"><span class="nm">Shelling</span><span class="cs"><span class="vt">Team vs<span class="pd">.</span> the world</span><span class="sep"> · </span>Coming soon</span></span></span><span class="rt"><span class="tag">[Daily]</span><span class="vs" role="img" aria-label="Team vs. the world"><svg viewBox="0 0 19 13" width="19" height="13" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 0h5v1h-5zM6 1h1v1h-1zM12 1h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM12 2h1v1h-1zM14 2h3v1h-3zM1 3h1v1h-1zM6 3h1v1h-1zM12 3h1v1h-1zM17 3h1v1h-1zM1 4h1v1h-1zM7 4h5v1h-5zM17 4h1v1h-1zM2 5h3v1h-3zM14 5h3v1h-3zM7 6h5v1h-5zM1 7h3v1h-3zM6 7h1v1h-1zM12 7h1v1h-1zM15 7h3v1h-3zM0 8h1v1h-1zM5 8h1v1h-1zM13 8h1v1h-1zM18 8h1v1h-1zM0 9h1v1h-1zM5 9h1v1h-1zM13 9h1v1h-1zM18 9h1v1h-1zM0 10h1v1h-1zM5 10h1v1h-1zM13 10h1v1h-1zM18 10h1v1h-1zM0 11h1v1h-1zM5 11h1v1h-1zM13 11h1v1h-1zM18 11h1v1h-1zM0 12h4v1h-4zM5 12h9v1h-9zM15 12h4v1h-4z"/></svg><b aria-hidden="true">VS</b><svg viewBox="0 0 13 13" width="13" height="13" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h5v1h-5zM2 1h2v1h-2zM6 1h1v1h-1zM9 1h2v1h-2zM1 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM4 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM0 6h13v1h-13zM0 7h1v1h-1zM4 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM8 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM5 10h1v1h-1zM7 10h1v1h-1zM11 10h1v1h-1zM2 11h2v1h-2zM6 11h1v1h-1zM9 11h2v1h-2zM4 12h5v1h-5z"/></svg></span></span></a></li>
+  <li><a class="row off" aria-disabled="true"><span class="who"><img class="logo" src="/domtads/logos/split.png" alt=""><span class="txt"><span class="nm">Split</span><span class="cs"><span class="vt">You vs<span class="pd">.</span> friends</span><span class="sep"> · </span>Coming soon</span></span></span><span class="rt"><span class="tag">[Challenge]</span><span class="vs" role="img" aria-label="You vs. friends"><svg viewBox="0 0 9 13" width="9" height="13" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h5v1h-5zM1 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM7 3h1v1h-1zM2 4h5v1h-5zM2 6h5v1h-5zM1 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM0 9h1v1h-1zM8 9h1v1h-1zM0 10h1v1h-1zM8 10h1v1h-1zM0 11h1v1h-1zM8 11h1v1h-1zM0 12h9v1h-9z"/></svg><b aria-hidden="true">VS</b><svg viewBox="0 0 19 13" width="19" height="13" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 0h5v1h-5zM6 1h1v1h-1zM12 1h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM12 2h1v1h-1zM14 2h3v1h-3zM1 3h1v1h-1zM6 3h1v1h-1zM12 3h1v1h-1zM17 3h1v1h-1zM1 4h1v1h-1zM7 4h5v1h-5zM17 4h1v1h-1zM2 5h3v1h-3zM14 5h3v1h-3zM7 6h5v1h-5zM1 7h3v1h-3zM6 7h1v1h-1zM12 7h1v1h-1zM15 7h3v1h-3zM0 8h1v1h-1zM5 8h1v1h-1zM13 8h1v1h-1zM18 8h1v1h-1zM0 9h1v1h-1zM5 9h1v1h-1zM13 9h1v1h-1zM18 9h1v1h-1zM0 10h1v1h-1zM5 10h1v1h-1zM13 10h1v1h-1zM18 10h1v1h-1zM0 11h1v1h-1zM5 11h1v1h-1zM13 11h1v1h-1zM18 11h1v1h-1zM0 12h4v1h-4zM5 12h9v1h-9zM15 12h4v1h-4z"/></svg></span></span></a></li>
 </ul>
+<footer><span class="crw" id="crw" aria-label="Copyright 2026"><span class="cr" id="cr" aria-hidden="true"><span class="c co">©</span><span class="c"> </span><span class="c">2</span><span class="c">0</span><span class="c">2</span><span class="c">6</span></span></span><button type="button" class="mark" id="mkb" aria-label="DOMTADS"><span class="mk" id="mk" aria-hidden="true"></span></button><a class="home" href="/" aria-label="Home"><span class="gw"><span class="spin"><img class="ring" src="/domtads/assets/domtads-globe-ring.svg" alt=""><img class="globe" src="/domtads/assets/domtads-globe-plain.svg" alt="Department of Making Things and Doing Stuff"></span></span></a></footer>
 <script>
 {
-/* 16x16 white blocks over the ring of words; on hover they drop out one by one in a fixed shuffled order */
-let x=7;const r=()=>(x=(x*16807)%2147483647)/2147483647;
-document.getElementById('cover').innerHTML=Array.from({length:256},()=>`<i style="--d:${Math.round(r()*450)}ms"></i>`).join('');
 /* touch screens: first tap shows the slide + logo, second tap follows the link */
 document.querySelectorAll('.row').forEach(a=>a.addEventListener('click',e=>{if(matchMedia('(hover:none)').matches&&!a.classList.contains('tap')){e.preventDefault();document.querySelectorAll('.tap').forEach(z=>z.classList.remove('tap'));a.classList.add('tap')}else if(a.classList.contains('off'))e.preventDefault()}));
+}
+</script>
+<script>
+{
+ const MK=['1','2','3','4'],NM={'1-A':'Shift','1-B':'Justify','1-D':'Spell out','1-G':'Part','1-I':'Part, long rule','1-J':'Part, spring','1-K':'Periods','2-A':'Invert','2-B':'Stamp','2-C':'Corners','2-D':'Expand','2-E':'Draw','2-F':'Double','2-G':'Press','2-H':'Triple','3-A':'Open','3-E':'Lowercase','3-F':'Nest','3-G':'Spaced','3-C':'Cycle','3-D':'Spell out','4-A':'Retype','4-B':'Underline','4-C':'https://','4-D':'Scramble'};
+ /* hover plays each mark's set in order; one slot (null) is the open slot, filled from ALT */
+ const SEQ={'1':['A','B','K','D'],'2':['C','B','H','A'],'3':['A','E','C','F'],'4':['A','B','C','D']},ALT={},AS={},PTR={'1':0,'2':0,'3':0,'4':0};
+ const seq=m=>SEQ[m].map(o=>o||AS[m]);
+ const mk=document.getElementById('mk'),mkb=document.getElementById('mkb'),R=document.documentElement.style;
+ const RM=matchMedia('(prefers-reduced-motion: reduce)');let cur=0,hov=false,tm=[],dirty=false;
+ const NAME=[['DEPARTMENT','OF','MAKING'],['THINGS','AND','DOING','STUFF']];
+ const clr=()=>{tm.forEach(t=>{clearTimeout(t);clearInterval(t)});tm=[]};
+ const ch=(t,o=0)=>[...t].map((c,i)=>`<span class="c${(c==='['||c===']')?' b':''}" style="--i:${i+o}">${c}</span>`).join('');
+ /* spell-out: every word grows at once, one letter per step, then its space */
+ const words=ws=>ws.map((w,j)=>w[0]+[...w.slice(1)+(j<ws.length-1?' ':'')].map((c,k)=>`<span class="s" data-k="${k+1}" hidden>${c}</span>`).join('')).join('');
+ const base=()=>{const m=MK[cur];mk.className='mk'+(m==='1'?' right':'')+(m==='2'?' box':'')+(m==='3'?' br':'');dirty=false;
+  if(m==='1')mk.innerHTML=`<span class="l"><span class="bc cf"></span>${ch('DOM')}</span><span class="l">${ch('TADS',3)}</span>`;
+  if(m==='2')mk.innerHTML=`<span class="l">${ch('DOM')}</span><span class="l">${ch('TADS',3)}</span><svg class="bx" aria-hidden="true"><rect width="100%" height="100%" pathLength="100"/></svg>`;
+  if(m==='3')mk.innerHTML=`<span class="l">${ch('[DOMTADS]')}</span>`;
+  if(m==='4')mk.innerHTML=`<span class="l"><span class="pre"></span><span class="tx">${ch('domtads.net')}</span><span class="bc"></span></span>`;
+  if(m==='1'){const L=[...mk.querySelectorAll('.l')],W=L[1].getBoundingClientRect().width,C=[...L[0].querySelectorAll('.c')],cw=C[0].getBoundingClientRect().width,w=cw*C.length;
+   L.forEach(l=>{const lw=[...l.querySelectorAll('.c')].reduce((a,c)=>a+c.getBoundingClientRect().width,0);l.style.setProperty('--dx',(lw-W)+'px');l.style.setProperty('--cx',((lw-W)/2)+'px')});
+   L[0].style.setProperty('--mx',(-[...L[1].children].reduce((a,c)=>a+c.getBoundingClientRect().width,0))+'px');
+   C.forEach((c,i)=>c.style.setProperty('--jx',(i*(W-cw)/(C.length-1)-(W-w+i*cw))+'px'))}};
+ const render=()=>{clr();base();if(!mk.dataset.h||mk.dataset.h[0]!==MK[cur])mk.dataset.h='';
+  paint();
+  if(hov)enter()};
+ const choose=m=>{const q=seq(m),o=q[PTR[m]%q.length];PTR[m]=(PTR[m]+1)%q.length;return o};
+ const AZ='abcdefghijklmnopqrstuvwxyz';
+ const spellIn=()=>{const S=[...mk.querySelectorAll('.s')],K=Math.max(...S.map(e=>+e.dataset.k));for(let k=1;k<=K;k++)tm.push(setTimeout(()=>S.forEach(e=>{if(+e.dataset.k===k)e.hidden=false}),50*k))};
+ const spellOut=()=>{const S=[...mk.querySelectorAll('.s')];if(!S.length){base();return}const K=Math.max(...S.map(e=>+e.dataset.k));for(let k=K;k>=1;k--)tm.push(setTimeout(()=>S.forEach(e=>{if(+e.dataset.k===k)e.hidden=true}),50*(K-k+1)));tm.push(setTimeout(base,50*(K+1)))};
+ const retype=(c,home)=>{const bc=mk.querySelector('.bc');bc.classList.add('on','ov');bc.style.animation='none';c[c.length-1].after(bc);let t=0;mk._home=home;
+  [...c].reverse().forEach(e=>{tm.push(setTimeout(()=>{e.style.visibility='hidden';e.before(bc)},t+=24))});t+=180;c.forEach(e=>{tm.push(setTimeout(()=>{e.style.visibility='';e.after(bc)},t+=32))});tm.push(setTimeout(()=>{bc.classList.remove('on','ov');bc.style.animation='';home()},t+140))};
+ const unretype=()=>{mk.querySelectorAll('.c').forEach(e=>e.style.visibility='');const bc=mk.querySelector('.bc');bc.classList.remove('on','ov');bc.style.animation='';if(mk._home)mk._home()};
+ const DUR={'1-A':400,'1-B':400,'1-K':260,'1-D':620,'2-C':430,'2-B':160,'2-H':520,'2-A':340,'3-A':560,'3-E':320,'3-C':540,'3-F':300,'4-A':400,'4-B':380,'4-C':300,'4-D':2220};let pend=null,t0=0,dur=0;
+ const enter=()=>{if(pend){clearTimeout(pend);pend=null;return}clr();if(dirty||mk.querySelector('.nb'))base();if(MK[cur]==='3')mk.querySelectorAll('.c:not(.b)').forEach(e=>e.textContent=e.textContent.toUpperCase());const m=MK[cur],o=choose(m);paint();mk.dataset.h=o?m+'-'+o:'';hov=true;t0=performance.now();dur=DUR[mk.dataset.h]||400;mk.offsetWidth;mk.classList.add('h');if(RM.matches||!o)return;const h=mk.dataset.h;
+  if(h==='1-K'){dirty=true;mk.querySelectorAll('.l').forEach(l=>{[...l.querySelectorAll('.c')].forEach((c,i)=>{const d=document.createElement('span');d.className='s';d.dataset.k=i+1;d.hidden=true;d.textContent='.';c.after(d)})});spellIn()}
+  if(h==='1-D'){dirty=true;const L=mk.querySelectorAll('.l');L[0].innerHTML=words(NAME[0]);L[1].innerHTML=words(NAME[1]);spellIn()}
+  if(h==='3-D'){dirty=true;mk.querySelector('.l').innerHTML=`<span class="c b">[</span>${words(NAME.flat())}<span class="c b">]</span>`;spellIn()}
+  if(h==='3-E'){[...mk.querySelectorAll('.c:not(.b)')].forEach((e,i)=>tm.push(setTimeout(()=>{e.textContent=e.textContent.toLowerCase()},40*(i+1))))}
+  if(h==='3-F'){const l=mk.querySelector('.l'),a=document.createElement('span'),z=document.createElement('span');a.className='nl nb';z.className='nr nb';l.prepend(a);l.append(z);[1,2].forEach(n=>tm.push(setTimeout(()=>{a.textContent='['.repeat(n);z.textContent=']'.repeat(n)},140*n)))}
+  if(h==='3-C'){const P=[['{','}'],['(',')'],['<','>'],['[',']']],b=mk.querySelectorAll('.b');let k=0;tm.push(setInterval(()=>{const q=P[k++%4];b[0].textContent=q[0];b[1].textContent=q[1]},130))}
+  if(h==='4-A'){dirty=true;const c=[...mk.querySelectorAll('.tx .c')],bc=mk.querySelector('.bc');bc.classList.add('on','ov');bc.style.animation='none';c[c.length-1].after(bc);[...c].reverse().forEach((e,i)=>tm.push(setTimeout(()=>{e.style.visibility='hidden';e.before(bc)},32*(i+1))));tm.push(setTimeout(()=>{bc.style.animation=''},32*c.length+40))}
+  if(h==='1-H')retype([...mk.querySelectorAll('.c')],()=>mk.querySelector('.l').prepend(mk.querySelector('.bc')));
+  if(h==='4-C'){const pre=mk.querySelector('.pre'),T='https://';pre.textContent='';[...T].forEach((c,i)=>tm.push(setTimeout(()=>{pre.textContent=T.slice(0,i+1)},32*(i+1))))}
+  if(h==='4-D'){const c=[...mk.querySelectorAll('.tx .c')],t0=performance.now();const o=c.map(e=>e.textContent);const it=setInterval(()=>{const t=performance.now()-t0;let done=true;c.forEach((e,i)=>{if(o[i]==='.')return;if(t<560+i*160){done=false;let d;do d=AZ[Math.random()*26|0];while(d===e.textContent);e.textContent=d}else e.textContent=o[i]});if(done)clearInterval(it)},95);tm.push(it)}
+ };
+ const leave=()=>{const w=dur+(window.HOLD??1000)-(performance.now()-t0);if(w>0)pend=setTimeout(()=>{pend=null;doLeave()},w);else doLeave()};
+ const doLeave=()=>{hov=false;mk.classList.remove('h');const h=mk.dataset.h;clr();
+  if(h==='1-D'||h==='3-D'||h==='1-K')spellOut();
+  if(h==='3-C'){const b=mk.querySelectorAll('.b');b[0].textContent='[';b[1].textContent=']'}
+  if(h==='3-E'){const C=[...mk.querySelectorAll('.c:not(.b)')];C.reverse().forEach((e,i)=>tm.push(setTimeout(()=>{e.textContent=e.textContent.toUpperCase()},40*(i+1))))}
+  if(h==='3-F'){const a=mk.querySelector('.nl'),z=mk.querySelector('.nr');if(a){tm.push(setTimeout(()=>{a.textContent='[';z.textContent=']'},90));tm.push(setTimeout(()=>{a.remove();z.remove()},180))}}
+  if(h==='1-H')unretype();
+  if(h==='4-A'){const c=[...mk.querySelectorAll('.tx .c')],bc=mk.querySelector('.bc');bc.style.animation='none';c.forEach((e,i)=>tm.push(setTimeout(()=>{e.style.visibility='';e.after(bc)},32*(i+1))));tm.push(setTimeout(()=>{bc.classList.remove('on','ov');bc.style.animation='';mk.querySelector('.l').append(bc);dirty=false},32*c.length+140))}
+  if(h==='4-C'){const pre=mk.querySelector('.pre');let T=pre.textContent;const st=setInterval(()=>{T=T.slice(0,-1);pre.textContent=T;if(!T)clearInterval(st)},32);tm.push(st)}
+  if(h==='4-D'){const o='domtads.net';mk.querySelectorAll('.tx .c').forEach((e,i)=>e.textContent=o[i])}
+ };
+ mkb.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')enter()});mkb.addEventListener('pointerleave',e=>{if(hov)leave()});
+ mkb.addEventListener('focus',()=>{if(mkb.matches(':focus-visible'))enter()});mkb.addEventListener('blur',()=>{if(hov)leave()});
+ mkb.addEventListener('click',()=>{cur=(cur+1)%4;render()});
+ const paint=()=>{};
+ document.fonts.ready.then(render);render();
+ const home=document.querySelector('.home'),GN={U:'Unwind',I:'Ink',M:'Misprint',R:'Reprint'},GO=['I','M','R'],GON=new Set(['I','M','R']);let gp=0,gh=false;
+ const gseq=()=>['U',...GO.filter(o=>GON.has(o))];
+ const gpaint=()=>{};
+ const GDUR={U:720,N:950,I:460,M:320,T:320,R:2400};
+ const ganim=()=>document.querySelector('.spin').getAnimations()[0];let graf=0,gink=0;
+ /* Ink: the globe re-inks (heavier, rougher edge) and settles back; Halt: the spin eases to a stop */
+ const gtween=(from,to,ms,fn,done)=>{cancelAnimationFrame(graf);const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(from+(to-from)*e);if(k<1)graf=requestAnimationFrame(st);else if(done)done()};graf=requestAnimationFrame(st)};
+ const setInk=a=>{gink=a;const gw=document.querySelector('.gw');if(a<=0.001){gw.style.filter='';return}gw.style.filter='url(#gink)';document.getElementById('gk-b').setAttribute('stdDeviation',(0.15+0.6*a).toFixed(3));document.getElementById('gk-x').setAttribute('scale',(0.2+2*a).toFixed(3));document.getElementById('gk-t').setAttribute('intercept',(0.5-4*(0.5-0.26*a)).toFixed(3))};
+ let gcm=0;const setCmyk=k=>{gcm=k;const gw=document.querySelector('.gw');if(k<=0.001){gw.style.filter='';return}gw.style.filter='url(#gcmyk)';const O={c:[-2.6,-1.2],m:[2.2,-1.8],y:[0.6,2.8]};for(const q in O){const e=document.getElementById('cm-'+q);e.setAttribute('dx',(O[q][0]*k).toFixed(2));e.setAttribute('dy',(O[q][1]*k).toFixed(2))}};
+ const gin=o=>{if(o==='M')gtween(gcm,1,280,setCmyk);const A=ganim();if(o==='I')gtween(gink,1,380,setInk);};
+ const gout=o=>{if(o==='I')gtween(gink,0,420,setInk);if(o==='M')gtween(gcm,0,380,setCmyk)};let gpend=null,gt0=0,gdur=0;
+ const genter=()=>{if(gpend){clearTimeout(gpend);gpend=null;return}const q=gseq(),o=q[gp%q.length];gp=(gp+1)%q.length;home.dataset.g=o;gt0=performance.now();gdur=GDUR[o]||600;home.offsetWidth;home.classList.add('h');gh=true;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)gin(o);gpaint()};
+ const gdone=()=>{gh=false;const o=home.dataset.g;home.classList.remove('h');gout(o)};
+ const gleave=()=>{const w=gdur+(home.dataset.g==='R'?0:(window.HOLD??1000))-(performance.now()-gt0);if(w>0)gpend=setTimeout(()=>{gpend=null;gdone()},w);else gdone()};
+ home.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')genter()});home.addEventListener('pointerleave',()=>{if(gh)gleave()});
+ home.addEventListener('focus',()=>{if(home.matches(':focus-visible'))genter()});home.addEventListener('blur',()=>{if(gh)gleave()});
+ gpaint();
+ }
+</script>
+<script>
+{
+/* footer (c) 2026: each hover plays the next effect in order; an effect always plays to the end */
+const crw=document.getElementById('crw'),cr=document.getElementById('cr');
+const TXT='© 2026',CO=['S','R','X','L','W'],CON=new Set(CO);let cp=0,busy=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const build=()=>{cr.innerHTML=[...TXT].map((ch,i)=>`<span class="c${i?'':' co'}">${ch}</span>`).join('');return [...cr.children]};
+let C=build();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const frames=(ms,fn)=>new Promise(r=>{const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/ms);fn(k);if(k<1)requestAnimationFrame(st);else r()};requestAnimationFrame(st)});
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+const FX={
+ /* the (c) flips through other symbols and lands back on (c) */
+ async S(){for(const ch of ['®','™','№','§','¶','†','‡','@','&','∞','©']){await wait(75);C[0].textContent=ch}},
+ /* the year scrambles, then settles digit by digit, left to right */
+ async X(){const t0=performance.now(),st=[560,720,880,1040];await new Promise(r=>{const iv=setInterval(()=>{const t=performance.now()-t0;let done=true;[2,3,4,5].forEach((i,j)=>{if(t>=st[j])C[i].textContent=TXT[i];else{done=false;let d;do d=''+(Math.random()*10|0);while(d===C[i].textContent);C[i].textContent=d}});if(done){clearInterval(iv);r()}},95)})},
+ /* the (c) rolls like a wheel through the year, erasing each letter it passes; stops; rolls back, revealing them */
+ async R(){const c=C[0],n=TXT.length-1,deg=Math.round(n*.6/(.3*(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cs'))||1.15))*180/Math.PI/180)*180/n;
+  const at=x=>{c.style.transform=`translateX(${(x*.6).toFixed(4)}em) rotate(${(x*deg).toFixed(2)}deg)`;for(let i=1;i<=n;i++)C[i].style.visibility=x>=i-.5?'hidden':''};
+  await frames(n*130,k=>at(n*ease(k)));await wait(450);await frames(n*130,k=>at(n*(1-ease(k))))},
+ /* the (c) turns over like a coin and shows its back: the mirrored copyleft mark; then turns back */
+ async L(){const c=C[0];c.style.transform='perspective(60px) rotateY(0deg)';c.offsetWidth;c.style.transition='transform .34s cubic-bezier(.45,0,.3,1)';c.style.transform='perspective(60px) rotateY(180deg)';await wait(340+550);c.style.transform='perspective(60px) rotateY(0deg)';await wait(360)},
+ /* the year spells itself out: each digit grows into its word, letter by letter, all at once (2 Two, 0 Thousand, 2 Twenty, 6 Six); holds; folds back */
+ async W(){const w=['Two','Thousand','Twenty','Six'],D=[2,3,4,5];/* if the full line would run into a neighbour (globe, mark, graphic), it spells out on two lines: Two Thousand / Twenty Six */const q=crw.getBoundingClientRect(),cx=(q.left+q.right)/2,cw=C[1].getBoundingClientRect().width;let room=1e9;document.querySelectorAll('.home,.mark,.s').forEach(e=>{const r=e.getBoundingClientRect();if(r.bottom<q.top-8||r.top>q.bottom+8)return;if(r.right<=cx)room=Math.min(room,cx-r.right);else if(r.left>=cx)room=Math.min(room,r.left-cx)});const two=25*cw/2>room-12;if(two)C[3].after(document.createElement('br'));const show=k=>D.forEach((i,j)=>{const s=w[j];C[i].textContent=k===0?TXT[i]:s.slice(0,k)+(j<3&&!(two&&j===1)&&k>=s.length?' ':'')});for(let k=1;k<=8;k++){show(k);await wait(55)}await wait(window.HOLD??1000);for(let k=7;k>=0;k--){show(k);await wait(45)}},
+};
+const seq=()=>CO.filter(o=>CON.has(o));
+const go=async()=>{if(busy)return;const q=seq();if(!q.length)return;const o=q[cp%q.length];cp=(cp+1)%q.length;busy=true;if(!RM.matches){try{await FX[o]()}catch(e){console.error(e)}}C=build();busy=false};
+crw.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')go()});
+crw.addEventListener('click',()=>{if(matchMedia('(hover:none)').matches)go()});
 }
 </script>
 </body>
