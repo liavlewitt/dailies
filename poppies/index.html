@@ -126,6 +126,10 @@ body.loading .page{visibility:hidden}
 .figs{font-size:12px}
 .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted #2e2a24;gap:10px}
 .row>:last-child{font-weight:700;text-align:right}
+.row.hsp{align-items:flex-start}
+.row.hsp small{display:block;font-size:10px;line-height:13px;margin-top:2px}
+.xred,.xcut{color:#c2523c}.xcut{text-decoration:line-through}
+.lock{display:inline-block;line-height:0;vertical-align:-1px}
 .wkbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:4px 10px;background:#5b7688;color:#ece2cb}
 .wkbar .l{display:flex;flex-direction:column;gap:1px}
 .wkbar .t{font-size:14px;font-weight:700}
@@ -255,6 +259,10 @@ PARTS.filters = ['worn', 'grain', 'blotch', 'bleed', 'bleedS'].map(outer).join('
 PARTS.logo = outer('logo-tight'); PARTS.ground = outer('gr-ground');
 const $ = (id) => document.getElementById(id);
 // Highest safe picks per day are hidden from the week for now (Liav); flip to show them again.
+// Yesterday's highest safe pick is shown only to players who were cut, under this note.
+const HSP_NOTE = 'Revealed only to those who got cut.';
+// Lucide "lock" (ISC)
+const LOCK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
 const SHOW_TOPS = false;
 const INK = '#2e2a24', PAPER = '#ece2cb', CARD = '#f3ebd8', POPPY = '#c2523c', OX = '#7c2f25', SAGE = '#76845a', BLUE = '#5b7688';
 const FONTS = '"Helvetica Neue","TeX Gyre Heros",Helvetica,Arial,sans-serif';
@@ -379,7 +387,10 @@ function dayFigs(counts) {
 }
 function yesterday() {
   const y = S && S.yesterday, none = !y || !y.players;
-  const mine = y && y.mine ? `${y.mine.num}, ${y.mine.status}` : '–';
+  const cut = !!(y && y.mine && y.mine.status === 'cut');
+  const mine = cut ? `<span class="xcut">${y.mine.num}</span>` : y && y.mine ? `${y.mine.num}, ${y.mine.status}` : '–';
+  // Only players who were cut learn the highest number that stayed safe; everyone else sees it locked.
+  const hsp = cut ? `<span class="xred">${y.top ? y.top : '–'}</span>` : `<span class="lock" role="img" aria-label="Locked">${LOCK}</span>`;
   const f = dayFigs(none ? [] : y.counts || []);
   const pend = S && S.pending != null ? `<span class="p"><span class="ink3">+${S.pending} pending</span></span>` : '';
   return `<div class="figs bs">
@@ -388,6 +399,7 @@ function yesterday() {
     <div class="row"><span>Median pick</span><b>${f.median}</b></div>
     <div class="row"><span>Most picked number</span><b>${f.most}</b></div>
     <div class="row"><span>Your pick</span><b>${mine}</b></div>
+    <div class="row hsp"><span>Highest safe pick<small>${HSP_NOTE}</small></span><b>${hsp}</b></div>
     </div><div class="wkbar"><span class="l bs"><span class="t ink3">Your weekly total</span>${pend}</span><b class="bs"><span class="ink3">${S ? S.total : 0}</span></b></div>`;
 }
 const msgLine = () => (net || sowMsg ? `<div class="msg bs">${esc(net || sowMsg)}</div>` : '');
@@ -1009,7 +1021,7 @@ const SIM = (() => {
   const today = new Date().toISOString().slice(0, 10);
   const dow = D(today).getUTCDay(), week = shift(today, -dow), lastWeek = shift(week, -7);
   const vol = Math.floor((D(week) - D('2026-12-20')) / (7 * 864e5)) + 1;
-  let mode = 'auto', mine = null, code = 'K7QM4R2X', color = 'red';
+  let mode = 'auto', mine = null, code = 'K7QM4R2X', color = 'red', ymine = 'safe';
   const KEYS = Object.keys(PAL), dayColor = (d) => KEYS[(D(d).getTime() / 864e5) % KEYS.length];
   const players = () => 214 + Math.floor((Date.now() / 60000) % 30);
   const judge = (n) => (n >= 93 ? { num: n, status: 'cut', score: 0 } : { num: n, status: 'safe', score: n });
@@ -1019,7 +1031,7 @@ const SIM = (() => {
     const st = {
       day: today, color, endsAt: D(shift(today, 1)).getTime(), now: Date.now(), max: 100, week, vol, beta: vol < 1, launch: '2026-12-20', page: 'A' + (dow + 1),
       players: players(), k: Math.floor(players() / 10), mine: null,
-      yesterday: { day: shift(today, -1), players: 197, k: 19, cut: [100, 99, 98, 97, 96, 95, 94], line: 94, top: 93, winners: 3, counts: SIM_COUNTS, mine: dow ? { num: 50, status: 'safe', score: 50 } : null },
+      yesterday: { day: shift(today, -1), players: 197, k: 19, cut: [100, 99, 98, 97, 96, 95, 94], line: 94, top: 93, winners: 3, counts: SIM_COUNTS, mine: dow && ymine !== 'none' ? (ymine === 'cut' ? { num: 96, status: 'cut', score: 0 } : { num: 50, status: 'safe', score: 50 }) : null },
       total: dow ? 50 * Math.min(dow, 1) : 0, garden: [], pending: null, lastWeek: null,
     };
     if (mode === 'week' || mode === 'missed') {
@@ -1038,6 +1050,7 @@ const SIM = (() => {
   return {
     set(m) { mode = m; store.set('poppies-weekseen', ''); },
     setColor(c) { color = c; },
+    setYesterday(m) { ymine = m; },
     async call(path, body) {
       await new Promise((r) => setTimeout(r, 120));
       if (path.startsWith('/state')) return { status: 200, body: state() };
@@ -1053,7 +1066,9 @@ if (PREVIEW) {
   const opts = [['pick', 'Before sowing'], ['safe', 'Sown, safe'], ['cut', 'Sown, cut'], ['week', 'End of week'], ['missed', 'End of week, missed days']];
   bar.innerHTML = '<span style="align-self:center">Preview:</span>' + opts.map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('');
   bar.innerHTML += `<select id="pvcol" aria-label="Poppy color" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${Object.keys(PAL).map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select>`;
+  bar.innerHTML += `<select id="pvy" aria-label="Your pick yesterday" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark"><option value="safe">Yesterday: safe</option><option value="cut">Yesterday: cut</option><option value="none">Yesterday: didn’t play</option></select>`;
   bar.querySelector('#pvcol').onchange = (e) => { SIM.setColor(e.target.value); load(); };
+  bar.querySelector('#pvy').onchange = (e) => { SIM.setYesterday(e.target.value); load(); };
   bar.onclick = (e) => { const m = e.target.getAttribute('data-m'); if (!m) return; SIM.set(m); [...bar.querySelectorAll('button')].forEach((b) => b.classList.toggle('on', b === e.target)); load(); };
   document.body.insertBefore(bar, document.body.firstChild);
   bar.querySelector('button').classList.add('on');
