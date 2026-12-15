@@ -333,9 +333,29 @@ function weekBlock(){
   ${ls.get('pw-made')===group+':'+ST.day?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. The week begins when at least one other person joins.</p><p class="note invite2">(Groups can be any size, but the game is best with 2–8 players.)</p>`:''}
 </div>`;
 }
+// Compact emoji grid: coins at about the same height share a row; columns follow x; the groove row sits between the sides.
+const KEY={2:'2️⃣',3:'3️⃣',5:'5️⃣',10:'🔟',30:'3️⃣0️⃣'};
+function emojiGrid(bd,C=8){
+  const rowsOf=cs=>{const s=cs.slice().sort((a,b)=>a[1]-b[1]),rows=[];for(const c of s){const r=rows[rows.length-1];if(r&&c[1]-r.y<=8){r.c.push(c)}else rows.push({y:c[1],c:[c]})}return rows};
+  const top=rowsOf(bd.coins.filter(c=>c[1]<50)),mid=bd.coins.filter(c=>c[1]===50),bot=rowsOf(bd.coins.filter(c=>c[1]>50));
+  const line=(cs,fill)=>{const cells=Array(C).fill(null);
+    for(const c of cs.slice().sort((a,b)=>b[2]-a[2])){const w=c[2]===30?2:1;const t=Math.min(C-w,Math.max(0,Math.round(c[0]/100*C-w/2)));let best=null;
+      for(let k=0;k<=C-w;k++){if(cells.slice(k,k+w).some(x=>x!=null))continue;const d=Math.abs(k-t);if(best==null||d<Math.abs(best-t))best=k}
+      cells[best]=KEY[c[2]];for(let q=1;q<w;q++)cells[best+q]=''}
+    return cells.map(x=>x==null?fill:x).join('')};
+  return [...top.map(r=>line(r.c,'⬛')),line(mid,'➖'),...bot.map(r=>line(r.c,'⬛'))].join('\n');
+}
+const longDay=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
+// Daily share: the table only (never anyone's claims), so the group remembers to play.
+const INVITE='You’ve been challenged to a week of Point War 🪙';
+const shareText=()=>`${ls.get('pw-made')===group+':'+ST.day?INVITE+'\n\n':''}Point War\n${ST.started?`Day ${ST.i+1} · `:''}${longDay(ST.day)}\n\n${emojiGrid(SPLIT[ST.i])}\n\n${location.origin+location.pathname}#g-${group}`;
+let shared=false;
+async function doShare(){const t=shareText();
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(t);shared=true;render();setTimeout(()=>{shared=false;render()},2000)}catch(e){prompt('Copy this:',t)}}
 function today(){
   const b=SPLIT[ST.i],m=ST.me,claim=m.claims.reduce((s,j)=>s+b.coins[j][2],0);
-  return recap()+splitBar()+`<div class="res"><p class="big">Locked in</p><p class="note">You claimed ${claim} of ${coinTotal(b)}${m.dbl?', with your Double':''}. Results come out at ${resetAt()}.</p></div>${table(ST.i,ST.side,m.claims)}`+weekBlock();
+  return recap()+splitBar()+`<div class="res"><p class="big">Locked in</p><p class="note">You claimed ${claim} of ${coinTotal(b)}${m.dbl?', with your Double':''}. Results come out at ${resetAt()}.</p><button class="btn ghost" id="share" style="margin-top:10px">${shared?'Copied':'Share today’s table'}</button></div>${table(ST.i,ST.side,m.claims)}`+weekBlock();
 }
 function past(){
   const x=ST.days[sday];let top;
@@ -358,6 +378,7 @@ document.getElementById('v').addEventListener('click',async e=>{
   if(e.target.closest('#copy')){const inp=document.getElementById('link');try{await navigator.clipboard.writeText(inp.value);copied=true}catch(x){inp.select();copied=false}render();return}
   if(e.target.closest('#duel')){setGroup('x'+newId(5));return}
   const tp=e.target.closest('.tip');if(tp){tp.classList.toggle('open');return}
+  if(e.target.closest('#share')){doShare();return}
   if(e.target.closest('#closerecap')){ls.set('pw-recap',group+':'+ST.day);render();return}
   const sd=e.target.closest('.sday');if(sd&&!sd.disabled){sday=+sd.dataset.day;render();return}
   if(e.target.closest('#dbl')){draft.dbl=e.target.checked;render();return}
