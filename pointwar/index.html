@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="brand/point-war-touch.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=Barlow+Semi+Condensed:ital,wght@1,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=Barlow+Semi+Condensed:ital,wght@0,700;1,700&amp;display=swap" rel="stylesheet">
 <style>
 
 :root{color-scheme:light;--bg:#fff7f2;--ink:#1d1514;--red:#e5392b;--redd:#c42b1f;--tile:#fff;--line:#ead7cf;--mute:#6d5a55;--gold:#ffc20e;--goldd:#d9a800;--ok:#1f7a4d}
@@ -159,6 +159,7 @@ footer a{color:inherit}
 /* result figures */
 .stats{display:flex;gap:28px;margin:8px 0 2px;flex-wrap:wrap}.stats div{margin:0}.stats dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a847b;margin:0 0 2px}.stats dd{margin:0;font:italic 700 38px/1 "Barlow Semi Condensed",sans-serif;color:#c8a75e;font-variant-numeric:tabular-nums}.stats div+div dd{color:#d9d3c7}
 /* every button fades on hover like Lock in (Liav 2026-12-16) */
+body.sp .btn{font-style:normal} /* Liav: button text is upright, not italic */
 .btn{transition:opacity .15s}.btn:not(:disabled):hover{opacity:.8}.btn:not(:disabled):active{opacity:.65}
 .legend{text-align:center;margin:8px 0 0}
 </style></head>
@@ -428,6 +429,8 @@ function weekBlock(){
 // Emoji grid: picks the cell size (across and down) that puts every coin closest to its real spot,
 // so equal gaps on the table stay equal in the grid. Groove = middle row. At most 8 wide.
 const KEY={2:'2️⃣',3:'3️⃣',5:'5️⃣',10:'🔟',30:'3️⃣0️⃣'};
+// Grids for the 7 boards, worked out at build time (the search takes ~1s, too slow for a tap).
+const GRIDS=["⬛⬛⬛5️⃣⬛5️⃣⬛⬛\n⬛⬛5️⃣⬛5️⃣⬛⬛⬛\n➖➖➖➖➖➖➖➖\n⬛⬛5️⃣⬛5️⃣⬛⬛⬛\n⬛⬛⬛5️⃣⬛5️⃣⬛⬛","⬛⬛⬛⬛🔟⬛⬛⬛⬛\n➖➖➖➖➖➖➖➖➖\n⬛⬛2️⃣⬛2️⃣⬛2️⃣⬛⬛\n⬛⬛⬛2️⃣⬛2️⃣⬛⬛⬛","⬛⬛3️⃣⬛3️⃣⬛3️⃣⬛⬛\n➖➖➖➖🔟➖➖➖➖\n⬛⬛3️⃣⬛3️⃣⬛3️⃣⬛⬛","⬛⬛5️⃣⬛⬛5️⃣⬛⬛\n⬛⬛⬛5️⃣⬛⬛5️⃣⬛\n➖➖➖➖➖➖➖➖\n⬛5️⃣⬛⬛5️⃣⬛⬛⬛\n⬛⬛⬛5️⃣⬛⬛5️⃣⬛","⬛⬛⬛⬛⬛⬛2️⃣⬛⬛\n⬛⬛⬛2️⃣⬛2️⃣⬛⬛⬛\n⬛⬛2️⃣⬛2️⃣⬛2️⃣⬛⬛\n➖➖➖➖➖➖➖➖➖\n⬛⬛2️⃣⬛2️⃣⬛2️⃣⬛⬛\n⬛⬛⬛2️⃣⬛2️⃣⬛⬛⬛\n⬛⬛2️⃣⬛⬛⬛⬛⬛⬛","⬛⬛⬛5️⃣⬛5️⃣⬛⬛⬛\n➖➖➖🔟➖🔟➖➖➖\n⬛⬛⬛5️⃣⬛5️⃣⬛⬛⬛","⬛⬛2️⃣⬛⬛2️⃣⬛⬛\n➖2️⃣➖3️⃣0️⃣➖➖➖\n⬛⬛2️⃣⬛⬛2️⃣⬛⬛"];
 function emojiGrid(bd,C=8){
   const cs=bd.coins;let best=null;
   for(let u=8;u<=34;u+=.5)for(let ox=0;ox<u;ox+=.5){
@@ -451,12 +454,15 @@ function emojiGrid(bd,C=8){
   return out.join('\n');
 }
 const longDay=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
+(window.requestIdleCallback||setTimeout)(()=>longDay('2026-01-01')); // the first date format loads locale data (~10ms+); do it before anyone taps Share
 const INVITE='You’ve been challenged to a week of Point War 💰';
-const shareText=()=>`${challenger()?INVITE+'\n\n':''}Point War\n${ST.started?`Day ${ST.i+1} · `:''}${longDay(ST.day)}\n\n${emojiGrid(SPLIT[ST.i])}\n\n${location.origin+location.pathname}#g-${group}`;
+const shareText=()=>`${challenger()?INVITE+'\n\n':''}Point War\n${ST.started?`Day ${ST.i+1} · `:''}${longDay(ST.day)}\n\n${GRIDS&&GRIDS[ST.i]||emojiGrid(SPLIT[ST.i])}\n\n${location.origin+location.pathname}#g-${group}`;
 let shared=false;
-async function doShare(){const t=shareText();
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(t);shared=true;render();setTimeout(()=>{shared=false;render()},2000)}catch(e){prompt('Copy this:',t)}}
+async function doShare(){
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){const t=shareText();try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const btn=document.getElementById('share');if(btn)btn.textContent='Copied';shared=true; // optimistic: label flips on tap, rolls back if the copy fails
+  const t=shareText();
+  try{await navigator.clipboard.writeText(t);setTimeout(()=>{shared=false;render()},2000)}catch(e){shared=false;render();prompt('Copy this:',t)}}
 function today(){
   const m=ST.me,T=ST.table||{};
   return recap()+splitBar()+`<div class="res"><p class="big">${!ST.pending&&T.vs?'Results':'Locked in'}</p>${ST.pending?'':T.vs?stats(T):ST.vs?`<p class="note">${esc(ST.vs.name)} hasn’t played yet.</p>`:ST.started?`<p class="note">Your result comes out when someone sits across from you, or at ${resetAt()}.</p>`:''}<button class="btn ghost" id="share" style="margin-top:10px">${shared?'Copied':'Share today’s table'}</button>${waiting()?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. The week begins when at least one other person joins.</p><p class="note invite2">(Groups can be any size, but the game is best with 2–8 players.)</p>`:''}</div>${tableAt(ST.i,{...T,side:ST.side,claims:m.claims,next:ST.vs&&ST.vs.name})}`+weekBlock();
