@@ -421,7 +421,7 @@ const starter=()=>{if(!ST.started&&ST.me&&!ST.pending)ls.set('pw-start:'+group,'
 const waiting=()=>!ST.started&&starter();          // invite note: until someone joins
 const challenger=()=>starter()&&(!ST.started||ST.i===0); // challenge line: through day 1 of the week
 function weekBlock(){
-  return `<div class="res"><h2>${ST.duel?'Head to head':'This week'}</h2><p class="note">Totals through yesterday. Ties go to whoever lost fewer coins.</p>
+  return `<div class="res"><h2>${ST.duel?'Head to head':'This week'}</h2><p class="note">Totals through yesterday. Ties go to whoever lost the least.</p>
   ${ST.standings.length?lbRows(ST.standings):'<p class="empty">No one yet.</p>'}
   ${ST.name?'':`  <div class="share"><input id="pname" maxlength="20" placeholder="Your name" value="${esc(ST.name||'')}" aria-label="Your name"><button class="btn ghost sbtn" id="savename">Save name</button></div>`}
 </div>`;
