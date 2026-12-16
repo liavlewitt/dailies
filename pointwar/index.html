@@ -324,13 +324,11 @@ function board(){
   ${DOUBLE?`<label class="dbl"><input type="checkbox" id="dbl" ${draft.dbl?'checked':''} ${dd>=0?'disabled':''}> ${dd>=0?`Double used on ${wday(dateOf(dd))}`:'Play your Double: this day counts twice. One per week.'}</label>`:''}
   <div class="row"><span></span><button class="btn" id="go" ${busy?'disabled':''}>Lock in</button></div>`;
 }
+const starter=()=>(ls.get('pw-made')||'').split(':')[0]===group&&!ST.started;
 function weekBlock(){
-  const link=location.origin+location.pathname+'#g-'+group;
   return `<div class="res"><h2>${ST.duel?'Head to head':'This week'}</h2><p class="note">Totals through yesterday. Ties go to whoever lost fewer coins.</p>
   ${ST.standings.length?lbRows(ST.standings):'<p class="empty">No one yet.</p>'}
   <div class="share"><input id="pname" maxlength="20" placeholder="Your name" value="${esc(ST.name||'')}" aria-label="Your name"><button class="btn ghost sbtn" id="savename">Save name</button></div>
-  <div class="share"><input id="link" readonly value="${esc(link)}" aria-label="Group link"><button class="btn sbtn" id="copy">${copied?'Copied':'Copy link'}</button></div>
-  ${ls.get('pw-made')===group+':'+ST.day?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. The week begins when at least one other person joins.</p><p class="note invite2">(Groups can be any size, but the game is best with 2–8 players.)</p>`:''}
 </div>`;
 }
 // Emoji grid: picks the cell size (across and down) that puts every coin closest to its real spot,
@@ -360,14 +358,14 @@ function emojiGrid(bd,C=8){
 }
 const longDay=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
 const INVITE='You’ve been challenged to a week of Point War 💰';
-const shareText=()=>`${ls.get('pw-made')===group+':'+ST.day?INVITE+'\n\n':''}Point War\n${ST.started?`Day ${ST.i+1} · `:''}${longDay(ST.day)}\n\n${emojiGrid(SPLIT[ST.i])}\n\n${location.origin+location.pathname}#g-${group}`;
+const shareText=()=>`${starter()?INVITE+'\n\n':''}Point War\n${ST.started?`Day ${ST.i+1} · `:''}${longDay(ST.day)}\n\n${emojiGrid(SPLIT[ST.i])}\n\n${location.origin+location.pathname}#g-${group}`;
 let shared=false;
 async function doShare(){const t=shareText();
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(t);shared=true;render();setTimeout(()=>{shared=false;render()},2000)}catch(e){prompt('Copy this:',t)}}
 function today(){
   const b=SPLIT[ST.i],m=ST.me,claim=m.claims.reduce((s,j)=>s+b.coins[j][2],0);
-  return recap()+splitBar()+`<div class="res"><p class="big">Locked in</p><p class="note">You claimed ${claim} of ${coinTotal(b)}${m.dbl?', with your Double':''}. Results come out at ${resetAt()}.</p><button class="btn ghost" id="share" style="margin-top:10px">${shared?'Copied':'Share today’s table'}</button></div>${table(ST.i,ST.side,m.claims)}`+weekBlock();
+  return recap()+splitBar()+`<div class="res"><p class="big">Locked in</p><p class="note">You claimed ${claim} of ${coinTotal(b)}${m.dbl?', with your Double':''}. Results come out at ${resetAt()}.</p><button class="btn ghost" id="share" style="margin-top:10px">${shared?'Copied':'Share today’s table'}</button>${starter()?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. The week begins when at least one other person joins.</p><p class="note invite2">(Groups can be any size, but the game is best with 2–8 players.)</p>`:''}</div>${table(ST.i,ST.side,m.claims)}`+weekBlock();
 }
 function past(){
   const x=ST.days[sday];let top;
@@ -387,7 +385,6 @@ function render(){
 // ---------- input ----------
 document.getElementById('v').addEventListener('click',async e=>{
   if(e.target.closest('#retry')){err=null;render();load();return}
-  if(e.target.closest('#copy')){const inp=document.getElementById('link');try{await navigator.clipboard.writeText(inp.value);copied=true}catch(x){inp.select();copied=false}render();return}
   if(e.target.closest('#duel')){setGroup('x'+newId(5));return}
   const tp=e.target.closest('.tip');if(tp){tp.classList.toggle('open');return}
   if(e.target.closest('#share')){doShare();return}
