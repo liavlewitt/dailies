@@ -114,7 +114,7 @@ body.loading .page{visibility:hidden}
 .wk-stamps .share{transform:rotate(6deg)}
 .wk-stamps .new{border:3px solid #7c2f25;color:#7c2f25;transform:rotate(-8deg)}
 .wk-stamps span.big{font-size:20px}
-.d-stamps{position:relative;display:flex;justify-content:center;align-items:center;gap:28px;padding-top:10px;margin-bottom:-9px}
+.d-stamps{position:relative;display:flex;justify-content:center;align-items:center;gap:28px;padding-top:10px;margin-bottom:-5px}
 /* standing */
 .standing{position:relative;margin:104px 16px 0;text-align:center}
 .hdr{border-top:3px solid #2e2a24;border-bottom:1px solid #2e2a24;padding:4px 0;font-size:12px;font-weight:700;display:flex;justify-content:space-between}
@@ -135,6 +135,17 @@ body.loading .page{visibility:hidden}
 .wkbar .t{font-size:14px;font-weight:700}
 .wkbar .p{font-size:11px;opacity:.85}
 .wkbar b{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.wkbar.up{margin-top:0}.figs.after-wk{margin-top:6px}
+.wstrip{display:flex;justify-content:space-between;font-size:11px;line-height:14px;margin:0 2px 8px;letter-spacing:.02em}
+.wstrip span{position:relative;opacity:.35}
+.wstrip span.on{opacity:1;font-weight:700}
+.wstrip i{position:absolute;width:6px;height:6px;border-radius:50%}
+.ws-b i{left:50%;top:-8px;margin-left:-3px}
+.ws-b{margin-top:10px}
+.ws-c i{left:-9px;top:4px}
+.wstrip .mk{display:inline-block;overflow:visible}
+.ws-e .mk{margin:0 3px 0 -12px;vertical-align:.35px}.ws-f .mk{margin:0 3px 0 -8px;vertical-align:-.15px}.ws-g .mk{margin:0 2.57px 0 -9.5px;vertical-align:-.15px}
+.ws-d i{left:0;right:0;bottom:-4px;width:auto;height:2px;border-radius:0}
 .wkbar .rcol{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .wkbar .rcol.under{gap:2px;padding:2px 0 1px}
 .wkbar .trow{display:flex;align-items:center;gap:8px}
@@ -397,7 +408,8 @@ function yesterday() {
   const hsp = cut ? `<span class="xred">${y.top ? y.top : '–'}</span>` : `<span class="lock" role="img" aria-label="Locked">${LOCK}</span>`;
   const f = dayFigs(none ? [] : y.counts || []);
   const pend = S && S.pending != null ? `<span class="p"><span class="ink3">+${S.pending} pending</span></span>` : '';
-  return `<div class="figs bs">
+  const up = WK_POS === 'above';
+  return `${up ? wkbar(pend, true) : ''}<div class="figs bs${up ? ' after-wk' : ''}">
     <div class="hdr" style="font-size:12px"><span>Yesterday’s figures</span><span>${S ? shortDate(shift(S.day, -1)) : ''}</span></div>
     <div class="row"><span>Players</span><b>${none ? 0 : fmt(y.players)}</b></div>
     <div class="row"><span>Median pick</span><b>${f.median}</b></div>
@@ -405,13 +417,30 @@ function yesterday() {
     <div class="row"><span>Most picked number</span><b>${f.most}</b></div>
     <div class="row"><span>Your pick</span><b>${mine}</b></div>
     <div class="row hsp"><span>Highest safe pick<small>${HSP_NOTE}</small></span><b>${hsp}</b></div>
-    </div>${wkbar(pend)}`;
+    </div>${up ? '' : wkbar(pend)}`;
 }
+// Weekly total under or above Yesterday's figures (review option; live keeps it below until Liav picks).
+let WK_POS = (location.search.match(/[?&]wk=(above|below)/) || [, 'below'])[1];
 // Weekly rank on finalized days only (today's pending pick doesn't count). Styles a-d are review options.
-let DAY_STYLE = (location.search.match(/[?&]day=([a-d])/) || [, PREVIEW ? 'a' : ''])[1], DAY_FMT = (location.search.match(/[?&]dayf=([1-3])/) || [, '1'])[1];
+let DAY_STYLE = (location.search.match(/[?&]day=([a-d])/) || [, ''])[1], DAY_FMT = (location.search.match(/[?&]dayf=([1-3])/) || [, '1'])[1];
 const dayLabel = (n) => (DAY_FMT === '2' ? `Day ${n} out of 7` : DAY_FMT === '3' ? `Day ${n}/7` : `Day ${n} of 7`);
+// Sun to Sat above the card, today marked (review options a-g; '' = off on the live site until Liav picks).
+let STRIP_STYLE = (location.search.match(/[?&]strip=([a-g0])/) || [, PREVIEW ? 'e' : ''])[1];
+function weekStrip() {
+  if (!S || !STRIP_STYLE || STRIP_STYLE === '0') return '';
+  const t = D(S.day).getUTCDay(), col = (PAL[S.color] || PAL.red)[0];
+  // Markers beside today, all pointing right at it: arrow, old-style chevron, equilateral triangle (side 8, height 6.93).
+  const MK = {
+    e: `<svg class="mk" width="9" height="7" viewBox="0 0 9 7" fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M.75 3.5h7M5.25 1l2.5 2.5-2.5 2.5"/></svg>`,
+    f: `<svg class="mk" width="5" height="8" viewBox="0 0 5 8" fill="${col}"><path d="M0 0h1.9L5 4 1.9 8H0l3.1-4z"/></svg>`,
+    g: `<svg class="mk" width="6.93" height="8" viewBox="0 0 6.928 8" fill="${col}"><path d="M0 0l6.928 4L0 8z"/></svg>`,
+  };
+  const mark = STRIP_STYLE === 'a' ? '' : MK[STRIP_STYLE] || `<i style="background:${col}"></i>`;
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => `<span class="bs${i === t ? ' on' : ''}">${i === t ? mark : ''}${d}</span>`).join('');
+  return `<div class="wstrip ws-${STRIP_STYLE}" aria-label="Day ${t + 1} of 7">${days}</div>`;
+}
 let RANK_STYLE = (location.search.match(/[?&]rank=([a-e])/) || [, 'e'])[1];
-function wkbar(pend) {
+function wkbar(pend, up) {
   const R = S && S.rank && S.rank.of ? `${ord(S.rank.rank)} of ${fmt(S.rank.of)}` : '';
   const tot = `<b class="bs"><span class="ink3">${S ? S.total : 0}</span></b>`, title = `<span class="t ink3">Your weekly total</span>`;
   const rk = (cls) => (R ? `<span class="${cls}"><span class="ink3">${R}</span></span>` : '');
@@ -420,7 +449,7 @@ function wkbar(pend) {
     const sub = R || pend ? `<span class="p"><span class="ink3">${[pend ? `+${S.pending} pending` : '', R].filter(Boolean).join(' · ')}</span></span>` : '';
     return `<div class="wkbar"><span class="l bs">${title}${sub}</span>${tot}</div>`;
   }
-  if (st === 'e') return `<div class="wkbar"><span class="l bs">${title}${pend}</span><span class="rcol under">${tot}${rk('p bs')}</span></div>`;
+  if (st === 'e') return `<div class="wkbar${up ? ' up' : ''}"><span class="l bs">${title}${pend}</span><span class="rcol under">${tot}${rk('p bs')}</span></div>`;
   if (st === 'c') return `<div class="wkbar"><span class="l bs">${title}${pend}</span><span class="rcol">${rk('p bs')}${tot}</span></div>`;
   if (st === 'd') return `<div class="wkbar"><span class="l bs"><span class="trow">${title}${rk('tag')}</span>${pend}</span>${tot}</div>`;
   return `<div class="wkbar"><span class="l bs">${title}${rk('p')}${pend}</span>${tot}</div>`;
@@ -431,7 +460,7 @@ const msgLine = () => (net || sowMsg ? `<div class="msg bs">${esc(net || sowMsg)
 function pickScreen() {
   const d = S ? shortDate(S.day) : '';
   return `<div class="cols"><div class="col L">
-    <div class="sec">${card(val)}</div>${ruler()}
+    <div class="sec">${weekStrip()}${card(val)}</div>${ruler()}
   </div><div class="vrule bs"></div><div class="col R">
     <div class="sec first">
       <button class="stamp sow stb${picked ? '' : ' faded'}" type="button" id="sow"${S && !sowing && picked ? '' : ' disabled'}><span class="t bs">Poppies · ${d}</span><span class="big bl">${sowing ? 'Sowing' : 'Sow it'}</span><span class="bs">tap to stamp</span></button>
@@ -441,7 +470,7 @@ function pickScreen() {
 function sownScreen() {
   const cut = S.mine.status === 'cut';
   return `<div class="cols"><div class="col L">
-    <div class="sec">${card(S.mine.num, sownStamp('sown-m m-only'))}</div>
+    <div class="sec">${weekStrip()}${card(S.mine.num, sownStamp('sown-m m-only'))}</div>
     <div class="standing">${shareSolid('share-m m-only', 'Poppies')}
       <div class="hdr bs"><span>Standing</span><span>${DAY_STYLE === 'd' && S ? dayLabel(D(S.day).getUTCDay() + 1) : 'Live'}</span></div>
       <div class="verdict bl${cut ? ' cut' : ''}">${cut ? 'Cut (so far)' : 'Safe (so far)'}</div>
@@ -1096,12 +1125,16 @@ if (PREVIEW) {
   bar.innerHTML = '<span style="align-self:center">Preview:</span>' + opts.map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('');
   bar.innerHTML += `<select id="pvcol" aria-label="Poppy color" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${Object.keys(PAL).map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select>`;
   bar.innerHTML += `<select id="pvy" aria-label="Your pick yesterday" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark"><option value="safe">Yesterday: safe</option><option value="cut">Yesterday: cut</option><option value="none">Yesterday: didn’t play</option></select>`;
+  bar.innerHTML += `<select id="pvw" aria-label="Weekly total position" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['below', 'Weekly total: below'], ['above', 'Weekly total: above']].map(([k, l]) => `<option value="${k}"${k === WK_POS ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   bar.innerHTML += `<select id="pvr" aria-label="Rank style" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${['a', 'b', 'c', 'd', 'e'].map((k) => `<option value="${k}"${k === RANK_STYLE ? ' selected' : ''}>Rank ${k.toUpperCase()}</option>`).join('')}</select>`;
-  bar.innerHTML += `<select id="pvd" aria-label="Day placement" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['a', 'Day: masthead'], ['b', 'Day: footer left'], ['c', 'Day: page number'], ['d', 'Day: Standing']].map(([k, l]) => `<option value="${k}"${k === DAY_STYLE ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  bar.innerHTML += `<select id="pvd" aria-label="Day placement" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['', 'Day N of 7: off'], ['a', 'Day: masthead'], ['b', 'Day: footer left'], ['c', 'Day: page number'], ['d', 'Day: Standing']].map(([k, l]) => `<option value="${k}"${k === DAY_STYLE ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   bar.innerHTML += `<select id="pvdf" aria-label="Day wording" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['1', 'Day 4 of 7'], ['2', 'Day 4 out of 7'], ['3', 'Day 4/7']].map(([k, l]) => `<option value="${k}"${k === DAY_FMT ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  bar.innerHTML += `<select id="pvs" aria-label="Day strip" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['a', 'Strip: fade'], ['b', 'Strip: dot above'], ['c', 'Strip: dot beside'], ['e', 'Strip: arrow'], ['f', 'Strip: chevron'], ['g', 'Strip: triangle'], ['d', 'Strip: underline'], ['0', 'Strip: off']].map(([k, l]) => `<option value="${k}"${k === STRIP_STYLE ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   bar.querySelector('#pvcol').onchange = (e) => { SIM.setColor(e.target.value); load(); };
+  bar.querySelector('#pvs').onchange = (e) => { STRIP_STYLE = e.target.value; render(); };
   bar.querySelector('#pvd').onchange = (e) => { DAY_STYLE = e.target.value; render(); };
   bar.querySelector('#pvdf').onchange = (e) => { DAY_FMT = e.target.value; render(); };
+  bar.querySelector('#pvw').onchange = (e) => { WK_POS = e.target.value; render(); };
   bar.querySelector('#pvr').onchange = (e) => { RANK_STYLE = e.target.value; render(); };
   bar.querySelector('#pvy').onchange = (e) => { SIM.setYesterday(e.target.value); load(); };
   bar.onclick = (e) => { const m = e.target.getAttribute('data-m'); if (!m) return; SIM.set(m); [...bar.querySelectorAll('button')].forEach((b) => b.classList.toggle('on', b === e.target)); load(); };
