@@ -138,7 +138,7 @@ body.loading .page{visibility:hidden}
 .wkbar.up{margin-top:0}.figs.after-wk{margin-top:6px}
 .wstrip{display:flex;justify-content:space-between;font-size:11px;line-height:14px;margin:0 2px 8px;letter-spacing:.02em}
 .wstrip span{position:relative;opacity:.35}
-.wstrip span.on{opacity:1;font-weight:700}
+.wstrip span.on{opacity:1;font-weight:700}.wstrip span.past{opacity:1}
 .wstrip .mk{display:inline-block;overflow:visible}
 .wstrip .mk{margin:0 2.57px 0 -9.5px;vertical-align:-.15px}
 .wkbar .rcol{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
@@ -417,12 +417,12 @@ function yesterday() {
 // Weekly total under or above Yesterday's figures (review option; live keeps it below until Liav picks).
 let WK_POS = (location.search.match(/[?&]wk=(above|below)/) || [, 'below'])[1];
 // Weekly rank on finalized days only (today's pending pick doesn't count). Styles a-d are review options.
-// Sun to Sat above the card: other days faded, today bold with an equilateral triangle (8 tall) in today's poppy color pointing at it (Liav's pick).
+// Sun to Sat above the card: days already played at full ink, days to come faded, today bold with an equilateral triangle (8 tall) in today's poppy color pointing at it (Liav's pick).
 function weekStrip() {
   if (!S) return '';
   const t = D(S.day).getUTCDay(), col = (PAL[S.color] || PAL.red)[0];
   const mark = `<svg class="mk" width="6.93" height="8" viewBox="0 0 6.928 8" fill="${col}" aria-hidden="true"><path d="M0 0l6.928 4L0 8z"/></svg>`;
-  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => `<span class="bs${i === t ? ' on' : ''}">${i === t ? mark : ''}${d}</span>`).join('');
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => `<span class="bs${i === t ? ' on' : i < t ? ' past' : ''}">${i === t ? mark : ''}${d}</span>`).join('');
   return `<div class="wstrip" aria-label="Today is ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][t]}">${days}</div>`;
 }
 let RANK_STYLE = (location.search.match(/[?&]rank=([a-e])/) || [, 'e'])[1];
