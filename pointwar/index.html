@@ -153,6 +153,7 @@ footer{max-width:640px;margin:0 auto;padding:0 max(5vw,16px) 36px;font:13px Figt
 footer a{color:inherit}
 #pv{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px max(5vw,16px);background:#2b2722;color:#faf8f3;font:13px Figtree,sans-serif}
 #pv button{font:500 12px Figtree,sans-serif;background:transparent;color:#faf8f3;border:1px solid #6f675c;border-radius:3px;padding:5px 8px;cursor:pointer}
+.live .lb li.pick{cursor:pointer;-webkit-tap-highlight-color:transparent}.live .lb li.pick:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}@media(hover:hover){.live .lb li.pick:not(.you):hover{background:#141311}}
 </style></head>
 <body class="sp">
 <main id="v"></main>
@@ -223,6 +224,11 @@ function pwState({plays,players,start,device,today,group}){
   const days=[...Array(i)].map((_,k)=>{const x=dayResult(device,shift(s,k));return x?{k,...x}:{k}});
   const out={day:today,started:!!start,season:s,i,side,me:me?{claims:me.claims,dbl:me.dbl}:null,dbl:dblP?diff(s,dblP.day):-1,days,
     standings:standings(s,today).map(row),name:(players.find(p=>p.device===device)||{}).name||''};
+  // Live tables (Liav 2026-12-16): once you and a player across have both locked in today, you both see that table:
+  // which of your coins you kept against them and what it scored. Only your own claims are ever shown.
+  if(me){const b=SPLIT[i];out.live=plays.filter(p=>p.day===today&&p.device!==device&&p.side!==me.side).sort((a,b)=>a.at-b.at)
+    .map(p=>{const kept=me.claims.filter(j=>!p.claims.includes(j)),v=a=>a.reduce((t,j)=>t+b.coins[j][2],0);return {name:nameOf(p.device),kept,score:v(kept),lost:v(me.claims)-v(kept)}});
+    if(out.live.length)out.soFar=r1(out.live.reduce((a,x)=>a+x.score,0)/out.live.length)}
   if(group&&group[0]==='x'){
     const first=new Map();plays.filter(p=>p.day>=s).sort((a,b)=>a.at-b.at).forEach(p=>{if(!first.has(p.device))first.set(p.device,1)});
     const two=[...first.keys()].slice(0,2);out.duel=true;out.full=two.length>=2&&!two.includes(device);
@@ -306,8 +312,8 @@ const mday=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short'
 const resetAt=()=>{const t=new Date(Date.parse(ST.day+'T00:00:00Z')+864e5);return !t.getHours()&&!t.getMinutes()?'midnight':t.toLocaleTimeString('en-US',{hour:'numeric',minute:t.getMinutes()?'2-digit':undefined})};
 function splitBar(){if(!ST.started)return '';return `<div class="days" role="tablist" aria-label="Day">${SPLIT.map((x,k)=>`<button role="tab" class="day sday" data-day="${k}" aria-selected="${k===sday}" ${k>ST.i?'disabled':''}><span class="dn">${mday(dateOf(k))}</span><b>${wday(dateOf(k))}</b></button>`).join('')}</div><div class="cdrow"><span id="cd" style="grid-column:${ST.i+1}">${cdText()}</span></div>`}
 // Time left in today's game day (days end at midnight UTC).
-const cdText=()=>{const ms=Math.max(0,Date.parse(ST.day+'T00:00:00Z')+864e5-Date.now()-(SIM?simDB().off*864e5:0)),t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return 'T−'+h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
-setInterval(()=>{const el=document.getElementById('cd');if(!el||!ST)return;el.textContent=cdText();if(el.textContent==='T−0:00:00')setTimeout(load,1500)},1000);
+const cdText=()=>{const ms=Math.max(0,Date.parse(ST.day+'T00:00:00Z')+864e5-Date.now()-(SIM?simDB().off*864e5:0)),t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+setInterval(()=>{const el=document.getElementById('cd');if(!el||!ST)return;el.textContent=cdText();if(el.textContent==='0:00:00')setTimeout(load,1500)},1000);
 const sides=x=>`<p class="note sides">Across the table: ${x.across.map(esc).join(', ')||'no one'}<br>Your side: ${x.same.length?'you, '+x.same.map(esc).join(', '):'just you'}</p>`;
 const lbRows=rows=>`<ol class="lb">${rows.map((y,k)=>`<li class="${y.you?'you':''}"><span class="rk">${k+1}</span><span class="nm">${esc(y.name)}${y.last?'<small>Last week’s winner</small>':''}</span><b>${y.t}</b></li>`).join('')}</ol>`;
 function recap(){
@@ -331,7 +337,7 @@ const challenger=()=>starter()&&(!ST.started||ST.i===0); // challenge line: thro
 function weekBlock(){
   return `<div class="res"><h2>${ST.duel?'Head to head':'This week'}</h2><p class="note">Totals through yesterday. Ties go to whoever lost fewer coins.</p>
   ${ST.standings.length?lbRows(ST.standings):'<p class="empty">No one yet.</p>'}
-  <div class="share"><input id="pname" maxlength="20" placeholder="Your name" value="${esc(ST.name||'')}" aria-label="Your name"><button class="btn ghost sbtn" id="savename">Save name</button></div>
+  ${ST.name?'':`  <div class="share"><input id="pname" maxlength="20" placeholder="Your name" value="${esc(ST.name||'')}" aria-label="Your name"><button class="btn ghost sbtn" id="savename">Save name</button></div>`}
 </div>`;
 }
 // Emoji grid: picks the cell size (across and down) that puts every coin closest to its real spot,
@@ -366,9 +372,14 @@ let shared=false;
 async function doShare(){const t=shareText();
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(t);shared=true;render();setTimeout(()=>{shared=false;render()},2000)}catch(e){prompt('Copy this:',t)}}
+// Live tables: one row per player across who has locked in today; tap a row to see what you kept against them.
+let liveSel=-1;
+const liveRows=(L,sel,claim)=>`<div class="res live"><h2>At the table</h2><ol class="lb">
+  <li class="pick${sel<0?' you':''}" data-live="-1" tabindex="0" role="button" aria-pressed="${sel<0}"><span class="nm">Your claims</span><b>${claim}</b></li>
+  ${L.map((x,k)=>`<li class="pick${sel===k?' you':''}" data-live="${k}" tabindex="0" role="button" aria-pressed="${sel===k}"><span class="nm">${esc(x.name)}<small>${x.lost} lost</small></span><b>${x.score}</b></li>`).join('')}</ol></div>`;
 function today(){
-  const b=SPLIT[ST.i],m=ST.me,claim=m.claims.reduce((s,j)=>s+b.coins[j][2],0);
-  return recap()+splitBar()+`<div class="res"><p class="big">Locked in</p><p class="note">You claimed ${claim} of ${coinTotal(b)}${m.dbl?', with your Double':''}. Results come out at ${resetAt()}.</p><button class="btn ghost" id="share" style="margin-top:10px">${shared?'Copied':'Share today’s table'}</button>${waiting()?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. The week begins when at least one other person joins.</p><p class="note invite2">(Groups can be any size, but the game is best with 2–8 players.)</p>`:''}</div>${table(ST.i,ST.side,m.claims)}`+weekBlock();
+  const b=SPLIT[ST.i],m=ST.me,claim=m.claims.reduce((s,j)=>s+b.coins[j][2],0),L=ST.live||[],sel=liveSel<L.length?liveSel:-1;
+  return recap()+splitBar()+`<div class="res"><p class="big">Locked in</p><p class="note">You claimed ${claim} of ${coinTotal(b)}${m.dbl?', with your Double':''}. ${L.length?` So far you score ${ST.soFar}, against ${L.length} across the table. Final results come out at ${resetAt()}.`:` Results come out at ${resetAt()}.`}</p><button class="btn ghost" id="share" style="margin-top:10px">${shared?'Copied':'Share today’s table'}</button>${waiting()?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. The week begins when at least one other person joins.</p><p class="note invite2">(Groups can be any size, but the game is best with 2–8 players.)</p>`:''}</div>${table(ST.i,ST.side,sel<0?m.claims:L[sel].kept)}${L.length?liveRows(L,sel,claim):''}`+weekBlock();
 }
 function past(){
   const x=ST.days[sday];let top;
@@ -390,6 +401,7 @@ document.getElementById('v').addEventListener('click',async e=>{
   if(e.target.closest('#retry')){err=null;render();load();return}
   if(e.target.closest('#duel')){setGroup('x'+newId(5));return}
   const tp=e.target.closest('.tip');if(tp){tp.classList.toggle('open');return}
+  {const r=e.target.closest('[data-live]');if(r){liveSel=+r.dataset.live;render();return}}
   if(e.target.closest('#share')){doShare();return}
   if(e.target.closest('#closerecap')){ls.set('pw-recap',group+':'+ST.day);render();return}
   const sd=e.target.closest('.sday');if(sd&&!sd.disabled){sday=+sd.dataset.day;render();return}
@@ -409,8 +421,8 @@ document.getElementById('v').addEventListener('click',async e=>{
     busy=false;render();
   }
 });
-document.getElementById('v').addEventListener('keydown',e=>{const c=e.target.closest('.coin[role=button]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-function setGroup(g){group=g;ls.set('pw-group',g);copied=false;sday=null;draft={c:[],dbl:false};ST=null;try{history.replaceState(null,'','#g-'+g)}catch(x){location.hash='g-'+g}render();load()}
+document.getElementById('v').addEventListener('keydown',e=>{const c=e.target.closest('.coin[role=button],[data-live]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+function setGroup(g){group=g;liveSel=-1;ls.set('pw-group',g);copied=false;sday=null;draft={c:[],dbl:false};ST=null;try{history.replaceState(null,'','#g-'+g)}catch(x){location.hash='g-'+g}render();load()}
 window.addEventListener('hashchange',()=>{const g=hashGroup();if(g&&g!==group)setGroup(g)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ST&&ST.day!==dayOf(Date.now()))load()});
 render();load();
