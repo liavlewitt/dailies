@@ -128,7 +128,7 @@ body.loading .page{visibility:hidden}
 .row>:last-child{font-weight:700;text-align:right}
 .row.hsp{align-items:flex-start}
 .row.hsp small{display:block;font-size:10px;line-height:13px;margin-top:2px}
-.xred,.xcut{color:#c2523c}.xcut{text-decoration:line-through}
+.xcut{color:#c2523c;text-decoration:line-through}.xsafe{color:#76845a}
 .lock{display:inline-block;line-height:0;vertical-align:-1px}
 .wkbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:4px 10px;background:#5b7688;color:#ece2cb}
 .wkbar .l{display:flex;flex-direction:column;gap:1px}
@@ -399,12 +399,12 @@ function yesterday() {
   const y = S && S.yesterday, none = !y || !y.players;
   const cut = !!(y && y.mine && y.mine.status === 'cut');
   const mine = cut ? `<span class="xcut">${y.mine.num}</span>` : y && y.mine ? `${y.mine.num}, ${y.mine.status}` : '–';
-  // Only players who were cut learn the highest number that stayed safe; everyone else sees it locked.
-  const hsp = cut ? `<span class="xred">${y.top ? y.top : '–'}</span>` : `<span class="lock" role="img" aria-label="Locked">${LOCK}</span>`;
+  // Only players who were cut learn the highest number that stayed safe (in safe green); everyone else sees it locked.
+  const hsp = cut ? `<span class="xsafe">${y.top ? y.top : '–'}</span>` : `<span class="lock" role="img" aria-label="Locked">${LOCK}</span>`;
   const f = dayFigs(none ? [] : y.counts || []);
   const pend = S && S.pending != null ? `<span class="p"><span class="ink3">+${S.pending} pending</span></span>` : '';
-  const up = WK_POS === 'above';
-  return `${up ? wkbar(pend, true) : ''}<div class="figs bs${up ? ' after-wk' : ''}">
+  // The weekly total sits above Yesterday's figures (Liav).
+  return `${wkbar(pend, true)}<div class="figs bs after-wk">
     <div class="hdr" style="font-size:12px"><span>Yesterday’s figures</span><span>${S ? shortDate(shift(S.day, -1)) : ''}</span></div>
     <div class="row"><span>Players</span><b>${none ? 0 : fmt(y.players)}</b></div>
     <div class="row"><span>Median pick</span><b>${f.median}</b></div>
@@ -412,10 +412,8 @@ function yesterday() {
     <div class="row"><span>Most picked number</span><b>${f.most}</b></div>
     <div class="row"><span>Your pick</span><b>${mine}</b></div>
     <div class="row hsp"><span>Highest safe pick<small>${HSP_NOTE}</small></span><b>${hsp}</b></div>
-    </div>${up ? '' : wkbar(pend)}`;
+    </div>`;
 }
-// Weekly total under or above Yesterday's figures (review option; live keeps it below until Liav picks).
-let WK_POS = (location.search.match(/[?&]wk=(above|below)/) || [, 'below'])[1];
 // Weekly rank on finalized days only (today's pending pick doesn't count). Styles a-d are review options.
 // Sun to Sat above the card: days already played at full ink, days to come faded, today bold with an equilateral triangle (8 tall) in today's poppy color pointing at it (Liav's pick).
 function weekStrip() {
@@ -1117,10 +1115,8 @@ if (PREVIEW) {
   bar.innerHTML = '<span style="align-self:center">Preview:</span>' + opts.map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('');
   bar.innerHTML += `<select id="pvcol" aria-label="Poppy color" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${Object.keys(PAL).map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select>`;
   bar.innerHTML += `<select id="pvy" aria-label="Your pick yesterday" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark"><option value="safe">Yesterday: safe</option><option value="cut">Yesterday: cut</option><option value="none">Yesterday: didn’t play</option></select>`;
-  bar.innerHTML += `<select id="pvw" aria-label="Weekly total position" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['below', 'Weekly total: below'], ['above', 'Weekly total: above']].map(([k, l]) => `<option value="${k}"${k === WK_POS ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   bar.innerHTML += `<select id="pvr" aria-label="Rank style" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${['a', 'b', 'c', 'd', 'e'].map((k) => `<option value="${k}"${k === RANK_STYLE ? ' selected' : ''}>Rank ${k.toUpperCase()}</option>`).join('')}</select>`;
   bar.querySelector('#pvcol').onchange = (e) => { SIM.setColor(e.target.value); load(); };
-  bar.querySelector('#pvw').onchange = (e) => { WK_POS = e.target.value; render(); };
   bar.querySelector('#pvr').onchange = (e) => { RANK_STYLE = e.target.value; render(); };
   bar.querySelector('#pvy').onchange = (e) => { SIM.setYesterday(e.target.value); load(); };
   bar.onclick = (e) => { const m = e.target.getAttribute('data-m'); if (!m) return; SIM.set(m); [...bar.querySelectorAll('button')].forEach((b) => b.classList.toggle('on', b === e.target)); load(); };
