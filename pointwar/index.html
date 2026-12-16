@@ -154,6 +154,12 @@ footer a{color:inherit}
 #pv{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px max(5vw,16px);background:#2b2722;color:#faf8f3;font:13px Figtree,sans-serif}
 #pv button{font:500 12px Figtree,sans-serif;background:transparent;color:#faf8f3;border:1px solid #6f675c;border-radius:3px;padding:5px 8px;cursor:pointer}
 .live .lb li.pick{cursor:pointer;-webkit-tap-highlight-color:transparent}.live .lb li.pick:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}@media(hover:hover){.live .lb li.pick:not(.you):hover{background:#141311}}
+.coin[role=img]{cursor:default}
+/* result figures */
+.stats{display:flex;gap:28px;margin:8px 0 2px;flex-wrap:wrap}.stats div{margin:0}.stats dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a847b;margin:0 0 2px}.stats dd{margin:0;font:italic 700 38px/1 "Barlow Semi Condensed",sans-serif;color:#c8a75e;font-variant-numeric:tabular-nums}.stats div+div dd{color:#d9d3c7}
+/* every button fades on hover like Lock in (Liav 2026-12-16) */
+.btn{transition:opacity .15s}.btn:not(:disabled):hover{opacity:.8}.btn:not(:disabled):active{opacity:.65}
+.legend{text-align:center;margin:8px 0 0}
 </style></head>
 <body class="sp">
 <main id="v"></main>
@@ -161,9 +167,8 @@ footer a{color:inherit}
 <script>
 // ---------- Point War rules (shared by the Worker and the preview's simulated server) ----------
 // A group's season starts on the UTC day a second player joins and runs 7 days. Board i = season day i.
-// Everyone in the group plays the day's table. Each player sits on one side; your score for a day is the
-// average you kept against each player across the table (coins both of you claimed are lost), doubled on your Double.
-// Picks are never shown to anyone else; only scores, standings and who sat on which side.
+// Everyone in the group plays the day's table against one opponent (paired as they lock in); your score for a day is
+// what you kept against them (coins both of you claimed are lost). You see your own table in full, never anyone else's.
 const SPLIT=[
   {d:'Sun',name:'Even',coins:[[18,68,5],[40,82,5],[62,66,5],[84,80,5],[16,32,5],[38,18,5],[60,34,5],[82,20,5]]},
   {d:'Mon',name:'Tilted',coins:[[50,24,10],[16,72,2],[34,84,2],[50,68,2],[66,84,2],[84,72,2]]},
@@ -192,17 +197,77 @@ function pwState({plays,players,start,device,today,group}){
   const joined=players.slice().sort((a,b)=>a.at-b.at||(a.device<b.device?-1:1));
   const nameOf=d=>{const k=joined.findIndex(p=>p.device===d),p=joined[k];return p&&p.name?p.name:'Player '+(k<0?joined.length+1:k+1)};
   const playOf=(d,day)=>plays.find(p=>p.device===d&&p.day===day)||null;
+  const byTime=(a,b)=>(a.at||0)-(b.at||0)||(a.device<b.device?-1:1);
+  // ---- One known opponent a day (Liav 2026-12-16) ----
+  // The first day of the week pairs players as they arrive (you sit across from whoever is waiting).
+  // From day 2 on, each morning's pairings are set from the roster (everyone who has played in the group),
+  // so you know who you're playing before you pick. The schedule pairs people who haven't met yet this week,
+  // looking ahead so that with 8 or fewer players everyone meets everyone within the week. With an odd roster
+  // one player is the odd one out: they play against a scheduled player's picks (only their own score counts from it,
+  // so no one plays two opponents); the odd-one-out role rotates so no one gets it twice before everyone has had it.
+  // Late joiners (not on that morning's roster) pair up as they arrive, or play against someone's picks.
+  // If your opponent doesn't play, at midnight you're scored against the picks of someone who did.
+  const ODD='~odd',firstAt=new Map();
+  plays.slice().sort(byTime).forEach(p=>{if(!firstAt.has(p.device))firstAt.set(p.device,p.day+(p.at||0))});
+  const S={},faced=(F,a,b)=>F.get(a<b?a+'|'+b:b+'|'+a)||0,key=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+  // History up to (not including) day: how often each pair met (odd one out counts as meeting ODD) and side use.
+  function history(day){const ss=seasonStart(st,day),F=new Map(),used=new Map();
+    for(let d=ss;d<day;d=shift(d,1)){const sc=sched(d);
+      for(const [a,m] of sc.res){if(m.opp&&!m.solo){const k=key(a,m.opp);if(a<m.opp)F.set(k,(F.get(k)||0)+1)}if(m.solo)F.set(key(a,ODD),(F.get(key(a,ODD))||0)+1)}
+      for(const p of plays.filter(p=>p.day===d)){const u=used.get(p.device)||[0,0];u[p.side]++;used.set(p.device,u)}}
+    return {F,used}}
+  // All perfect matchings of `xs` using only allowed pairs, as a generator.
+  function* matchings(xs,ok){if(!xs.length){yield [];return}const [a,...r]=xs;
+    for(let k=0;k<r.length;k++){if(!ok(a,r[k]))continue;const rest=r.slice(0,k).concat(r.slice(k+1));for(const m of matchings(rest,ok))yield [[a,r[k]],...m]}}
+  function plan(R,F,days){
+    const xs=R.length%2?[...R,ODD]:R.slice();
+    // 1) Look ahead: a schedule for the rest of the week that uses only pairs that haven't met (round robin completion).
+    if(xs.length<=8){let budget=40000;const need=Math.min(days,xs.length-1-Math.max(0,...xs.map(x=>xs.filter(y=>y!==x&&faced(F,x,y)).length)));
+      const dfs=(used,left)=>{if(left<=0)return [];if(--budget<0)return null;
+        for(const m of matchings(xs,(a,b)=>!faced(F,a,b)&&!used.has(key(a,b)))){const u=new Set(used);m.forEach(([a,b])=>u.add(key(a,b)));const r=dfs(u,left-1);if(r)return [m,...r];if(budget<0)return null}
+        return null};
+      if(need>0){const r=dfs(new Set(),need);if(r&&r.length)return r[0]}}
+    // 2) Otherwise the matching with the fewest repeats (odd one out goes to whoever has had it least).
+    let best=null,bc=1/0,n=0;
+    for(const m of matchings(xs,()=>true)){const c=m.reduce((t,[a,b])=>t+faced(F,a,b)**2*10+(a===ODD||b===ODD?faced(F,a===ODD?b:a,ODD)*25:0),0);if(c<bc){bc=c;best=m}if(++n>20000)break}
+    return best||[];
+  }
+  function sched(day){
+    if(S[day])return S[day];
+    const ps=plays.filter(p=>p.day===day).sort(byTime),played=new Map(ps.map(p=>[p.device,p])),res=new Map(),side=new Map(),opp=new Map();
+    const ss=seasonStart(st,day),{F,used}=day===ss?{F:new Map(),used:new Map()}:history(day);
+    const lessUsed=d=>{const u=used.get(d)||[0,0];return u[0]!==u[1]?(u[0]<u[1]?0:1):hsh(d+day)%2};
+    let roster=[];
+    if(day!==st)roster=[...firstAt.keys()].filter(d=>firstAt.get(d)<day).sort((a,b)=>firstAt.get(a)<firstAt.get(b)?-1:1);
+    if(roster.length>=2){
+      for(const [a,b] of plan(roster,F,diff(day,shift(ss,7)))){
+        if(a===ODD||b===ODD)continue;
+        const sa=lessUsed(a);side.set(a,sa);side.set(b,1-sa);opp.set(a,{opp:b});opp.set(b,{opp:a})}
+      const odd=roster.find(d=>!opp.has(d));
+      if(odd){const t=roster.filter(d=>d!==odd).sort((x,y)=>faced(F,odd,x)-faced(F,odd,y)||(firstAt.get(x)<firstAt.get(y)?-1:1))[0];
+        if(t){opp.set(odd,{opp:t,solo:true});side.set(odd,1-side.get(t))}}
+    }
+    // Late joiners (and everyone on the first day) pair up in the order they lock in.
+    const waiting=[];
+    for(const p of ps){if(opp.has(p.device))continue;
+      const w=waiting.find(x=>x.side!==p.side);
+      if(w){waiting.splice(waiting.indexOf(w),1);opp.set(p.device,{opp:w.device});opp.set(w.device,{opp:p.device})}else waiting.push(p)}
+    // Results: final once both have played; anyone left over is settled at midnight against someone who played.
+    for(const p of ps){const m=opp.get(p.device);if(m&&played.has(m.opp))res.set(p.device,m)}
+    if(day<today)for(const p of ps){if(res.has(p.device))continue;
+      const cs=ps.filter(q=>q.device!==p.device),c=cs.filter(q=>q.side!==p.side).concat(cs.filter(q=>q.side===p.side))
+        .sort((x,y)=>faced(F,p.device,x.device)-faced(F,p.device,y.device))[0];
+      if(c)res.set(p.device,{opp:c.device,solo:true})}
+    return S[day]={res,side,opp,waiting:waiting.map(p=>p.device)};
+  }
+  const pairs=day=>sched(day).res;
   function dayResult(d,day){
     const mine=playOf(d,day);if(!mine)return null;
-    const b=SPLIT[diff(seasonStart(st,day),day)],others=plays.filter(p=>p.day===day&&p.device!==d);
-    const ps=others.filter(p=>p.side!==mine.side);
-    const out={side:mine.side,claims:mine.claims,dbl:mine.dbl,total:coinTotal(b),
-      across:ps.map(p=>nameOf(p.device)),same:others.filter(p=>p.side===mine.side).map(p=>nameOf(p.device))};
-    if(!ps.length)return {...out,score:null,lost:0};
-    const kept=ps.map(p=>mine.claims.filter(j=>!p.claims.includes(j)).reduce((t,j)=>t+b.coins[j][2],0));
-    const avg=r1(kept.reduce((a,x)=>a+x,0)/kept.length);
-    const lost=mine.claims.filter(j=>ps.some(p=>p.claims.includes(j))).reduce((t,j)=>t+b.coins[j][2],0);
-    return {...out,avg,n:ps.length,score:r1(avg*(DOUBLE&&mine.dbl?2:1)),lost};
+    const b=SPLIT[diff(seasonStart(st,day),day)],pr=pairs(day).get(d),v=a=>a.reduce((t,j)=>t+b.coins[j][2],0);
+    const out={side:mine.side,claims:mine.claims,dbl:mine.dbl,total:coinTotal(b)};
+    if(!pr)return {...out,score:null,lost:0};
+    const o=playOf(pr.opp,day),kept=mine.claims.filter(j=>!o.claims.includes(j)),both=mine.claims.filter(j=>o.claims.includes(j));
+    return {...out,vs:nameOf(pr.opp),solo:!!pr.solo,kept,both,score:v(kept)*(DOUBLE&&mine.dbl?2:1),lost:v(both)};
   }
   // Totals for a season, counting days before `until` (results come out at midnight UTC).
   function standings(ss,until){
@@ -213,22 +278,23 @@ function pwState({plays,players,start,device,today,group}){
   const prev=standings(shift(s,-7),s),winner=prev.length>1&&prev[0].t>0?prev[0].device:null;
   const row=x=>({name:nameOf(x.device),t:x.t,you:x.device===device,last:x.device===winner});
   const me=playOf(device,today);
-  // Sides stay balanced each day: join the smaller side; if even, the side you've sat on less this season.
-  let side=me?me.side:null;
+  // Your side and opponent today: from the morning's schedule, else across from whoever is waiting.
+  const T=sched(today);let side=me?me.side:null,vs=null;
+  const so=T.opp.get(device);
+  if(so&&T.side.has(device))vs={name:nameOf(so.opp),solo:!!so.solo,played:!!playOf(so.opp,today)}; // scheduled days only
   if(side==null){
-    const n=[0,0];plays.filter(p=>p.day===today&&p.device!==device).forEach(p=>n[p.side]++);
-    if(n[0]!==n[1])side=n[0]<n[1]?0:1;
-    else{const c=[0,0];plays.filter(p=>p.device===device&&p.day>=s&&p.day<today).forEach(p=>c[p.side]++);side=c[0]!==c[1]?(c[0]<c[1]?0:1):hsh(device+today)%2}
+    if(T.side.has(device))side=T.side.get(device);
+    else{const w=T.waiting.filter(d=>d!==device).map(d=>playOf(d,today))[0];
+      if(w)side=1-w.side; // first day: you only find out who you played once you both lock in
+      else{const c=[0,0];plays.filter(p=>p.device===device&&p.day>=s&&p.day<today).forEach(p=>c[p.side]++);side=c[0]!==c[1]?(c[0]<c[1]?0:1):hsh(device+today)%2}}
   }
   const dblP=DOUBLE&&plays.find(p=>p.device===device&&p.dbl&&p.day>=s&&p.day<=today);
   const days=[...Array(i)].map((_,k)=>{const x=dayResult(device,shift(s,k));return x?{k,...x}:{k}});
   const out={day:today,started:!!start,season:s,i,side,me:me?{claims:me.claims,dbl:me.dbl}:null,dbl:dblP?diff(s,dblP.day):-1,days,
-    standings:standings(s,today).map(row),name:(players.find(p=>p.device===device)||{}).name||''};
-  // Live tables (Liav 2026-12-16): once you and a player across have both locked in today, you both see that table:
-  // which of your coins you kept against them and what it scored. Only your own claims are ever shown.
-  if(me){const b=SPLIT[i];out.live=plays.filter(p=>p.day===today&&p.device!==device&&p.side!==me.side).sort((a,b)=>a.at-b.at)
-    .map(p=>{const kept=me.claims.filter(j=>!p.claims.includes(j)),v=a=>a.reduce((t,j)=>t+b.coins[j][2],0);return {name:nameOf(p.device),kept,score:v(kept),lost:v(me.claims)-v(kept)}});
-    if(out.live.length)out.soFar=r1(out.live.reduce((a,x)=>a+x.score,0)/out.live.length)}
+    standings:standings(s,today).map(row),vs,name:(players.find(p=>p.device===device)||{}).name||''};
+  if(me)out.table=dayResult(device,today);
+  // No joining mid-week (Liav 2026-12-16): newcomers can join only on the first day of a week.
+  if(!me&&start&&i>0&&!players.some(p=>p.device===device)&&!plays.some(p=>p.device===device)){out.closed=true;out.reopens=shift(s,7)}
   if(group&&group[0]==='x'){
     const first=new Map();plays.filter(p=>p.day>=s).sort((a,b)=>a.at-b.at).forEach(p=>{if(!first.has(p.device))first.set(p.device,1)});
     const two=[...first.keys()].slice(0,2);out.duel=true;out.full=two.length>=2&&!two.includes(device);
@@ -236,7 +302,7 @@ function pwState({plays,players,start,device,today,group}){
   const y=shift(today,-1);
   if(start&&y>=start){
     const ys=seasonStart(st,y),x=dayResult(device,y);
-    if(x&&x.score!=null){const S=standings(ys,today);out.recap={day:y,score:x.score,rank:S.findIndex(z=>z.device===device)+1,of:S.length,across:x.across,same:x.same,rows:S.map(row)}}
+    if(x&&x.score!=null){const S=standings(ys,today);out.recap={day:y,score:x.score,rank:S.findIndex(z=>z.device===device)+1,of:S.length,vs:x.vs,rows:S.map(row)}}
   }
   return out;
 }
@@ -245,6 +311,7 @@ function pwCheck(st,{side,claims,dbl}){
   const b=SPLIT[st.i];
   if(st.me)return 'already';
   if(st.full)return 'full';
+  if(st.closed)return 'closed';
   if(side!==0&&side!==1)return 'bad side';
   if(!Array.isArray(claims)||claims.length>b.coins.length||new Set(claims).size!==claims.length||claims.some(j=>!Number.isInteger(j)||j<0||j>=b.coins.length))return 'bad claims';
   if(DOUBLE&&dbl&&st.dbl>=0)return 'double used';
@@ -314,24 +381,41 @@ function splitBar(){if(!ST.started)return '';return `<div class="days" role="tab
 // Time left in today's game day (days end at midnight UTC).
 const cdText=()=>{const ms=Math.max(0,Date.parse(ST.day+'T00:00:00Z')+864e5-Date.now()-(SIM?simDB().off*864e5:0)),t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
 setInterval(()=>{const el=document.getElementById('cd');if(!el||!ST)return;el.textContent=cdText();if(el.textContent==='0:00:00')setTimeout(load,1500)},1000);
-const sides=x=>`<p class="note sides">Across the table: ${x.across.map(esc).join(', ')||'no one'}<br>Your side: ${x.same.length?'you, '+x.same.map(esc).join(', '):'just you'}</p>`;
+// The whole table lights up only on the reveal, never just because you picked every coin (Liav 2026-12-16).
+const still=i=>SPLIT[i].coins.map(()=>''); // locked tables: coins can't be hovered or tapped
+const unlit=svg=>svg.replace(/<image class="alllit[^>]*\/>/,'');
+const allLit=svg=>{if(svg.includes('class="alllit'))return svg;const m=svg.match(/id="(t\d+)L"/);if(!m)return svg;
+  return svg.replace(/(<image href="table\.jpg"[^>]*\/>)/,`$1<image class="alllit" href="table.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" filter="url(#${m[1]}L)"/>`)};
+// Your table: coins you kept stay lit; coins you both claimed (lost) get a groove through them, like the table's.
+function tableAt(i,x){
+  if(!x.vs)return named(unlit(table(i,x.side,x.claims,still(i))),x.next);
+  const b=SPLIT[i],t=allLit(unlit(table(i,x.side,x.kept,still(i)))),k=t.lastIndexOf('</svg>'),id='g'+Math.random().toString(36).slice(2,7);
+  const m=x.both.map(j=>{const c=b.coins[j],[cx,cy]=frame(c,x.side),r=rad(c[2]);
+    return `<clipPath id="${id}${j}"><circle cx="${cx}" cy="${cy}" r="${r*.97}"/></clipPath><g clip-path="url(#${id}${j})"><rect x="${cx-r}" y="${cy-r*.06}" width="${2*r}" height="${r*.1}" fill="#060504"/><rect x="${cx-r}" y="${cy+r*.04}" width="${2*r}" height="${r*.035}" fill="#f0d79a" opacity=".5"/></g>`}).join('');
+  return named(t.slice(0,k)+`<g pointer-events="none">${m}</g>`+t.slice(k),x.vs);
+}
+// The opponent's name replaces THEM on the table once you know who you're playing (Liav 2026-12-16).
+const named=(svg,name)=>name?svg.replace('>THEM</text>','>'+esc(name).toUpperCase()+'</text>'):svg;
+// The day's result as figures, not prose (Liav 2026-12-16): Won, and what you deprived your opponent of (if anything).
+const stats=x=>x&&x.vs?`<dl class="stats"><div><dt>Won:</dt><dd>${x.score}</dd></div>${x.lost?`<div><dt>Deprived ${esc(x.vs)} of:</dt><dd>${x.lost}</dd></div>`:''}</dl>`:'';
 const lbRows=rows=>`<ol class="lb">${rows.map((y,k)=>`<li class="${y.you?'you':''}"><span class="rk">${k+1}</span><span class="nm">${esc(y.name)}${y.last?'<small>Last week’s winner</small>':''}</span><b>${y.t}</b></li>`).join('')}</ol>`;
 function recap(){
   const R=ST.recap;if(!R||!group||ls.get('pw-recap')===group+':'+ST.day)return '';
   return `<div class="recap"><div class="row" style="margin:0"><h2>Yesterday</h2><button class="btn ghost" id="closerecap">Close</button></div>
-  <p class="note">You scored ${R.score}. ${R.rank} of ${R.of} in the standings.</p>${sides(R)}${lbRows(R.rows)}</div>`;
+  <p class="note">You scored ${R.score} against ${esc(R.vs)}. ${R.rank} of ${R.of} in the standings.</p>${lbRows(R.rows)}</div>`;
 }
 function board(){
+  if(ST.closed)return `<div class="res"><p class="big">Week underway</p><p class="note">This group’s week has already started. Come back on ${new Date(ST.reopens+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})} to join the next challenge.</p></div>`;
   if(ST.full)return `${splitBar()}<div class="res"><p class="big">Challenge full</p><p class="note">This head-to-head already has two players this week.</p><button class="btn" id="duel" style="margin-top:10px">Start your own challenge</button></div>`;
   const b=SPLIT[ST.i],cl=draft.c,mine=cl.reduce((s,j)=>s+b.coins[j][2],0),dd=ST.dbl;
   return `${recap()}${splitBar()}<p class="sub">Choose which coins you want to take. Any coins chosen by both players are lost. Coins you keep get added to your score. The winner is the player with the highest total score after one week of play.</p>
-  ${table(ST.i,ST.side,cl)}
+  ${named(unlit(table(ST.i,ST.side,cl)),ST.vs&&ST.vs.name)}
   <p class="note" style="text-align:center;margin:8px 0 0">Claimed ${mine} of ${coinTotal(b)}</p>
   ${DOUBLE?`<label class="dbl"><input type="checkbox" id="dbl" ${draft.dbl?'checked':''} ${dd>=0?'disabled':''}> ${dd>=0?`Double used on ${wday(dateOf(dd))}`:'Play your Double: this day counts twice. One per week.'}</label>`:''}
-  <div class="row"><span></span><button class="btn" id="go" ${busy?'disabled':''}>Lock in</button></div>`;
+  <div class="row"><span></span><button class="btn" id="go" ${busy?'disabled':''}>${busy?'Locking in…':'Lock in'}</button></div>`;
 }
 // The starter is whoever locked in alone before anyone joined (works for groups made on any day or device).
-const starter=()=>{if(!ST.started&&ST.me)ls.set('pw-start:'+group,'1');return ls.get('pw-start:'+group)==='1'};
+const starter=()=>{if(!ST.started&&ST.me&&!ST.pending)ls.set('pw-start:'+group,'1');return ls.get('pw-start:'+group)==='1'};
 const waiting=()=>!ST.started&&starter();          // invite note: until someone joins
 const challenger=()=>starter()&&(!ST.started||ST.i===0); // challenge line: through day 1 of the week
 function weekBlock(){
@@ -372,20 +456,15 @@ let shared=false;
 async function doShare(){const t=shareText();
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(t);shared=true;render();setTimeout(()=>{shared=false;render()},2000)}catch(e){prompt('Copy this:',t)}}
-// Live tables: one row per player across who has locked in today; tap a row to see what you kept against them.
-let liveSel=-1;
-const liveRows=(L,sel,claim)=>`<div class="res live"><h2>At the table</h2><ol class="lb">
-  <li class="pick${sel<0?' you':''}" data-live="-1" tabindex="0" role="button" aria-pressed="${sel<0}"><span class="nm">Your claims</span><b>${claim}</b></li>
-  ${L.map((x,k)=>`<li class="pick${sel===k?' you':''}" data-live="${k}" tabindex="0" role="button" aria-pressed="${sel===k}"><span class="nm">${esc(x.name)}<small>${x.lost} lost</small></span><b>${x.score}</b></li>`).join('')}</ol></div>`;
 function today(){
-  const b=SPLIT[ST.i],m=ST.me,claim=m.claims.reduce((s,j)=>s+b.coins[j][2],0),L=ST.live||[],sel=liveSel<L.length?liveSel:-1;
-  return recap()+splitBar()+`<div class="res"><p class="big">Locked in</p><p class="note">You claimed ${claim} of ${coinTotal(b)}${m.dbl?', with your Double':''}. ${L.length?` So far you score ${ST.soFar}, against ${L.length} across the table. Final results come out at ${resetAt()}.`:` Results come out at ${resetAt()}.`}</p><button class="btn ghost" id="share" style="margin-top:10px">${shared?'Copied':'Share today’s table'}</button>${waiting()?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. The week begins when at least one other person joins.</p><p class="note invite2">(Groups can be any size, but the game is best with 2–8 players.)</p>`:''}</div>${table(ST.i,ST.side,sel<0?m.claims:L[sel].kept)}${L.length?liveRows(L,sel,claim):''}`+weekBlock();
+  const m=ST.me,T=ST.table||{};
+  return recap()+splitBar()+`<div class="res"><p class="big">${!ST.pending&&T.vs?'Results':'Locked in'}</p>${ST.pending?'':T.vs?stats(T):ST.vs?`<p class="note">${esc(ST.vs.name)} hasn’t played yet.</p>`:ST.started?`<p class="note">Your result comes out when someone sits across from you, or at ${resetAt()}.</p>`:''}<button class="btn ghost" id="share" style="margin-top:10px">${shared?'Copied':'Share today’s table'}</button>${waiting()?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. The week begins when at least one other person joins.</p><p class="note invite2">(Groups can be any size, but the game is best with 2–8 players.)</p>`:''}</div>${tableAt(ST.i,{...T,side:ST.side,claims:m.claims,next:ST.vs&&ST.vs.name})}`+weekBlock();
 }
 function past(){
   const x=ST.days[sday];let top;
   if(!x.claims)top=`<div class="res"><p class="big">Not played</p></div>`;
-  else if(x.score==null)top=`<div class="res"><p class="big">No one across</p><p class="note">No one sat across from you on this day, so it scores nothing.</p></div>${table(sday,x.side,x.claims)}`;
-  else top=`<div class="res"><p class="big">${x.score} points</p><p class="note">You kept ${x.avg} of ${x.total} on average against ${x.n} across the table${x.dbl?', doubled':''}.</p>${sides(x)}</div>${table(sday,x.side,x.claims)}`;
+  else if(x.score==null)top=`<div class="res"><p class="big">No opponent</p><p class="note">No one sat across from you on this day, so it scores nothing.</p></div>${unlit(table(sday,x.side,x.claims,still(sday)))}`;
+  else top=`<div class="res"><p class="big">Results</p>${stats(x)}</div>${tableAt(sday,x)}`;
   return recap()+splitBar()+top+(group?weekBlock():'');
 }
 function render(){
@@ -401,12 +480,13 @@ document.getElementById('v').addEventListener('click',async e=>{
   if(e.target.closest('#retry')){err=null;render();load();return}
   if(e.target.closest('#duel')){setGroup('x'+newId(5));return}
   const tp=e.target.closest('.tip');if(tp){tp.classList.toggle('open');return}
-  {const r=e.target.closest('[data-live]');if(r){liveSel=+r.dataset.live;render();return}}
-  if(e.target.closest('#share')){doShare();return}
+    if(e.target.closest('#share')){doShare();return}
   if(e.target.closest('#closerecap')){ls.set('pw-recap',group+':'+ST.day);render();return}
   const sd=e.target.closest('.sday');if(sd&&!sd.disabled){sday=+sd.dataset.day;render();return}
   if(e.target.closest('#dbl')){draft.dbl=e.target.checked;render();return}
-  if(e.target.closest('#savename')){const name=document.getElementById('pname').value;if(!group)return;try{ST=await call('/name',{g:group,device,name})}catch(x){}render();return}
+  if(e.target.closest('#savename')){const name=document.getElementById('pname').value.replace(/\s+/g,' ').trim().slice(0,20);if(!group||!name)return;
+    const prev=ST;ST={...ST,name,standings:ST.standings.map(r=>r.you?{...r,name}:r)};render();
+    try{ST=await call('/name',{g:group,device,name})}catch(x){ST=prev;render();alert("Couldn't save your name. Try again.")}render();return}
   const c=e.target.closest('.coin[role=button]');
   if(c){const a=draft.c,i=+c.dataset.i,j=a.indexOf(i),n=SPLIT[ST.i].coins.length;
     const q=c.querySelector('.face').getBoundingClientRect(),dx=e.clientX-(q.left+q.width/2),dy=e.clientY-(q.top+q.height/2);
@@ -414,15 +494,17 @@ document.getElementById('v').addEventListener('click',async e=>{
     j<0?a.push(i):a.splice(j,1);allJust=j<0&&a.length===n;render();allJust=false;nudge=null;
     if(j<0&&a.length===n)toast('“Take what you can, give nothing back!”');return}
   if(e.target.closest('#go')){
-    if(busy)return;busy=true;render();
-    const made=!group,g=group||newId();
-    try{const r=await call('/pick',{g,device,side:ST.side,claims:draft.c.slice(),dbl:DOUBLE&&draft.dbl&&ST.dbl<0});group=g;ls.set('pw-group',g);if(made)ls.set('pw-made',g+':'+r.day);try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null;draft={c:[],dbl:false};window.scrollTo(0,0)}
-    catch(x){alert(x.message==='full'?'This challenge already has two players.':"Couldn't save your claims. Try again.")}
+    // Optimistic (Liav 2026-12-16): show "Locked in" at once; only roll back if the server says no.
+    if(busy)return;busy=true;
+    const made=!group,g=group||newId(),prev=ST,prevGroup=group,claims=draft.c.slice(),dbl=DOUBLE&&draft.dbl&&ST.dbl<0;
+    group=g;ST={...ST,me:{claims,dbl:dbl?1:0},table:null,pending:true};draft={c:[],dbl:false};window.scrollTo(0,0);render();
+    try{const r=await call('/pick',{g,device,side:prev.side,claims,dbl});ls.set('pw-group',g);if(made)ls.set('pw-made',g+':'+r.day);try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null}
+    catch(x){ST=prev;group=prevGroup;draft={c:claims,dbl};alert(x.message==='full'?'This challenge already has two players.':x.message==='closed'?'This group’s week has already started.':"Couldn't save your claims. Try again.")}
     busy=false;render();
   }
 });
-document.getElementById('v').addEventListener('keydown',e=>{const c=e.target.closest('.coin[role=button],[data-live]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-function setGroup(g){group=g;liveSel=-1;ls.set('pw-group',g);copied=false;sday=null;draft={c:[],dbl:false};ST=null;try{history.replaceState(null,'','#g-'+g)}catch(x){location.hash='g-'+g}render();load()}
+document.getElementById('v').addEventListener('keydown',e=>{const c=e.target.closest('.coin[role=button]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+function setGroup(g){group=g;ls.set('pw-group',g);copied=false;sday=null;draft={c:[],dbl:false};ST=null;try{history.replaceState(null,'','#g-'+g)}catch(x){location.hash='g-'+g}render();load()}
 window.addEventListener('hashchange',()=>{const g=hashGroup();if(g&&g!==group)setGroup(g)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ST&&ST.day!==dayOf(Date.now()))load()});
 render();load();
