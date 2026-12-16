@@ -135,6 +135,10 @@ body.loading .page{visibility:hidden}
 .wkbar .t{font-size:14px;font-weight:700}
 .wkbar .p{font-size:11px;opacity:.85}
 .wkbar b{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.wkbar .rcol{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.wkbar .rcol.under{gap:2px;padding:2px 0 1px}
+.wkbar .trow{display:flex;align-items:center;gap:8px}
+.wkbar .tag{font-size:10px;line-height:1;padding:2px 4px 2px;border:1px solid #ece2cb;font-weight:700;font-variant-numeric:tabular-nums}
 .msg{font-size:12px;text-align:center;color:#7c2f25;min-height:0}
 /* week */
 .slate{position:relative;margin:14px 16px 0;background:#5b7688;color:#ece2cb;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-end}
@@ -401,7 +405,23 @@ function yesterday() {
     <div class="row"><span>Most picked number</span><b>${f.most}</b></div>
     <div class="row"><span>Your pick</span><b>${mine}</b></div>
     <div class="row hsp"><span>Highest safe pick<small>${HSP_NOTE}</small></span><b>${hsp}</b></div>
-    </div><div class="wkbar"><span class="l bs"><span class="t ink3">Your weekly total</span>${pend}</span><b class="bs"><span class="ink3">${S ? S.total : 0}</span></b></div>`;
+    </div>${wkbar(pend)}`;
+}
+// Weekly rank on finalized days only (today's pending pick doesn't count). Styles a-d are review options.
+let RANK_STYLE = (location.search.match(/[?&]rank=([a-e])/) || [, 'e'])[1];
+function wkbar(pend) {
+  const R = S && S.rank && S.rank.of ? `${ord(S.rank.rank)} of ${fmt(S.rank.of)}` : '';
+  const tot = `<b class="bs"><span class="ink3">${S ? S.total : 0}</span></b>`, title = `<span class="t ink3">Your weekly total</span>`;
+  const rk = (cls) => (R ? `<span class="${cls}"><span class="ink3">${R}</span></span>` : '');
+  const st = RANK_STYLE;
+  if (st === 'b') {
+    const sub = R || pend ? `<span class="p"><span class="ink3">${[pend ? `+${S.pending} pending` : '', R].filter(Boolean).join(' · ')}</span></span>` : '';
+    return `<div class="wkbar"><span class="l bs">${title}${sub}</span>${tot}</div>`;
+  }
+  if (st === 'e') return `<div class="wkbar"><span class="l bs">${title}${pend}</span><span class="rcol under">${tot}${rk('p bs')}</span></div>`;
+  if (st === 'c') return `<div class="wkbar"><span class="l bs">${title}${pend}</span><span class="rcol">${rk('p bs')}${tot}</span></div>`;
+  if (st === 'd') return `<div class="wkbar"><span class="l bs"><span class="trow">${title}${rk('tag')}</span>${pend}</span>${tot}</div>`;
+  return `<div class="wkbar"><span class="l bs">${title}${rk('p')}${pend}</span>${tot}</div>`;
 }
 const msgLine = () => (net || sowMsg ? `<div class="msg bs">${esc(net || sowMsg)}</div>` : '');
 
@@ -1033,7 +1053,7 @@ const SIM = (() => {
       day: today, color, endsAt: D(shift(today, 1)).getTime(), now: Date.now(), max: 100, week, vol, beta: vol < 1, launch: '2026-12-20', page: 'A' + (dow + 1),
       players: players(), k: Math.floor(players() / 10), mine: null,
       yesterday: { day: shift(today, -1), players: 197, k: 19, cut: [100, 99, 98, 97, 96, 95, 94], line: 94, top: 93, winners: 3, counts: SIM_COUNTS, mine: dow && ymine !== 'none' ? (ymine === 'cut' ? { num: 96, status: 'cut', score: 0 } : { num: 50, status: 'safe', score: 50 }) : null },
-      total: dow ? 50 * Math.min(dow, 1) : 0, garden: [], pending: null, lastWeek: null,
+      total: dow ? 50 * Math.min(dow, 1) : 0, rank: dow ? { rank: 14, of: 312 } : null, garden: [], pending: null, lastWeek: null,
     };
     if (mode === 'week' || mode === 'missed') {
       const g = yGarden(mode === 'missed'), total = g.reduce((s, x) => s + x.score, 0);
@@ -1068,7 +1088,9 @@ if (PREVIEW) {
   bar.innerHTML = '<span style="align-self:center">Preview:</span>' + opts.map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('');
   bar.innerHTML += `<select id="pvcol" aria-label="Poppy color" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${Object.keys(PAL).map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select>`;
   bar.innerHTML += `<select id="pvy" aria-label="Your pick yesterday" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark"><option value="safe">Yesterday: safe</option><option value="cut">Yesterday: cut</option><option value="none">Yesterday: didn’t play</option></select>`;
+  bar.innerHTML += `<select id="pvr" aria-label="Rank style" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${['a', 'b', 'c', 'd', 'e'].map((k) => `<option value="${k}"${k === RANK_STYLE ? ' selected' : ''}>Rank ${k.toUpperCase()}</option>`).join('')}</select>`;
   bar.querySelector('#pvcol').onchange = (e) => { SIM.setColor(e.target.value); load(); };
+  bar.querySelector('#pvr').onchange = (e) => { RANK_STYLE = e.target.value; render(); };
   bar.querySelector('#pvy').onchange = (e) => { SIM.setYesterday(e.target.value); load(); };
   bar.onclick = (e) => { const m = e.target.getAttribute('data-m'); if (!m) return; SIM.set(m); [...bar.querySelectorAll('button')].forEach((b) => b.classList.toggle('on', b === e.target)); load(); };
   document.body.insertBefore(bar, document.body.firstChild);
