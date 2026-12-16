@@ -143,8 +143,6 @@ body.loading .page{visibility:hidden}
 .wstrip .mk{margin:0 2.57px 0 -9.5px;vertical-align:-.15px}
 .wkbar .rcol{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .wkbar .rcol.under{gap:2px;padding:2px 0 1px}
-.wkbar .trow{display:flex;align-items:center;gap:8px}
-.wkbar .tag{font-size:10px;line-height:1;padding:2px 4px 2px;border:1px solid #ece2cb;font-weight:700;font-variant-numeric:tabular-nums}
 .msg{font-size:12px;text-align:center;color:#7c2f25;min-height:0}
 /* week */
 .slate{position:relative;margin:14px 16px 0;background:#5b7688;color:#ece2cb;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-end}
@@ -292,6 +290,17 @@ const range = (w, short) => {
   const a = D(w), b = D(shift(w, 6)), m = (x) => (short ? MON[x.getUTCMonth()].slice(0, 3) : MON[x.getUTCMonth()]);
   return a.getUTCMonth() === b.getUTCMonth() ? `${m(a)} ${a.getUTCDate()} to ${b.getUTCDate()}` : `${m(a)} ${a.getUTCDate()} to ${m(b)} ${b.getUTCDate()}`;
 };
+// Masthead date names the week, Sunday to Saturday (review options a-e until Liav picks).
+let DATE_STYLE = (location.search.match(/[?&]mdate=([a-e])/) || [, PREVIEW ? 'a' : ''])[1];
+const weekDate = (w) => {
+  const a = D(w), b = D(shift(w, 6)), y = b.getUTCFullYear(), M = (x) => MON[x.getUTCMonth()], m = (x) => M(x).slice(0, 3);
+  const same = a.getUTCMonth() === b.getUTCMonth();
+  if (DATE_STYLE === 'b') return `${M(a)} ${a.getUTCDate()} to ${same ? '' : M(b) + ' '}${b.getUTCDate()}, ${y}`;
+  if (DATE_STYLE === 'c') return `Week of ${range(w)}`;
+  if (DATE_STYLE === 'd') return `${m(a)} ${a.getUTCDate()} – ${same ? '' : m(b) + ' '}${b.getUTCDate()}, ${y}`;
+  if (DATE_STYLE === 'e') return `Sun, ${m(a)} ${a.getUTCDate()} to Sat, ${m(b)} ${b.getUTCDate()}`;
+  return `Week of ${M(a)} ${a.getUTCDate()}, ${a.getUTCFullYear()}`;
+};
 const volLabel = (v) => 'Vol. ' + (v < 1 ? '0.9' : v);
 const clock = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
@@ -414,7 +423,6 @@ function yesterday() {
     <div class="row hsp"><span>Highest safe pick<small>${HSP_NOTE}</small></span><b>${hsp}</b></div>
     </div>`;
 }
-// Weekly rank on finalized days only (today's pending pick doesn't count). Styles a-d are review options.
 // Sun to Sat above the card: days already played at full ink, days to come faded, today bold with an equilateral triangle (8 tall) in today's poppy color pointing at it (Liav's pick).
 function weekStrip() {
   if (!S) return '';
@@ -423,20 +431,12 @@ function weekStrip() {
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => `<span class="bs${i === t ? ' on' : i < t ? ' past' : ''}">${i === t ? mark : ''}${d}</span>`).join('');
   return `<div class="wstrip" aria-label="Today is ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][t]}">${days}</div>`;
 }
-let RANK_STYLE = (location.search.match(/[?&]rank=([a-e])/) || [, 'e'])[1];
+// Weekly total bar: rank right-aligned under the big score (Liav's pick E).
 function wkbar(pend, up) {
   const R = S && S.rank && S.rank.of ? `${ord(S.rank.rank)} of ${fmt(S.rank.of)}` : '';
   const tot = `<b class="bs"><span class="ink3">${S ? S.total : 0}</span></b>`, title = `<span class="t ink3">Your weekly total</span>`;
-  const rk = (cls) => (R ? `<span class="${cls}"><span class="ink3">${R}</span></span>` : '');
-  const st = RANK_STYLE;
-  if (st === 'b') {
-    const sub = R || pend ? `<span class="p"><span class="ink3">${[pend ? `+${S.pending} pending` : '', R].filter(Boolean).join(' · ')}</span></span>` : '';
-    return `<div class="wkbar"><span class="l bs">${title}${sub}</span>${tot}</div>`;
-  }
-  if (st === 'e') return `<div class="wkbar${up ? ' up' : ''}"><span class="l bs">${title}${pend}</span><span class="rcol under">${tot}${rk('p bs')}</span></div>`;
-  if (st === 'c') return `<div class="wkbar"><span class="l bs">${title}${pend}</span><span class="rcol">${rk('p bs')}${tot}</span></div>`;
-  if (st === 'd') return `<div class="wkbar"><span class="l bs"><span class="trow">${title}${rk('tag')}</span>${pend}</span>${tot}</div>`;
-  return `<div class="wkbar"><span class="l bs">${title}${rk('p')}${pend}</span>${tot}</div>`;
+  const rk = R ? `<span class="p bs"><span class="ink3">${R}</span></span>` : '';
+  return `<div class="wkbar${up ? ' up' : ''}"><span class="l bs">${title}${pend}</span><span class="rcol under">${tot}${rk}</span></div>`;
 }
 const msgLine = () => (net || sowMsg ? `<div class="msg bs">${esc(net || sowMsg)}</div>` : '');
 
@@ -517,7 +517,7 @@ function render() {
   const sc = screen();
   const vol = S ? S.vol : null;
   $('vol').textContent = $('fvol').textContent = S ? volLabel(vol) : 'Vol.';
-  $('date').textContent = S ? longDate(S.day) : ' ';
+  $('date').textContent = !S ? ' ' : !DATE_STYLE ? longDate(S.day) : weekDate(sc === 'week' && S.lastWeek ? S.lastWeek.week : shift(S.day, -D(S.day).getUTCDay()));
   $('pg').textContent = sc === 'week' ? 'B1' : S ? S.page : 'A1';
   $('main').innerHTML = sc === 'week' ? weekScreen() : sc === 'sown' ? sownScreen() : pickScreen();
   shown = sc;
@@ -1115,9 +1115,9 @@ if (PREVIEW) {
   bar.innerHTML = '<span style="align-self:center">Preview:</span>' + opts.map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('');
   bar.innerHTML += `<select id="pvcol" aria-label="Poppy color" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${Object.keys(PAL).map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select>`;
   bar.innerHTML += `<select id="pvy" aria-label="Your pick yesterday" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark"><option value="safe">Yesterday: safe</option><option value="cut">Yesterday: cut</option><option value="none">Yesterday: didn’t play</option></select>`;
-  bar.innerHTML += `<select id="pvr" aria-label="Rank style" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${['a', 'b', 'c', 'd', 'e'].map((k) => `<option value="${k}"${k === RANK_STYLE ? ' selected' : ''}>Rank ${k.toUpperCase()}</option>`).join('')}</select>`;
+  bar.innerHTML += `<select id="pvm" aria-label="Masthead date" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['a', 'Date: Week of December 13, 2026'], ['b', 'Date: December 13 to 19, 2026'], ['c', 'Date: Week of December 13 to 19'], ['d', 'Date: Dec 13 – 19, 2026'], ['e', 'Date: Sun, Dec 13 to Sat, Dec 19']].map(([k, l]) => `<option value="${k}"${k === DATE_STYLE ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   bar.querySelector('#pvcol').onchange = (e) => { SIM.setColor(e.target.value); load(); };
-  bar.querySelector('#pvr').onchange = (e) => { RANK_STYLE = e.target.value; render(); };
+  bar.querySelector('#pvm').onchange = (e) => { DATE_STYLE = e.target.value; render(); };
   bar.querySelector('#pvy').onchange = (e) => { SIM.setYesterday(e.target.value); load(); };
   bar.onclick = (e) => { const m = e.target.getAttribute('data-m'); if (!m) return; SIM.set(m); [...bar.querySelectorAll('button')].forEach((b) => b.classList.toggle('on', b === e.target)); load(); };
   document.body.insertBefore(bar, document.body.firstChild);
