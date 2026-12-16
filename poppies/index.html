@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Poppies</title>
-<meta name="description" content="Plant a number from 1 to 100. It’s your score unless it’s in the highest 10% of today’s picks.">
+<meta name="description" content="Plant a number from 1 to 100 each day. It’s added to your weekly score unless it’s in the highest 10% of today’s picks.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Poppies">
-<meta property="og:description" content="Plant a number from 1 to 100. It’s your score unless it’s in the highest 10% of today’s picks.">
+<meta property="og:description" content="Plant a number from 1 to 100 each day. It’s added to your weekly score unless it’s in the highest 10% of today’s picks.">
 <meta property="og:url" content="https://www.domtads.net/poppies/">
 <meta property="og:image" content="https://www.domtads.net/poppies/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -226,7 +226,7 @@ body.loading .page{visibility:hidden}
 <div class="page" id="page">
   <div class="wrap"><div class="mast">
     <div class="sig"><svg viewBox="22.2 51 205 205.6" width="37.6" height="37.7" aria-hidden="true"><use href="#logo-tight" x="0" y="0" width="240" height="260"></use></svg><span class="bl">Poppies</span></div>
-    <div class="ears bs"><span id="vol">Vol.</span><span id="date">&nbsp;</span><span>Free</span></div>
+    <div class="ears bs"><span id="vol">Vol.</span><span id="date">&nbsp;</span><span id="free">Free</span></div>
   </div></div>
   <main class="wrap" id="main"></main>
   <div class="foot"><div class="dbl bs"></div><div class="fl bs"><span><b>Poppies</b> · <span id="fvol">Vol.</span></span><a class="home" href="https://www.domtads.net/">© 2026 domtads</a><b id="pg">A1</b></div></div>
@@ -354,7 +354,7 @@ const card = (n, stamp) => `<div class="card">${stamp || ''}<div class="card-in"
   <div class="lab-row"><div class="lab bs">Today’s poppy</div></div>
   <div class="prow"><div class="plant" id="plant">${plantSvg(n, 70, 100, '-38.89 -86.67 77.78 111.11')}</div>
   <div class="contents"><small class="bs">Contents</small><div class="no bl" id="no">No. ${n}</div></div></div>
-  <p class="rules bs">Plant a number from 1 to 100. It’s your score unless it’s in the highest 10% of today’s picks.</p></div></div>`;
+  <p class="rules bs">Plant a number from 1 to 100 each day. It’s added to your weekly score unless it’s in the highest 10% of today’s picks.</p></div></div>`;
 function ruler() {
   let t = '<div class="bl"><div style="position:absolute;left:0;right:0;top:0;border-top:2px solid #2e2a24"></div>';
   for (let i = 0; i <= 100; i++) { const c = i % 10 === 0 ? 'm10' : i % 5 === 0 ? 'm5' : ''; t += `<i class="${c}" style="left:${i * 30}px"></i><b class="${c}" style="left:${i * 30}px">${i}</b>`; }
@@ -408,6 +408,8 @@ function yesterday() {
     </div>${wkbar(pend)}`;
 }
 // Weekly rank on finalized days only (today's pending pick doesn't count). Styles a-d are review options.
+let DAY_STYLE = (location.search.match(/[?&]day=([a-d])/) || [, PREVIEW ? 'a' : ''])[1], DAY_FMT = (location.search.match(/[?&]dayf=([1-3])/) || [, '1'])[1];
+const dayLabel = (n) => (DAY_FMT === '2' ? `Day ${n} out of 7` : DAY_FMT === '3' ? `Day ${n}/7` : `Day ${n} of 7`);
 let RANK_STYLE = (location.search.match(/[?&]rank=([a-e])/) || [, 'e'])[1];
 function wkbar(pend) {
   const R = S && S.rank && S.rank.of ? `${ord(S.rank.rank)} of ${fmt(S.rank.of)}` : '';
@@ -441,7 +443,7 @@ function sownScreen() {
   return `<div class="cols"><div class="col L">
     <div class="sec">${card(S.mine.num, sownStamp('sown-m m-only'))}</div>
     <div class="standing">${shareSolid('share-m m-only', 'Poppies')}
-      <div class="hdr bs"><span>Standing</span><span>Live</span></div>
+      <div class="hdr bs"><span>Standing</span><span>${DAY_STYLE === 'd' && S ? dayLabel(D(S.day).getUTCDay() + 1) : 'Live'}</span></div>
       <div class="verdict bl${cut ? ' cut' : ''}">${cut ? 'Cut (so far)' : 'Safe (so far)'}</div>
       <div class="thin bs"></div></div>
   </div><div class="vrule bs"></div><div class="col R">
@@ -504,6 +506,12 @@ function render() {
   $('vol').textContent = $('fvol').textContent = S ? volLabel(vol) : 'Vol.';
   $('date').textContent = S ? longDate(S.day) : ' ';
   $('pg').textContent = sc === 'week' ? 'B1' : S ? S.page : 'A1';
+  $('free').textContent = 'Free';
+  // "Day N of 7" (review options a-d for where it goes; f = wording)
+  const dn = S && sc !== 'week' ? dayLabel(D(S.day).getUTCDay() + 1) : '';
+  if (dn && DAY_STYLE === 'a') $('free').textContent = dn;
+  if (dn && DAY_STYLE === 'b') $('fvol').textContent += ' · ' + dn;
+  if (dn && DAY_STYLE === 'c') $('pg').textContent = dn;
   $('main').innerHTML = sc === 'week' ? weekScreen() : sc === 'sown' ? sownScreen() : pickScreen();
   shown = sc;
   bind(); ink3($('main'));
@@ -928,7 +936,7 @@ const wrapSvg = (w, h, body, defs) => {
   return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
 };
 function dayImage(cut) {
-  const MX = 42, MT = 48, cw = 358, ch = 238.4, Wd = cw + 2 * MX, Hd = ch + MT + 44, x0 = MX, y0 = MT, b = [];
+  const MX = 42, MT = 48, cw = 358, ch = 256.6, Wd = cw + 2 * MX, Hd = ch + MT + 44, x0 = MX, y0 = MT, b = [];
   b.push(T(x0, y0 - 12, volLabel(S.vol), 12));
   b.push(`<rect x="${x0 + 1}" y="${y0 + 1}" width="${cw - 2}" height="${ch - 2}" rx="5" fill="${CARD}" stroke="${INK}" stroke-width="2" filter="url(#bleedS)"/>`);
   b.push(`<rect x="${x0 + 9.5}" y="${y0 + 9.5}" width="${cw - 19}" height="${ch - 19}" rx="3" fill="none" stroke="${INK}" stroke-width="1" filter="url(#bleedS)"/>`);
@@ -940,8 +948,8 @@ function dayImage(cut) {
   b.push(T(tx, bl(row + 22, 14, 12), 'Contents', 12));
   b.push(T(tx - 1, bl(row + 36, 36, 36), cut ? 'Cut (so far)' : 'Safe (so far)', 36, 700, 'start', cut ? POPPY : SAGE, -1, 'bleed'));
   const cx = x0 + cw / 2;
-  b.push(T(cx, bl(y0 + 180, 18.2, 13), 'Plant a number from 1 to 100. It’s your score', 13, 400, 'middle'));
-  b.push(T(cx, bl(y0 + 198.2, 18.2, 13), 'unless it’s in the highest 10% of today’s picks.', 13, 400, 'middle'));
+  ['Plant a number from 1 to 100 each day.', 'It’s added to your weekly score unless it’s in the', 'highest 10% of today’s picks.']
+    .forEach((line, i) => b.push(T(cx, bl(y0 + 180 + i * 18.2, 18.2, 13), line, 13, 400, 'middle')));
   const sx = x0 + cw - 26, sy = y0 + 20;
   b.push(`<g transform="translate(${sx},${sy}) rotate(-10)" opacity=".9" filter="url(#bleed)"><circle r="57.5" fill="none" stroke="${OX}" stroke-width="3"/>` +
     T(0, -14, 'Poppies · ' + shortDate(S.day), 11, 700, 'middle', OX, 0, '') + T(0, 10, 'Sown', 24, 700, 'middle', OX, 0, '') + T(0, 27, clock(sownAt()), 11, 400, 'middle', OX, 0, '') + '</g>');
@@ -1089,7 +1097,11 @@ if (PREVIEW) {
   bar.innerHTML += `<select id="pvcol" aria-label="Poppy color" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${Object.keys(PAL).map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select>`;
   bar.innerHTML += `<select id="pvy" aria-label="Your pick yesterday" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark"><option value="safe">Yesterday: safe</option><option value="cut">Yesterday: cut</option><option value="none">Yesterday: didn’t play</option></select>`;
   bar.innerHTML += `<select id="pvr" aria-label="Rank style" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${['a', 'b', 'c', 'd', 'e'].map((k) => `<option value="${k}"${k === RANK_STYLE ? ' selected' : ''}>Rank ${k.toUpperCase()}</option>`).join('')}</select>`;
+  bar.innerHTML += `<select id="pvd" aria-label="Day placement" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['a', 'Day: masthead'], ['b', 'Day: footer left'], ['c', 'Day: page number'], ['d', 'Day: Standing']].map(([k, l]) => `<option value="${k}"${k === DAY_STYLE ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  bar.innerHTML += `<select id="pvdf" aria-label="Day wording" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['1', 'Day 4 of 7'], ['2', 'Day 4 out of 7'], ['3', 'Day 4/7']].map(([k, l]) => `<option value="${k}"${k === DAY_FMT ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   bar.querySelector('#pvcol').onchange = (e) => { SIM.setColor(e.target.value); load(); };
+  bar.querySelector('#pvd').onchange = (e) => { DAY_STYLE = e.target.value; render(); };
+  bar.querySelector('#pvdf').onchange = (e) => { DAY_FMT = e.target.value; render(); };
   bar.querySelector('#pvr').onchange = (e) => { RANK_STYLE = e.target.value; render(); };
   bar.querySelector('#pvy').onchange = (e) => { SIM.setYesterday(e.target.value); load(); };
   bar.onclick = (e) => { const m = e.target.getAttribute('data-m'); if (!m) return; SIM.set(m); [...bar.querySelectorAll('button')].forEach((b) => b.classList.toggle('on', b === e.target)); load(); };
