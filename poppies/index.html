@@ -135,7 +135,7 @@ body.loading .page{visibility:hidden}
 .wkbar .t{font-size:14px;font-weight:700}
 .wkbar .p{font-size:11px;opacity:.85}
 .wkbar b{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
-.wkbar.up{margin-top:0}.figs.after-wk{margin-top:6px}
+.wkbar.up{margin-top:0}.figs.after-wk{margin-top:2px}
 .wstrip{display:flex;justify-content:space-between;font-size:11px;line-height:14px;margin:0 2px 8px;letter-spacing:.02em}
 .wstrip span{position:relative;opacity:.35}
 .wstrip span.on{opacity:1;font-weight:700}.wstrip span.past{opacity:1}
@@ -291,10 +291,15 @@ const range = (w, short) => {
   return a.getUTCMonth() === b.getUTCMonth() ? `${m(a)} ${a.getUTCDate()} to ${b.getUTCDate()}` : `${m(a)} ${a.getUTCDate()} to ${m(b)} ${b.getUTCDate()}`;
 };
 // Masthead date names the week, Sunday to Saturday (review options a-e until Liav picks).
-let DATE_STYLE = (location.search.match(/[?&]mdate=([a-e])/) || [, PREVIEW ? 'a' : ''])[1];
+let DATE_STYLE = (location.search.match(/[?&]mdate=([a-k])/) || [, PREVIEW ? 'a' : ''])[1];
 const weekDate = (w) => {
   const a = D(w), b = D(shift(w, 6)), y = b.getUTCFullYear(), M = (x) => MON[x.getUTCMonth()], m = (x) => M(x).slice(0, 3);
   const same = a.getUTCMonth() === b.getUTCMonth();
+  // f-h: "Week of December 13–19, 2026" with an en dash, "to", or a spaced en dash; i-k the same with ordinals (13th, 19th)
+  if ('fghijk'.includes(DATE_STYLE)) {
+    const k = 'fghijk'.indexOf(DATE_STYLE), n = (x) => (k > 2 ? ord(x.getUTCDate()) : x.getUTCDate()), sep = ['–', ' to ', ' – '][k % 3];
+    return `Week of ${M(a)} ${n(a)}${sep}${same ? '' : M(b) + ' '}${n(b)}, ${y}`;
+  }
   if (DATE_STYLE === 'b') return `${M(a)} ${a.getUTCDate()} to ${same ? '' : M(b) + ' '}${b.getUTCDate()}, ${y}`;
   if (DATE_STYLE === 'c') return `Week of ${range(w)}`;
   if (DATE_STYLE === 'd') return `${m(a)} ${a.getUTCDate()} – ${same ? '' : m(b) + ' '}${b.getUTCDate()}, ${y}`;
@@ -1115,7 +1120,7 @@ if (PREVIEW) {
   bar.innerHTML = '<span style="align-self:center">Preview:</span>' + opts.map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('');
   bar.innerHTML += `<select id="pvcol" aria-label="Poppy color" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${Object.keys(PAL).map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select>`;
   bar.innerHTML += `<select id="pvy" aria-label="Your pick yesterday" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark"><option value="safe">Yesterday: safe</option><option value="cut">Yesterday: cut</option><option value="none">Yesterday: didn’t play</option></select>`;
-  bar.innerHTML += `<select id="pvm" aria-label="Masthead date" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['a', 'Date: Week of December 13, 2026'], ['b', 'Date: December 13 to 19, 2026'], ['c', 'Date: Week of December 13 to 19'], ['d', 'Date: Dec 13 – 19, 2026'], ['e', 'Date: Sun, Dec 13 to Sat, Dec 19']].map(([k, l]) => `<option value="${k}"${k === DATE_STYLE ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  bar.innerHTML += `<select id="pvm" aria-label="Masthead date" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['a', 'Date: Week of December 13, 2026'], ['b', 'Date: December 13 to 19, 2026'], ['c', 'Date: Week of December 13 to 19'], ['d', 'Date: Dec 13 – 19, 2026'], ['e', 'Date: Sun, Dec 13 to Sat, Dec 19'], ['f', 'Date: Week of December 13–19, 2026'], ['g', 'Date: Week of December 13 to 19, 2026'], ['h', 'Date: Week of December 13 – 19, 2026'], ['i', 'Date: Week of December 13th–19th, 2026'], ['j', 'Date: Week of December 13th to 19th, 2026'], ['k', 'Date: Week of December 13th – 19th, 2026']].map(([k, l]) => `<option value="${k}"${k === DATE_STYLE ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   bar.querySelector('#pvcol').onchange = (e) => { SIM.setColor(e.target.value); load(); };
   bar.querySelector('#pvm').onchange = (e) => { DATE_STYLE = e.target.value; render(); };
   bar.querySelector('#pvy').onchange = (e) => { SIM.setYesterday(e.target.value); load(); };
