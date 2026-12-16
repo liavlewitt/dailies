@@ -340,7 +340,7 @@ function emojiGrid(bd,C=8){
   const cs=bd.coins;let best=null;
   for(let u=8;u<=34;u+=.5)for(let ox=0;ox<u;ox+=.5){
     let ex=0;const col=cs.map(c=>{const t=(c[0]-ox)/u-(c[2]===30?.5:0),r=Math.round(t);ex+=Math.abs(t-r)*u;return r});
-    const lo=Math.min(...col),hi=Math.max(...cs.map((c,i)=>col[i]+(c[2]===30?1:0)));if(hi-lo+1>C)continue;
+    const lo=Math.min(...col),hi=Math.max(...cs.map((c,i)=>col[i]+(c[2]===30?1:0)));if(hi-lo+1>C+1)continue;
     for(let v=12;v<=30;v+=1)for(let a=4;a<=30;a+=2){
       let ey=0,ok=true;const row=cs.map(c=>{if(c[1]===50)return 0;const d=Math.abs(c[1]-50),t=1+(d-a)/v,r=Math.max(1,Math.round(t));ey+=Math.abs(t-r)*v;return c[1]<50?-r:r});
       if(!ok)continue;
@@ -349,11 +349,12 @@ function emojiGrid(bd,C=8){
       // neighbours in the same row may not touch
       for(let i=0;i<cs.length&&ok;i++)for(let j=0;j<cs.length;j++)if(i!==j&&row[i]===row[j]){const wi=cs[i][2]===30?2:1;if(col[j]===col[i]+wi){ok=false;break}}
       if(!ok)continue;
-      const rows=Math.max(...row)-Math.min(...row)+1,cost=ex+ey+4*(hi-lo+1)+12*rows;
-      if(!best||cost<best.cost)best={cost,col,row,lo,hi}}
+      const rows=Math.max(...row)-Math.min(...row)+1,p=(50-ox)/u,cx=Math.abs(2*p-Math.round(2*p))*u/2,cost=ex+ey+cx*2+4*(hi-lo+1)+12*rows;
+      if(!best||cost<best.cost)best={cost,col,row,lo,hi,p:Math.round(2*p)/2}}
   }
-  const {col,row,lo,hi}=best,W=hi-lo+1,L=Math.floor((C-W)/2),r0=Math.min(...row),r1=Math.max(...row),out=[];
-  for(let r=r0;r<=r1;r++){const cells=Array(C).fill(r===0?'➖':'⬛');
+  const {col,row,lo,hi,p}=best,W=hi-lo+1;let N=C,L=0;for(const n of [C,C+1,C-1]){const l=(n-1)/2-(p-lo);if(l===Math.floor(l)&&l>=0&&l+W<=n){N=n;L=l;break}}
+  const r0=Math.min(...row),r1=Math.max(...row),out=[];
+  for(let r=r0;r<=r1;r++){const cells=Array(N).fill(r===0?'➖':'⬛');
     cs.forEach((c,i)=>{if(row[i]!==r)return;const x=L+col[i]-lo;cells[x]=KEY[c[2]];if(c[2]===30)cells[x+1]=''});out.push(cells.join(''))}
   return out.join('\n');
 }
