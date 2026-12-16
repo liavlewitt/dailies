@@ -376,14 +376,14 @@ function stats() {
   return `<div class="stats bs"><span><b>${S ? fmt(p) : '–'}</b> ${p === 1 ? 'player' : 'players'} today</span><span>Time left <b style="font-variant-numeric:tabular-nums" id="tm">${tm}</b></span></div>`;
 }
 const times = (t) => (t === 1 ? 'once' : `${fmt(t)} times`);
-// Yesterday's median, average (rounded) and most picked number (lowest wins a tie), from its [num, count] histogram.
+// Yesterday's median and average (both rounded to whole numbers) and most picked number (lowest wins a tie), from its [num, count] histogram.
 function dayFigs(counts) {
   const n = counts.reduce((a, [, c]) => a + c, 0);
   if (!n) return { median: '–', avg: '–', most: '–' };
   const at = (i) => { let s = 0; for (const [v, c] of counts) { s += c; if (i < s) return v; } };
   const m = (at(Math.floor((n - 1) / 2)) + at(Math.floor(n / 2))) / 2;
   const top = counts.reduce((b, x) => (x[1] > b[1] || (x[1] === b[1] && x[0] < b[0]) ? x : b));
-  return { median: String(m), avg: fmt(Math.round(counts.reduce((a, [v, c]) => a + v * c, 0) / n)), most: `${top[0]}, picked ${times(top[1])}` };
+  return { median: fmt(Math.round(m)), avg: fmt(Math.round(counts.reduce((a, [v, c]) => a + v * c, 0) / n)), most: `${top[0]}, picked ${times(top[1])}` };
 }
 function yesterday() {
   const y = S && S.yesterday, none = !y || !y.players;
