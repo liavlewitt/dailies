@@ -140,6 +140,7 @@ body.od .brand{display:flex;align-items:flex-start;gap:12px;margin:2px 0 16px}bo
 body.sp main{padding-top:28px}
 body.sp .brand{display:flex;align-items:center;gap:12px;margin:2px 0 18px}body.sp .brand img{width:44px;height:44px;flex:none}
 body.sp .brand span{font:italic 700 30px/1 "Barlow Semi Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
+body.sp .brand span.bsup{font:italic 700 12px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.08em;color:var(--acc);align-self:flex-start;margin:7px 0 0 -6px}
 body.sp .day:disabled{opacity:.35;cursor:default}
 body.sp .big{margin-top:4px}
 body.sp .day .dn{display:block!important;font-size:10.5px;color:inherit;white-space:nowrap;letter-spacing:-.2px}
@@ -358,7 +359,7 @@ const hashGroup=()=>{const m=/^#g-([a-z0-9]{6})$/.exec(location.hash||'');return
 const newId=(n=6)=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
 let group=hashGroup()||ls.get('pw-group')||null,ST=null,err=null,sday=null,draft={c:[],dbl:false},copied=false,busy=false;
 if(group&&!hashGroup())try{history.replaceState(null,'','#g-'+group)}catch(e){}
-const BRAND='<div class="brand"><img src="brand/point-war-180.png" alt=""><span>Point War</span></div>';
+const BRAND='<div class="brand"><img src="brand/point-war-180.png" alt=""><span>Point War</span><span class="bsup">Beta</span></div>';
 
 async function call(path,body){
   if(SIM)return simCall(path,body);
