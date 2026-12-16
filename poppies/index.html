@@ -51,7 +51,7 @@ body.loading .page{visibility:hidden}
 .sig{text-align:center;font-size:40px;font-weight:700;line-height:49px;white-space:nowrap}
 .sig svg{vertical-align:baseline;position:relative;top:1px;margin-right:8px;overflow:visible}
 .sig span{display:inline-block;letter-spacing:-1.5px;padding-right:.5px}
-.promo-box{position:absolute;left:calc(75% + 40px);top:38.5px;transform:translate(-50%,-50%);line-height:0;pointer-events:none}
+.promo-box{position:absolute;left:min(calc(75% + 44px),calc(100% - 38px));top:72px;transform:translate(-50%,-100%);line-height:0;pointer-events:none}
 .promo-box svg{display:block;overflow:visible}
 .ears{margin-top:8px;border-top:1px solid #2e2a24;border-bottom:3px solid #2e2a24;padding:5px 0;display:flex;justify-content:space-between;font-size:12px}
 /* packet */
@@ -208,7 +208,7 @@ body.loading .page{visibility:hidden}
   .page{max-width:none}
   .wrap{width:840px;margin:0 auto}
   .sig{zoom:1.5}
-  .promo-box{left:calc(75% + 64.5px);top:51px}
+  .promo-box{left:calc(75% + 64.5px);top:97px}
   .cols{flex-direction:row;align-items:stretch}
   .col{width:390px;flex:none}
   .vrule{display:block;flex:none;align-self:stretch;width:1px;margin:18px 29px 0 30px;background:#2e2a24}
@@ -301,56 +301,14 @@ const weekDate = (w) => {
   if (a.getUTCMonth() === b.getUTCMonth()) return `Week of ${M(a)} ${a.getUTCDate()} to ${b.getUTCDate()}, ${yb}`;
   return `${M(a)} ${a.getUTCDate()} to ${M(b)} ${b.getUTCDate()}, ${yb}`;
 };
-// Old-style "new winner every week" promo beside the masthead (review directions a-e; off on live until Liav picks).
-let PROMO_STYLE = (location.search.match(/[?&]promo=([a-e0])/) || [, PREVIEW ? 'a' : ''])[1];
+// "New winner every week" zinc garden marker in the masthead, stuck into the rule right of the logo:
+// small plate (72px desktop, 44px phone) on medium wire legs (22px desktop, 13px phone).
 function promo() {
-  const st = PROMO_STYLE; if (!st || st === '0') return '';
-  const INK = '#2e2a24', RED = '#c2523c', OXB = '#7c2f25', SLATE = '#5b7688', SAGE = '#76845a', PAPER = '#ece2cb';
-  const F = `font-family="'Helvetica Neue','TeX Gyre Heros',Helvetica,Arial,sans-serif"`;
-  const tx = (x, y, s, size, w, fill, ls = 0, extra = '') => `<text x="${x}" y="${y}" ${F} font-size="${size}" font-weight="${w}" fill="${fill}" letter-spacing="${ls}" text-anchor="middle" ${extra}>${s}</text>`;
-  const desk = matchMedia('(min-width: 900px)').matches;
-  let vb, w, h, body;
-  if (st === 'a') { // A. Newspaper ear: a boxed notice with double rules, like the weather box beside an old front-page nameplate
-    vb = '0 0 120 84'; body =
-      `<g filter="url(#bleedS)"><rect x="1" y="1" width="118" height="82" fill="none" stroke="${INK}" stroke-width="2"/><rect x="5" y="5" width="110" height="74" fill="none" stroke="${INK}" stroke-width=".8"/>` +
-      `<path d="M16 31h88M16 58h88" stroke="${INK}" stroke-width=".8"/>` +
-      tx(60, 24, 'A NEW', 11, 700, INK, 3) + tx(60, 72, 'EVERY WEEK', 10.5, 700, INK, 1.6) + `</g>` +
-      `<g filter="url(#bleed)">${tx(60, 52.5, 'Winner', 24, 700, RED, -0.6)}</g>`;
-  } else if (st === 'b') { // B. Starburst seal in poppy red, set at an angle like a price burst on an old ad
-    const pts = []; for (let i = 0; i < 48; i++) { const r = i % 2 ? 41.5 : 47, a = (i / 48) * Math.PI * 2; pts.push(`${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`); }
-    vb = '-50 -50 100 100'; body =
-      `<g transform="rotate(-10)"><g filter="url(#bleed)"><polygon points="${pts.join(' ')}" fill="${RED}"/></g>` +
-      `<g filter="url(#bleedS)"><circle r="35" fill="none" stroke="${PAPER}" stroke-width="1"/><circle r="32" fill="none" stroke="${PAPER}" stroke-width=".5"/>` +
-      tx(0, -12, 'A NEW', 9, 700, PAPER, 2) + tx(0, 6.5, 'WINNER', 15.5, 700, PAPER, 0.4) + tx(0, 20, 'EVERY WEEK', 7.4, 700, PAPER, 1.1) + `</g></g>`;
-  } else if (st === 'c') { // C. Folded ribbon banner in slate, with lines above and below in ink
-    vb = '0 0 150 84'; body =
-      `<g filter="url(#bleedS)">${tx(75, 16, 'A NEW', 10.5, 700, INK, 3)}${tx(75, 78, 'EVERY WEEK', 10.5, 700, INK, 1.6)}</g>` +
-      `<g filter="url(#bleedS)"><path d="M4 30h26v28H4l8-14z" fill="#46606f"/><path d="M146 30h-26v28h26l-8-14z" fill="#46606f"/>` +
-      `<path d="M22 58l8 6v-6z M128 58l-8 6v-6z" fill="#34495a"/><rect x="22" y="24" width="106" height="34" fill="${SLATE}"/>` +
-      `<path d="M26 28h98M26 54h98" stroke="${PAPER}" stroke-width=".6" stroke-dasharray="2 2"/></g>` +
-      `<g filter="url(#bleed)">${tx(75, 49, 'WINNER', 19, 700, PAPER, 0.8)}</g>`;
-  } else if (st === 'd') { // D. Postmark: a round date stamp with wavy cancellation lines, in oxblood
-    vb = '0 0 156 84'; const waves = [0, 1, 2, 3, 4].map((i) => `<path d="M76 ${22 + i * 10} q 9 -5 18 0 t 18 0 t 18 0 t 18 0" fill="none" stroke="${OXB}" stroke-width="1.6"/>`).join('');
-    body =
-      `<g transform="rotate(-7 42 42)" filter="url(#bleedS)"><circle cx="42" cy="42" r="38" fill="none" stroke="${OXB}" stroke-width="2.2"/><circle cx="42" cy="42" r="26" fill="none" stroke="${OXB}" stroke-width="1.2"/>` +
-      `<defs><path id="pmT" d="M11 42a31 31 0 0 1 62 0"/><path id="pmB" d="M8 42a34 34 0 0 0 68 0"/></defs>` +
-      `<text ${F} font-size="8.6" font-weight="700" fill="${OXB}" letter-spacing="1.4" text-anchor="middle"><textPath href="#pmT" startOffset="50%">A NEW WINNER</textPath></text>` +
-      `<text ${F} font-size="8.6" font-weight="700" fill="${OXB}" letter-spacing="1.4" text-anchor="middle"><textPath href="#pmB" startOffset="50%">EVERY WEEK</textPath></text>` +
-      tx(42, 40, 'EVERY', 7, 700, OXB, 1) + tx(42, 53, 'SUN', 13, 700, OXB, 1.2) + `</g><g filter="url(#bleedS)">${waves}</g>`;
-  } else { // E. Laurel wreath in sage around the words, like a prize medal on an old label
-    vb = '-60 -44 120 88';
-    const leaves = []; for (const sd of [-1, 1]) for (let i = 0; i < 8; i++) {
-      const a = (112 + i * 19) * Math.PI / 180, r = 37, x = sd * r * Math.cos(a) * -1, y = r * Math.sin(a) * 0.95, tang = (Math.atan2(Math.cos(a) * 0.95, sd * Math.sin(a)) * 180) / Math.PI;
-      leaves.push(`<ellipse cx="${x.toFixed(2)}" cy="${(-y).toFixed(2)}" rx="6" ry="2.4" transform="rotate(${(tang + sd * 35).toFixed(1)} ${x.toFixed(2)} ${(-y).toFixed(2)})" fill="${SAGE}"/>`);
-    }
-    body =
-      `<g filter="url(#worn)"><path d="M-6 39 C-30 34 -44 14 -40 -18 M6 39 C30 34 44 14 40 -18" fill="none" stroke="${SAGE}" stroke-width="1.3"/>${leaves.join('')}</g>` +
-      `<g filter="url(#bleedS)">${tx(0, -12, 'A NEW', 8.5, 700, INK, 2.4)}${tx(0, 19, 'EVERY WEEK', 7.6, 700, INK, 1.1)}<path d="M-18 -7h36M-18 9h36" stroke="${INK}" stroke-width=".6"/></g>` +
-      `<g filter="url(#bleed)">${tx(0, 5.4, 'Winner', 15, 700, RED, -0.3)}</g>`;
-  }
-  const [, , vw, vh] = vb.split(' ').map(Number), H = desk ? 74 : 49, W0 = desk ? 240 : 72;
-  h = H; w = (vw / vh) * h; if (w > W0) { w = W0; h = (vh / vw) * w; }
-  return `<div class="promo-box"><svg width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="${vb}">${body}</svg></div>`;
+  const desk = matchMedia('(min-width: 900px)').matches, pw = desk ? 72 : 44, leg = desk ? 22 : 13, k = pw / 96, vh = (50 + leg / k).toFixed(2);
+  const F = `font-family="'Helvetica Neue','TeX Gyre Heros',Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="12.6" fill="#2e2a24" letter-spacing="-0.3"`;
+  return `<div class="promo-box"><svg width="${pw}" height="${(vh * k).toFixed(1)}" viewBox="0 0 96 ${vh}">` +
+    `<g filter="url(#worn)"><path d="M26 44V${vh}M70 44V${vh}" stroke="#6f7679" stroke-width="2.2" stroke-linecap="round"/><rect x="4" y="6" width="88" height="44" rx="3" fill="#a6aca8"/></g>` +
+    `<g filter="url(#bleedS)"><rect x="8" y="10" width="80" height="36" rx="2" fill="none" stroke="#7f8784" stroke-width="1"/><text x="48" y="26" ${F}>New winner</text><text x="48" y="40.5" ${F}>every week</text></g></svg></div>`;
 }
 const volLabel = (v) => 'Vol. ' + (v < 1 ? '0.9' : v);
 const clock = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -1167,15 +1125,14 @@ if (PREVIEW) {
   bar.innerHTML = '<span style="align-self:center">Preview:</span>' + opts.map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('');
   bar.innerHTML += `<select id="pvcol" aria-label="Poppy color" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${Object.keys(PAL).map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select>`;
   bar.innerHTML += `<select id="pvy" aria-label="Your pick yesterday" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark"><option value="safe">Yesterday: safe</option><option value="cut">Yesterday: cut</option><option value="none">Yesterday: didn’t play</option></select>`;
-  bar.innerHTML += `<select id="pvp" aria-label="Promo" style="font:inherit;background:#2e2a24;color:#ece2cb;border:1px solid #ece2cb;padding:3px 6px;color-scheme:dark">${[['a', 'Promo: A Ear box'], ['b', 'Promo: B Starburst'], ['c', 'Promo: C Ribbon'], ['d', 'Promo: D Postmark'], ['e', 'Promo: E Laurel'], ['0', 'Promo: off']].map(([k, l]) => `<option value="${k}"${k === PROMO_STYLE ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   bar.querySelector('#pvcol').onchange = (e) => { SIM.setColor(e.target.value); load(); };
-  bar.querySelector('#pvp').onchange = (e) => { PROMO_STYLE = e.target.value; render(); };
   bar.querySelector('#pvy').onchange = (e) => { SIM.setYesterday(e.target.value); load(); };
   bar.onclick = (e) => { const m = e.target.getAttribute('data-m'); if (!m) return; SIM.set(m); [...bar.querySelectorAll('button')].forEach((b) => b.classList.toggle('on', b === e.target)); load(); };
   document.body.insertBefore(bar, document.body.firstChild);
   bar.querySelector('button').classList.add('on');
 }
 
+matchMedia('(min-width: 900px)').addEventListener('change', () => { $('promo').innerHTML = promo(); });
 load(call('/state?device=' + device)); // asks for the day while the plants file downloads
 setTimeout(() => { if (document.body.classList.contains('loading')) { net = 'Can’t reach the garden. Trying again.'; render(); loaded(); } }, 10000);
 
