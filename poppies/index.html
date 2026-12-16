@@ -412,7 +412,7 @@ function dayFigs(counts) {
 function yesterday() {
   const y = S && S.yesterday, none = !y || !y.players;
   const cut = !!(y && y.mine && y.mine.status === 'cut');
-  const mine = cut ? `<span class="xcut">${y.mine.num}</span>` : y && y.mine ? `${y.mine.num}, ${y.mine.status}` : '–';
+  const mine = cut ? `<span class="xcut">${y.mine.num}</span>` : y && y.mine ? `<span class="xsafe">${y.mine.num}</span>` : '–';
   // Only players who were cut learn the highest number that stayed safe (in safe green); everyone else sees it locked.
   const hsp = cut ? `<span class="xsafe">${y.top ? y.top : '–'}</span>` : `<span class="lock" role="img" aria-label="Locked">${LOCK}</span>`;
   const f = dayFigs(none ? [] : y.counts || []);
