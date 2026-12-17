@@ -140,6 +140,27 @@ body.od .brand{display:flex;align-items:flex-start;gap:12px;margin:2px 0 16px}bo
 body.sp main{padding-top:28px}
 body.sp .brand{display:flex;align-items:center;gap:12px;margin:2px 0 18px}body.sp .brand img{width:44px;height:44px;flex:none}
 body.sp .brand span{font:italic 700 30px/1 "Barlow Semi Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
+body.sp .brand span{white-space:nowrap;flex:none}
+body.sp .brand .hlinks{margin-left:auto;display:flex;align-items:center;gap:18px;white-space:nowrap}
+body.sp .brand .rules{background:none;border:0;padding:10px 0;min-height:44px;color:var(--ink);font:500 15px Figtree,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;white-space:nowrap}body.sp .brand .rules:hover{opacity:.8}
+#gmodal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72)}
+#gmodal .tcard{position:relative;max-width:460px;width:100%;background:#0e0d0b;border:1px solid var(--line);border-radius:3px;padding:22px 22px 14px;font:15px/1.5 Figtree,sans-serif;color:var(--ink)}
+#gmodal h2{font:italic 700 26px/1.1 "Barlow Semi Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
+#gmodal .tbtns{display:flex;margin:20px 0 8px}#gmodal .tbtns .btn{width:100%;font-size:15px}
+#gmodal .gx{position:absolute;top:8px;right:8px;width:40px;height:40px;background:none;border:0;color:var(--mute);font:300 28px/1 Figtree,sans-serif;cursor:pointer}
+#gmodal .gx:hover{color:var(--ink)}
+#gmodal .glist{list-style:none;margin:6px 0 0;padding:0;max-height:min(56vh,440px);overflow:auto}
+#gmodal .glist li+li{border-top:1px solid var(--line)}
+#gmodal .gi{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:12px 4px;text-align:left;color:var(--ink);cursor:pointer;font:15px/1.3 Figtree,sans-serif}
+#gmodal .gi:hover{background:#141311}
+#gmodal .gw{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#gmodal .gn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+#gmodal .gd{font-size:13px;color:var(--mute)}
+#gmodal .gi.cur .gd{color:#c8a75e}
+#gmodal .gp{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+#gmodal .gp svg{width:13px;height:13px;flex:none}
+#gmodal .gp.on{color:#c8a75e}
+#gmodal .gt{font:italic 700 26px/1 "Barlow Semi Condensed",sans-serif;color:#c8a75e;min-width:44px;text-align:right}
 body.sp .brand span.bsup{font:italic 700 12px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.08em;color:var(--acc);align-self:flex-start;margin:7px 0 0 -6px}
 body.sp .day:disabled{opacity:.35;cursor:default}
 body.sp .big{margin-top:4px}
@@ -360,7 +381,34 @@ const hashGroup=()=>{const m=/^#g-([a-z0-9]{6})$/.exec(location.hash||'');return
 const newId=(n=6)=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
 let group=hashGroup()||ls.get('pw-group')||null,ST=null,err=null,sday=null,draft={c:[],dbl:false},copied=false,busy=false;
 if(group&&!hashGroup())try{history.replaceState(null,'','#g-'+group)}catch(e){}
-const BRAND='<div class="brand"><img src="brand/point-war-180.png" alt=""><span>Point War</span><span class="bsup">Beta</span></div>';
+const BRAND0='<div class="brand"><img src="brand/point-war-180.png" alt=""><span>Point War</span><span class="bsup">Beta</span>';
+// New game / All games (Liav 2026-12-17): "New game" starts a separate game with its own link, alongside this one.
+// Once you have another game going, it reads "All games" and lists your games: who's in each, the week day,
+// your points, whether you've played today's table, and New game at the bottom.
+let GAMES=null;
+const otherGames=()=>(GAMES||[]).filter(x=>x.g!==group);
+function brand(){const all=otherGames().length>0;if(!all&&!group)return BRAND0+'</div>';
+  return BRAND0+`<span class="hlinks"><button class="rules" id="${all?'allgames':'newgame'}">${all?'All games':'New game'}</button></span></div>`}
+async function loadGames(){try{const r=await call('/games?'+new URLSearchParams({device}));const was=otherGames().length>0;GAMES=r.games||[];
+  if(document.getElementById('gmodal'))fillGames();else if((otherGames().length>0)!==was)render()}catch(e){}}
+const CHECK='<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.25" fill="currentColor"/><polyline points="3.4,6.2 5.2,8 8.7,4.3" fill="none" stroke="#0e0d0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const RING='<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+function gameRow(x){
+  const who=x.others.length?'With '+esc(x.others.slice(0,3).join(', '))+(x.others.length>3?' +'+(x.others.length-3):''):'Waiting for players';
+  const when=x.started?'Day '+(x.i+1):'Starts when someone joins',cur=x.g===group;
+  return `<li><button class="gi${cur?' cur':''}" data-g="${x.g}"><span class="gw"><span class="gn">${who}</span><span class="gd">${when}${cur?' · This game':''}</span></span><span class="gp ${x.played?'on':''}">${x.played?CHECK+'Played':RING+'Not played'}</span><b class="gt">${x.t}</b></button></li>`;
+}
+function fillGames(){const l=document.getElementById('glist');if(l)l.innerHTML=(GAMES||[]).map(gameRow).join('')}
+function showGames(){if(document.getElementById('gmodal'))return;const m=document.createElement('div');m.id='gmodal';
+  m.innerHTML=`<div class="tcard" role="dialog" aria-modal="true" aria-labelledby="gmh"><button class="gx" id="gclose" aria-label="Close">×</button><h2 id="gmh">Your games</h2><ol class="glist" id="glist"></ol><div class="tbtns"><button class="btn" id="gnew">New game</button></div></div>`;
+  document.body.appendChild(m);fillGames();m.addEventListener('click',e=>{if(e.target===m)closeGames()});
+  document.getElementById('gclose').onclick=closeGames;document.getElementById('gnew').onclick=()=>{closeGames();newGame()};
+  m.querySelector('#glist').addEventListener('click',e=>{const b=e.target.closest('.gi');if(!b)return;closeGames();if(b.dataset.g!==group)setGroup(b.dataset.g)});
+  document.getElementById('gnew').focus();loadGames()}
+function closeGames(){const m=document.getElementById('gmodal');if(m)m.remove()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGames()});
+function newGame(){try{history.pushState(null,'',location.pathname)}catch(e){}
+  group=null;ls.set('pw-group','');ST=null;err=null;sday=null;copied=false;draft={c:[],dbl:false};scrollTo(0,0);render();load()}
 
 async function call(path,body){
   if(SIM)return simCall(path,body);
@@ -370,7 +418,8 @@ async function call(path,body){
   return j;
 }
 async function load(){
-  try{const n=await call('/state?'+new URLSearchParams(group?{g:group,device}:{device}));if(ST&&n.day!==ST.day){sday=null;draft={c:[],dbl:false}}ST=n;err=null}catch(e){err=e.message}
+  const g0=group;loadGames();
+  try{const n=await call('/state?'+new URLSearchParams(group?{g:group,device}:{device}));if(group!==g0)return;if(ST&&n.day!==ST.day){sday=null;draft={c:[],dbl:false}}ST=n;err=null}catch(e){if(group!==g0)return;err=e.message}
   render();
 }
 
@@ -476,15 +525,17 @@ function past(){
 }
 function render(){
   const v=document.getElementById('v');
-  if(err&&!ST){v.innerHTML=BRAND+`<p class="note">Couldn't reach the game server.</p><button class="btn ghost" id="retry">Try again</button>`;return}
-  if(!ST){v.innerHTML=BRAND+'<p class="note">Loading…</p>';return}
+  if(err&&!ST){v.innerHTML=brand()+`<p class="note">Couldn't reach the game server.</p><button class="btn ghost" id="retry">Try again</button>`;return}
+  if(!ST){v.innerHTML=brand()+'<p class="note">Loading…</p>';return}
   if(sday==null||sday>ST.i)sday=ST.i;
-  v.innerHTML=BRAND+(sday<ST.i?past():ST.me?today():board());
+  v.innerHTML=brand()+(sday<ST.i?past():ST.me?today():board());
 }
 
 // ---------- input ----------
 document.getElementById('v').addEventListener('click',async e=>{
   if(e.target.closest('#retry')){err=null;render();load();return}
+  if(e.target.closest('#newgame')){newGame();return}
+  if(e.target.closest('#allgames')){showGames();return}
   if(e.target.closest('#duel')){setGroup('x'+newId(5));return}
   const tp=e.target.closest('.tip');if(tp){tp.classList.toggle('open');return}
     if(e.target.closest('#share')){doShare();return}
@@ -505,7 +556,7 @@ document.getElementById('v').addEventListener('click',async e=>{
     if(busy)return;busy=true;
     const made=!group,g=group||newId(),prev=ST,prevGroup=group,claims=draft.c.slice(),dbl=DOUBLE&&draft.dbl&&ST.dbl<0;
     group=g;ST={...ST,me:{claims,dbl:dbl?1:0},table:null,pending:true};draft={c:[],dbl:false};window.scrollTo(0,0);render();
-    try{const r=await call('/pick',{g,device,side:prev.side,claims,dbl});ls.set('pw-group',g);if(made)ls.set('pw-made',g+':'+r.day);try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null}
+    try{const r=await call('/pick',{g,device,side:prev.side,claims,dbl});ls.set('pw-group',g);if(made)ls.set('pw-made',g+':'+r.day);try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null;loadGames()}
     catch(x){ST=prev;group=prevGroup;draft={c:claims,dbl};alert(x.message==='full'?'This challenge already has two players.':x.message==='closed'?'This group’s week has already started.':"Couldn't save your claims. Try again.")}
     busy=false;render();
   }
