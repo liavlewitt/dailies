@@ -579,7 +579,7 @@ function openArg(i,host){const a=$('arg'),m=(S.missed||[])[i];if(!m)return;(host
   a.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{claim=b.dataset.c;a.querySelectorAll('.seg button').forEach(o=>o.setAttribute('aria-checked',String(o===b)))});
   $('acancel').onclick=closeArg;
   if(!done){$('at').oninput=()=>{$('asend').disabled=!$('at').value.trim()};$('at').focus();
-    $('asend').onclick=()=>{const ap={w:m.w,k:m.k,claim,text:$('at').value.trim().slice(0,300),st:'pending'};const sent=()=>{S.appeal=ap;closeArg();say('Appeal submitted. The editor will review your case and quite probably disagree, at which point he will be right and you will be wrong. Should your appeal be approved, your score will be adjusted, the leaderboard shall be updated accordingly, and you shall be awarded a mark of recognition. Thank you for taking part in our beautiful legal system.');draw()};
+    $('asend').onclick=()=>{const ap={w:m.w,k:m.k,claim,text:$('at').value.trim().slice(0,300),st:'pending'};const sent=()=>{S.appeal=ap;closeArg();say('Appeal submitted. The editor will review your case and quite probably disagree, at which point he will be right and you will be wrong. Should your appeal be approved, your results will be adjusted, and you shall be awarded a mark of recognition. Thank you for taking part in our beautiful legal system.');draw()};
       if(!APL){sent();return}
       $('asend').disabled=true;$('acancel').disabled=true;$('asend').textContent='Sending…';
       fetch(`${LB}/appeal`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({board:CFG.board,device:DEV,word:ap.w,pair:ap.k,claim:ap.claim,text:ap.text})})
