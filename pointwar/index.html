@@ -140,13 +140,84 @@ body.od .brand{display:flex;align-items:flex-start;gap:12px;margin:2px 0 16px}bo
 body.sp main{padding-top:28px}
 body.sp .brand{display:flex;align-items:center;gap:12px;margin:2px 0 18px}body.sp .brand img{width:44px;height:44px;flex:none}
 body.sp .brand span{font:italic 700 30px/1 "Barlow Semi Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
-body.sp .brand span{white-space:nowrap;flex:none}
-body.sp .brand .hlinks{margin-left:auto;display:flex;align-items:center;gap:18px;white-space:nowrap}
-body.sp .brand .rules{background:none;border:0;padding:10px 0;min-height:44px;color:var(--ink);font:500 15px Figtree,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;white-space:nowrap}body.sp .brand .rules:hover{opacity:.8}
-#gmodal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72)}
-#gmodal .tcard{position:relative;max-width:460px;width:100%;background:#0e0d0b;border:1px solid var(--line);border-radius:3px;padding:22px 22px 14px;font:15px/1.5 Figtree,sans-serif;color:var(--ink)}
-#gmodal h2{font:italic 700 26px/1.1 "Barlow Semi Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
-#gmodal .tbtns{display:flex;margin:20px 0 8px}#gmodal .tbtns .btn{width:100%;font-size:15px}
+body.sp .brand .rules{margin-left:auto;background:none;border:0;padding:10px 0;min-height:44px;color:var(--ink);font:500 15px Figtree,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}body.sp .brand .rules:hover{opacity:.8}
+body.sp .brand span.bsup{font:italic 700 12px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.08em;color:var(--acc);align-self:flex-start;margin:7px 0 0 -6px}
+body.sp .day:disabled{opacity:.35;cursor:default}
+body.sp .big{margin-top:4px}
+body.sp .day .dn{display:block!important;font-size:10.5px;color:inherit;white-space:nowrap;letter-spacing:-.2px}
+body.sp .days{margin-bottom:4px}.cdrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 18px}#cd{font:500 11px/1.2 Figtree,sans-serif;font-variant-numeric:tabular-nums;color:var(--mute);text-align:center;white-space:nowrap}
+body.sp .invite{margin-top:10px}body.sp .invite2{margin-top:6px}.share .sbtn{width:132px;flex:none}
+.tip{position:relative;text-decoration:underline dotted;text-underline-offset:3px;cursor:help;outline-offset:2px}
+.tipx{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:min(240px,80vw);padding:8px 12px;background:#fff;color:#000;font:13px/1.35 Figtree,sans-serif;text-align:left;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.tip:focus-visible .tipx,.tip.open .tipx{opacity:1}@media(hover:hover){.tip:hover .tipx{opacity:1}}
+body.sp #go{transition:opacity .15s}@media(hover:hover){body.sp #go:not(:disabled):hover{opacity:.8}}
+footer{max-width:640px;margin:0 auto;padding:0 max(5vw,16px) 36px;font:13px Figtree,sans-serif;color:var(--mute)}
+footer a{color:inherit}
+#pv{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px max(5vw,16px);background:#2b2722;color:#faf8f3;font:13px Figtree,sans-serif}
+#pv .pvas{margin-left:auto;display:flex;gap:6px;align-items:center}#pv select{font:500 12px Figtree,sans-serif;background:#2b2722;color:#faf8f3;border:1px solid #6f675c;border-radius:3px;padding:4px 6px}
+#pv button{font:500 12px Figtree,sans-serif;background:transparent;color:#faf8f3;border:1px solid #6f675c;border-radius:3px;padding:5px 8px;cursor:pointer}
+.live .lb li.pick{cursor:pointer;-webkit-tap-highlight-color:transparent}.live .lb li.pick:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}@media(hover:hover){.live .lb li.pick:not(.you):hover{background:#141311}}
+.coin[role=img]{cursor:default}
+/* result figures */
+.stats{display:flex;gap:28px;margin:8px 0 2px;flex-wrap:wrap}.stats div{margin:0}.stats dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a847b;margin:0 0 2px}.stats dd{margin:0;font:italic 700 38px/1 "Barlow Semi Condensed",sans-serif;color:#c8a75e;font-variant-numeric:tabular-nums}.stats div+div dd{color:#d9d3c7}
+/* every button fades on hover like Lock in (Liav 2026-12-16) */
+body.sp .btn{font-style:normal} /* Liav: button text is upright, not italic */
+.btn{transition:opacity .15s}.btn:not(:disabled):hover{opacity:.8}.btn:not(:disabled):active{opacity:.65}
+.legend{text-align:center;margin:8px 0 0}
+.stats.mini{gap:20px;margin:4px 0 12px}.stats.mini dd{font-size:24px}
+.stats .lostx dd{font-size:24px;padding-top:12px}.stats.mini .lostx dd{font-size:17px;padding-top:5.5px} /* Lost matters only in tie breaks, so it's smaller than Won (Liav 2026-12-16) */.stats.mini .vsx dd{font:600 15px/24px Figtree,sans-serif;color:var(--ink);font-style:normal}
+/* tutorial */
+#coach{border:1px solid var(--line);background:#0e0d0b;border-radius:3px;padding:14px 16px 6px;margin:0 0 18px;font:15px/1.5 Figtree,sans-serif;color:var(--ink)}
+#coach p{margin:0 0 10px}
+/* New game (Liav 2026-12-16): options A links, B menu, C footer button, D small button */
+body.sp .brand span{white-space:nowrap;flex:none}body.sp .brand .hlinks{margin-left:auto;display:flex;align-items:center;gap:18px;white-space:nowrap}body.sp .brand .hlinks button{white-space:nowrap}@media(max-width:420px){body.sp .brand .hlinks{gap:14px}body.sp .brand .ngb{padding:0 8px;font-size:13px}}
+body.sp .brand .hlinks .rules{margin-left:0}
+body.sp .brand .ngb{min-height:36px;padding:0 10px;font-size:14px;white-space:nowrap}
+body.sp .brand .hmenu{margin-left:auto;position:relative}
+body.sp .brand .dots{background:none;border:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--ink);padding:0}
+body.sp .brand .dots i{width:5px;height:5px;border-radius:50%;background:currentColor;display:block}
+body.sp .brand .dots:hover{opacity:.8}
+body.sp .brand .hpop{position:absolute;right:0;top:46px;z-index:20;display:flex;flex-direction:column;min-width:160px;background:#0e0d0b;border:1px solid var(--line);border-radius:3px;padding:6px 0}
+body.sp .brand .hpop[hidden]{display:none}
+body.sp .brand .hpop button{background:none;border:0;text-align:left;padding:10px 16px;min-height:44px;color:var(--ink);font:500 15px Figtree,sans-serif;cursor:pointer}
+body.sp .brand .hpop button:hover{background:#1a1816}
+.ngfoot{margin:28px 0 0;display:flex;justify-content:center}
+
+/* Result moments (Liav 2026-12-16) */
+.rvw .coin,.rvw .cut{transform-box:fill-box;transform-origin:center}.rvw .cut{transform-origin:left center}
+.rvplus{position:fixed;z-index:50;transform:translate(-50%,-50%);font:italic 700 22px "Barlow Semi Condensed",sans-serif;color:#c8a75e;pointer-events:none}
+.stats dd{display:inline-block}
+#wkm{position:fixed;inset:0;z-index:35;background:rgba(5,5,5,.94);overflow:hidden;display:flex;align-items:flex-start;justify-content:center;padding:max(60px,10vh) 20px 20px}
+#wkm .wkin{width:100%;max-width:460px}
+#pv~#wkm{padding-top:140px} /* preview only: clear the preview bar */
+#wkm .lb li{position:relative;overflow:hidden}
+#wkm .wkbar{position:absolute;inset:0;background:linear-gradient(90deg,rgba(200,167,94,.55),rgba(200,167,94,.18));transform-origin:left;pointer-events:none}
+#wkm .wkcard{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.84);padding:20px}
+#wkm .wkcard small{font:500 11px Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+#wkm .wkcard .w{color:#efe9dd;font:italic 700 34px/1.05 "Barlow Semi Condensed",sans-serif;text-transform:uppercase;margin:6px 0 2px}
+#wkm .wkcard .t{font:italic 700 54px/1 "Barlow Semi Condensed",sans-serif;color:#c8a75e;margin:0}
+#wkm .wkb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#wkm .rain{position:absolute;z-index:3;pointer-events:none}
+
+/* Tutorial on desktop (Liav 2026-12-16): the coach box sits in a column to the right of the board instead of pushing it down. */
+@media(min-width:1000px){
+  main#v.tu{max-width:1000px;display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:40px;align-items:start}
+  main#v.tu>*{grid-column:1}
+  main#v.tu>#coach{grid-column:2;grid-row:1/span 40;position:sticky;top:76px;margin:0}
+}
+#coach .ck2{font:600 11px/1.2 Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+#coach .row{margin:12px 0 6px}#coach b{color:#efe9dd}
+.lk{background:none;border:0;padding:6px 0;color:var(--mute);font:13px/1.4 Figtree,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.tcue{outline:2px dashed var(--acc);outline-offset:4px}
+.cuering{fill:none;stroke:#c8a75e;stroke-width:.6;stroke-dasharray:1.6 1.2}
+@media(prefers-reduced-motion:no-preference){.cuering{animation:cuer 1.2s ease-in-out infinite}@keyframes cuer{50%{opacity:.35}}}
+:is(#tmodal,#gmodal){position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72)}
+:is(#tmodal,#gmodal) .tcard{max-width:420px;width:100%;background:#0e0d0b;border:1px solid var(--line);border-radius:3px;padding:22px 22px 14px;font:15px/1.5 Figtree,sans-serif;color:var(--ink)}
+:is(#tmodal,#gmodal) h2{font:italic 700 26px/1.1 "Barlow Semi Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
+:is(#tmodal,#gmodal) .tarr,.tarr{width:.72em;height:.72em;margin-left:.4em;vertical-align:-.02em;display:inline-block}:is(#tmodal,#gmodal) .tgold{color:#c8a75e}:is(#tmodal,#gmodal) p{margin:0}:is(#tmodal,#gmodal) p+p{margin-top:10px}:is(#tmodal,#gmodal) hr{border:0;border-top:1px solid var(--line);margin:16px 0}:is(#tmodal,#gmodal) .tsm{font-size:13.5px;line-height:1.5;color:#b3ada2}:is(#tmodal,#gmodal) a{color:inherit;text-underline-offset:3px}
+@media(max-width:600px){:is(#tmodal,#gmodal) .tbtns{flex-direction:column-reverse}:is(#tmodal,#gmodal) .tbtns .btn{width:100%}} /* phone: always stacked, full width, Tutorial on top (Liav 2026-12-16) */
+:is(#tmodal,#gmodal) .tbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:20px 0 8px}:is(#tmodal,#gmodal) .tbtns .btn{padding-left:12px;padding-right:12px;font-size:15px;white-space:nowrap}
+#gmodal .tcard{position:relative;max-width:460px}
 #gmodal .gx{position:absolute;top:8px;right:8px;width:40px;height:40px;background:none;border:0;color:var(--mute);font:300 28px/1 Figtree,sans-serif;cursor:pointer}
 #gmodal .gx:hover{color:var(--ink)}
 #gmodal .glist{list-style:none;margin:6px 0 0;padding:0;max-height:min(56vh,440px);overflow:auto}
@@ -160,29 +231,12 @@ body.sp .brand .rules{background:none;border:0;padding:10px 0;min-height:44px;co
 #gmodal .gp{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
 #gmodal .gp svg{width:13px;height:13px;flex:none}
 #gmodal .gp.on{color:#c8a75e}
+#gmodal .tbtns .btn{width:100%}
 #gmodal .gt{font:italic 700 26px/1 "Barlow Semi Condensed",sans-serif;color:#c8a75e;min-width:44px;text-align:right}
-body.sp .brand span.bsup{font:italic 700 12px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.08em;color:var(--acc);align-self:flex-start;margin:7px 0 0 -6px}
-body.sp .day:disabled{opacity:.35;cursor:default}
-body.sp .big{margin-top:4px}
-body.sp .day .dn{display:block!important;font-size:10.5px;color:inherit;white-space:nowrap;letter-spacing:-.2px}
-body.sp .days{margin-bottom:4px}.cdrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 18px}#cd{font:500 11px/1.2 Figtree,sans-serif;font-variant-numeric:tabular-nums;color:var(--mute);text-align:center;white-space:nowrap}
-body.sp .invite{margin-top:10px}body.sp .invite2{margin-top:6px}.share .sbtn{width:132px;flex:none}
-.tip{position:relative;text-decoration:underline dotted;text-underline-offset:3px;cursor:help;outline-offset:2px}
-.tipx{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:min(240px,80vw);padding:8px 12px;background:#fff;color:#000;font:13px/1.35 Figtree,sans-serif;text-align:left;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
-.tip:focus-visible .tipx,.tip.open .tipx{opacity:1}@media(hover:hover){.tip:hover .tipx{opacity:1}}
-body.sp #go{transition:opacity .15s}@media(hover:hover){body.sp #go:not(:disabled):hover{opacity:.8}}
-footer{max-width:640px;margin:0 auto;padding:0 max(5vw,16px) 36px;font:13px Figtree,sans-serif;color:var(--mute)}
-footer a{color:inherit}
-#pv{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px max(5vw,16px);background:#2b2722;color:#faf8f3;font:13px Figtree,sans-serif}
-#pv button{font:500 12px Figtree,sans-serif;background:transparent;color:#faf8f3;border:1px solid #6f675c;border-radius:3px;padding:5px 8px;cursor:pointer}
-.live .lb li.pick{cursor:pointer;-webkit-tap-highlight-color:transparent}.live .lb li.pick:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}@media(hover:hover){.live .lb li.pick:not(.you):hover{background:#141311}}
-.coin[role=img]{cursor:default}
-/* result figures */
-.stats{display:flex;gap:28px;margin:8px 0 2px;flex-wrap:wrap}.stats div{margin:0}.stats dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a847b;margin:0 0 2px}.stats dd{margin:0;font:italic 700 38px/1 "Barlow Semi Condensed",sans-serif;color:#c8a75e;font-variant-numeric:tabular-nums}.stats div+div dd{color:#d9d3c7}
-/* every button fades on hover like Lock in (Liav 2026-12-16) */
-body.sp .btn{font-style:normal} /* Liav: button text is upright, not italic */
-.btn{transition:opacity .15s}.btn:not(:disabled):hover{opacity:.8}.btn:not(:disabled):active{opacity:.65}
-.legend{text-align:center;margin:8px 0 0}
+/* dagger (Liav 2026-12-17, A2) */
+.lb .nn{display:inline-flex;align-items:center;gap:6px}.dag{color:#c25a44;flex:none;display:block}.note.key{display:flex;align-items:center;gap:7px;margin-top:10px}svg.table .tdag{color:#c25a44}
+.trl{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}.trl li{display:flex;align-items:flex-start;gap:10px;color:#c8a75e}.trl .rcoin{flex:none;margin-top:-3px}
+.lb .dl{display:inline-flex;gap:5px;margin-right:12px;font:600 10px/1 Figtree,sans-serif;color:#6f685e}.lb .dl>span{width:10px;display:flex;justify-content:center}.lb .dl .dag{opacity:.5}
 </style></head>
 <body class="sp">
 <main id="v"></main>
@@ -192,15 +246,7 @@ body.sp .btn{font-style:normal} /* Liav: button text is upright, not italic */
 // A group's season starts on the UTC day a second player joins and runs 7 days. Board i = season day i.
 // Everyone in the group plays the day's table against one opponent (paired as they lock in); your score for a day is
 // what you kept against them (coins both of you claimed are lost). You see your own table in full, never anyone else's.
-const SPLIT=[
-  {d:'Sun',name:'Even',coins:[[18,68,5],[40,82,5],[62,66,5],[84,80,5],[16,32,5],[38,18,5],[60,34,5],[82,20,5]]},
-  {d:'Mon',name:'Tilted',coins:[[50,24,10],[16,72,2],[34,84,2],[50,68,2],[66,84,2],[84,72,2]]},
-  {d:'Tue',name:'On the line',coins:[[50,50,10],[20,78,3],[50,84,3],[80,76,3],[20,22,3],[50,16,3],[80,24,3]]},
-  {d:'Wed',name:'Scattered',coins:[[14,56,5],[36,86,5],[60,62,5],[86,80,5],[24,22,5],[44,44,5],[70,14,5],[88,42,5]]},
-  {d:'Thu',name:'Many small',coins:[[14,64,2],[34,76,2],[54,64,2],[74,76,2],[90,62,2],[20,86,2],[10,36,2],[30,24,2],[50,36,2],[70,24,2],[88,38,2],[84,12,2]]},
-  {d:'Fri',name:'Two on the line',coins:[[28,50,10],[72,50,10],[22,82,5],[76,80,5],[24,18,5],[78,20,5]]},
-  {d:'Sat',name:'Showdown',coins:[[50,50,30],[22,80,2],[78,80,2],[22,20,2],[78,20,2],[10,50,2]]}
-];
+const SPLIT=[{"d":"Sun","name":"Even","coins":[[18,68,5],[40,82,5],[62,66,5],[84,80,5],[16,32,5],[38,18,5],[60,34,5],[82,20,5]]},{"d":"Wed","name":"Scattered","coins":[[14,56,5],[36,86,5],[60,62,5],[86,80,5],[24,22,5],[44,44,5],[70,14,5],[88,42,5]]},{"d":"Fri","name":"Two on the line","coins":[[28,50,10],[72,50,10],[22,82,5],[76,80,5],[24,18,5],[78,20,5]]},{"d":"Sat","name":"Showdown","coins":[[50,50,30],[22,80,2],[78,80,2],[22,20,2],[78,20,2],[10,50,2]]},{"d":"Tue","name":"On the line","coins":[[50,50,10],[20,78,3],[50,84,3],[80,76,3],[20,22,3],[50,16,3],[80,24,3]]},{"d":"Thu","name":"Many small","coins":[[14,64,2],[34,76,2],[54,64,2],[74,76,2],[90,62,2],[20,86,2],[10,36,2],[30,24,2],[50,36,2],[70,24,2],[88,38,2],[84,12,2]]},{"d":"Mon","name":"Tilted","coins":[[50,24,10],[16,72,2],[34,84,2],[50,68,2],[66,84,2],[84,72,2]]}];
 const DOUBLE=false; // the Double is switched off for now (Liav 2026-12-15); lock-ins never count twice
 const dayOf=ms=>new Date(ms).toISOString().slice(0,10);
 const shift=(d,n)=>dayOf(Date.parse(d+'T00:00:00Z')+n*864e5);
@@ -231,6 +277,13 @@ function pwState({plays,players,start,device,today,group}){
   // Late joiners (not on that morning's roster) pair up as they arrive, or play against someone's picks.
   // If your opponent doesn't play, at midnight you're scored against the picks of someone who did.
   const ODD='~odd',firstAt=new Map();
+  // ---- Grab count (Liav 2026-12-17) ----
+  // A grab day = a day you claimed at least one coin that wasn't on your side (coins on the line count).
+  // Your count = grab days in the 7 days before `day` (today doesn't count; it rolls across weeks).
+  const boardOn=day=>SPLIT[diff(seasonStart(st,day),day)];
+  const onMySide=(b,side,j)=>side?b.coins[j][1]<50:b.coins[j][1]>50;
+  const grabbed=(d,day)=>{const p=playOf(d,day);if(!p)return false;const b=boardOn(day);return p.claims.some(j=>!onMySide(b,p.side,j))};
+  const GC=new Map(),count=(d,day)=>{const k=d+'@'+day;if(!GC.has(k)){let n=0;for(let q=1;q<=7;q++){const x=shift(day,-q);if(x>=st&&grabbed(d,x))n++}GC.set(k,n)}return GC.get(k)};
   plays.slice().sort(byTime).forEach(p=>{if(!firstAt.has(p.device))firstAt.set(p.device,p.day+(p.at||0))});
   const S={},faced=(F,a,b)=>F.get(a<b?a+'|'+b:b+'|'+a)||0,key=(a,b)=>a<b?a+'|'+b:b+'|'+a;
   // History up to (not including) day: how often each pair met (odd one out counts as meeting ODD) and side use.
@@ -263,11 +316,21 @@ function pwState({plays,players,start,device,today,group}){
     let roster=[];
     if(day!==st)roster=[...firstAt.keys()].filter(d=>firstAt.get(d)<day).sort((a,b)=>firstAt.get(a)<firstAt.get(b)?-1:1);
     if(roster.length>=2){
-      for(const [a,b] of plan(roster,F,diff(day,shift(ss,7)))){
+      let P=plan(roster,F,diff(day,shift(ss,7)));
+      // Matchups by grab count (Liav 2026-12-17): when anyone has grabbed in the last 7 days, players line up by their count,
+      // lowest first, and play their neighbor. Clean players meet clean players; the biggest grabbers meet each other.
+      // Ties keep the normal schedule's order. (The odd one out keeps its scheduled partner's place.)
+      // Ties keep the normal schedule's order. With an odd roster, the schedule still picks who is the odd one out (so the role
+      // rotates), and they play against the picks of whoever's count is closest to theirs.
+      const cnt=d=>count(d,day),byCount=roster.some(d=>cnt(d)>0);
+      if(byCount){const pos=new Map();let oddP=null;
+        P.forEach(([a,b],k)=>{pos.set(a,k);pos.set(b,k);if(a===ODD)oddP=b;if(b===ODD)oddP=a});
+        const xs=roster.filter(d=>d!==oddP).sort((x,y)=>cnt(x)-cnt(y)||pos.get(x)-pos.get(y));P=[];for(let k=0;k+1<xs.length;k+=2)P.push([xs[k],xs[k+1]])}
+      for(const [a,b] of P){
         if(a===ODD||b===ODD)continue;
         const sa=lessUsed(a);side.set(a,sa);side.set(b,1-sa);opp.set(a,{opp:b});opp.set(b,{opp:a})}
       const odd=roster.find(d=>!opp.has(d));
-      if(odd){const t=roster.filter(d=>d!==odd).sort((x,y)=>faced(F,odd,x)-faced(F,odd,y)||(firstAt.get(x)<firstAt.get(y)?-1:1))[0];
+      if(odd){const near=x=>byCount?Math.abs(cnt(x)-cnt(odd)):0,t=roster.filter(d=>d!==odd).sort((x,y)=>near(x)-near(y)||faced(F,odd,x)-faced(F,odd,y)||(firstAt.get(x)<firstAt.get(y)?-1:1))[0];
         if(t){opp.set(odd,{opp:t,solo:true});side.set(odd,1-side.get(t))}}
     }
     // Late joiners (and everyone on the first day) pair up in the order they lock in.
@@ -290,7 +353,9 @@ function pwState({plays,players,start,device,today,group}){
     const out={side:mine.side,claims:mine.claims,dbl:mine.dbl,total:coinTotal(b)};
     if(!pr)return {...out,score:null,lost:0};
     const o=playOf(pr.opp,day),kept=mine.claims.filter(j=>!o.claims.includes(j)),both=mine.claims.filter(j=>o.claims.includes(j));
-    return {...out,vs:nameOf(pr.opp),solo:!!pr.solo,kept,both,score:v(kept)*(DOUBLE&&mine.dbl?2:1),lost:v(both)};
+    // Split (Liav 2026-12-16): a coin neither player claims is split, half each.
+    const split=b.coins.map((c,j)=>j).filter(j=>!mine.claims.includes(j)&&!o.claims.includes(j));
+    return {...out,vs:nameOf(pr.opp),solo:!!pr.solo,kept,both,split,keptV:kept.map(j=>b.coins[j][2]),score:r1((v(kept)+v(split)/2)*(DOUBLE&&mine.dbl?2:1)),lost:v(both)};
   }
   // Totals for a season, counting days before `until` (results come out at midnight UTC).
   function standings(ss,until){
@@ -299,12 +364,17 @@ function pwState({plays,players,start,device,today,group}){
       .sort((a,b)=>b.t-a.t||a.lost-b.lost);
   }
   const prev=standings(shift(s,-7),s),winner=prev.length>1&&prev[0].t>0?prev[0].device:null;
-  const row=x=>({name:nameOf(x.device),t:x.t,you:x.device===device,last:x.device===winner});
+  // Rank only (Liav 2026-12-17): standings show places, not other players' totals (scores would let players do the math,
+  // and day-to-day changes would leak picks). Your own total stays on your row. Ties (same total and same lost) share a place.
+  // The dagger (Liav 2026-12-17): shows while a player has 3 or more grab days in the last 7 days.
+  const STAB=3,stab=d=>count(d,today)>=STAB;
+  const row=(x,k,a)=>{let r=k;while(r>0&&a[r-1].t===x.t&&a[r-1].lost===x.lost)r--;const you=x.device===device;return {name:nameOf(x.device),rank:r+1,you,last:x.device===winner,stab:stab(x.device),...(you?{t:x.t}:{})}};
+  const fullRow=x=>({name:nameOf(x.device),t:x.t,you:x.device===device,last:false}); // end of week: the totals come out
   const me=playOf(device,today);
   // Your side and opponent today: from the morning's schedule, else across from whoever is waiting.
   const T=sched(today);let side=me?me.side:null,vs=null;
   const so=T.opp.get(device);
-  if(so&&T.side.has(device))vs={name:nameOf(so.opp),solo:!!so.solo,played:!!playOf(so.opp,today)}; // scheduled days only
+  if(so&&T.side.has(device))vs={name:nameOf(so.opp),solo:!!so.solo,played:!!playOf(so.opp,today),stab:stab(so.opp)}; // scheduled days only
   if(side==null){
     if(T.side.has(device))side=T.side.get(device);
     else{const w=T.waiting.filter(d=>d!==device).map(d=>playOf(d,today))[0];
@@ -322,14 +392,24 @@ function pwState({plays,players,start,device,today,group}){
     const first=new Map();plays.filter(p=>p.day>=s).sort((a,b)=>a.at-b.at).forEach(p=>{if(!first.has(p.device))first.set(p.device,1)});
     const two=[...first.keys()].slice(0,2);out.duel=true;out.full=two.length>=2&&!two.includes(device);
   }
+  // Last week's final standings + the coins you won in it, for the end-of-week moment (Liav 2026-12-16):
+  // shown once, on your first visit after the week ends, only if you played in it.
+  if(winner&&prev.some(x=>x.device===device)){const ps=shift(s,-7),coins=[];for(let k=0;k<7;k++){const x=dayResult(device,shift(ps,k));if(x&&x.keptV)coins.push(...x.keptV)}
+    out.lastWeek={start:ps,rows:prev.map(fullRow),coins}}
   const y=shift(today,-1);
   if(start&&y>=start){
     const ys=seasonStart(st,y),x=dayResult(device,y);
-    if(x&&x.score!=null){const S=standings(ys,today);out.recap={day:y,score:x.score,rank:S.findIndex(z=>z.device===device)+1,of:S.length,vs:x.vs,rows:S.map(row)}}
+    if(x&&x.score!=null){const S=standings(ys,today);out.recap={day:y,score:x.score,lost:x.lost,rank:S.findIndex(z=>z.device===device)+1,of:S.length,vs:x.vs}}
   }
+  out.others=joined.filter(p=>p.device!==device).map(p=>nameOf(p.device));
+  // Your own last 7 days (Liav 2026-12-18, B5b): which of them were grab days. Only sent to you.
+  out.grabs=[...Array(7)].map((_,k)=>{const d=shift(today,k-7);return {d,g:d>=st&&grabbed(device,d)}});
   return out;
 }
 // Checks a lock-in against the rules. Returns an error string, or null if it's fine.
+// One line per game for the All games list (Liav 2026-12-17): your points this week (through yesterday), whether you've
+// played today's table, the week day, and who else is in it.
+function pwSummary(st,g){const me=(st.standings||[]).find(r=>r.you);return {g,t:me?me.t:0,played:!!st.me,started:st.started,i:st.i,others:st.others||[],closed:!!st.closed}}
 function pwCheck(st,{side,claims,dbl}){
   const b=SPLIT[st.i];
   if(st.me)return 'already';
@@ -374,7 +454,8 @@ function toast(msg){let t=document.getElementById('toast');if(!t){t=document.cre
 // ---------- Point War (site) ----------
 const API='https://pointwar.liavlewitt.workers.dev',SIM=API.startsWith('__');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let TU=null,lgen=0; // TU = the tutorial while it runs (tutorial.js); its storage stays in memory
+const ls={get(k){if(TU)return k in TU.mem?TU.mem[k]:null;try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){if(TU){TU.mem[k]=v;return}try{localStorage.setItem(k,v)}catch(e){}}};
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
 let device=ls.get('pw-device');if(!/^[0-9a-f-]{36}$/.test(device||'')){device=uuid();ls.set('pw-device',device)}
 const hashGroup=()=>{const m=/^#g-([a-z0-9]{6})$/.exec(location.hash||'');return m?m[1]:null};
@@ -382,14 +463,18 @@ const newId=(n=6)=>{const a=crypto.getRandomValues(new Uint8Array(n));return [..
 let group=hashGroup()||ls.get('pw-group')||null,ST=null,err=null,sday=null,draft={c:[],dbl:false},copied=false,busy=false;
 if(group&&!hashGroup())try{history.replaceState(null,'','#g-'+group)}catch(e){}
 const BRAND0='<div class="brand"><img src="brand/point-war-180.png" alt=""><span>Point War</span><span class="bsup">Beta</span>';
-// New game / All games (Liav 2026-12-17): "New game" starts a separate game with its own link, alongside this one.
-// Once you have another game going, it reads "All games" and lists your games: who's in each, the week day,
+// Rules: reopens the welcome modal (and from it, the tutorial) any time (Liav 2026-12-16: the word, underlined, no icon)
+// New game / All games (Liav 2026-12-17): the header offers "New game" (a separate game with its own link, alongside this one).
+// Once you have another game going, it reads "All games" and opens a list of your games: who's in each, the week day,
 // your points, whether you've played today's table, and New game at the bottom.
 let GAMES=null;
 const otherGames=()=>(GAMES||[]).filter(x=>x.g!==group);
-function brand(){const all=otherGames().length>0;if(!all&&!group)return BRAND0+'</div>';
-  return BRAND0+`<span class="hlinks"><button class="rules" id="${all?'allgames':'newgame'}">${all?'All games':'New game'}</button></span></div>`}
-async function loadGames(){try{const r=await call('/games?'+new URLSearchParams({device}));const was=otherGames().length>0;GAMES=r.games||[];
+function brand(){
+  const R='<button class="rules" id="rules">Rules</button>',all=otherGames().length>0;
+  if(!all&&!group)return BRAND0+R+'</div>';
+  return BRAND0+`<span class="hlinks"><button class="rules" id="${all?'allgames':'newgame'}">${all?'All games':'New game'}</button>${R}</span></div>`;
+}
+async function loadGames(){if(TU)return;try{const r=await call('/games?'+new URLSearchParams({device}));const was=otherGames().length>0;GAMES=r.games||[];
   if(document.getElementById('gmodal'))fillGames();else if((otherGames().length>0)!==was)render()}catch(e){}}
 const CHECK='<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.25" fill="currentColor"/><polyline points="3.4,6.2 5.2,8 8.7,4.3" fill="none" stroke="#0e0d0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const RING='<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
@@ -407,10 +492,13 @@ function showGames(){if(document.getElementById('gmodal'))return;const m=documen
   document.getElementById('gnew').focus();loadGames()}
 function closeGames(){const m=document.getElementById('gmodal');if(m)m.remove()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGames()});
-function newGame(){try{history.pushState(null,'',location.pathname)}catch(e){}
-  group=null;ls.set('pw-group','');ST=null;err=null;sday=null;copied=false;draft={c:[],dbl:false};scrollTo(0,0);render();load()}
+function newGame(){
+  try{history.pushState(null,'',location.pathname)}catch(e){}
+  group=null;ls.set('pw-group','');ST=null;err=null;sday=null;draft={c:[],dbl:false};shared=false;scrollTo(0,0);render();load();
+}
 
 async function call(path,body){
+  if(TU)return tuCall(path,body);
   if(SIM)return simCall(path,body);
   const r=await fetch(API+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
   const j=await r.json().catch(()=>null);
@@ -418,8 +506,8 @@ async function call(path,body){
   return j;
 }
 async function load(){
-  const g0=group;loadGames();
-  try{const n=await call('/state?'+new URLSearchParams(group?{g:group,device}:{device}));if(group!==g0)return;if(ST&&n.day!==ST.day){sday=null;draft={c:[],dbl:false}}ST=n;err=null}catch(e){if(group!==g0)return;err=e.message}
+  const gen=lgen;loadGames();
+  try{const n=await call('/state?'+new URLSearchParams(group?{g:group,device}:{device}));if(gen!==lgen)return;if(ST&&n.day!==ST.day){sday=null;draft={c:[],dbl:false}}ST=n;err=null}catch(e){if(gen!==lgen)return;err=e.message}
   render();
 }
 
@@ -430,7 +518,7 @@ const mday=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short'
 const resetAt=()=>{const t=new Date(Date.parse(ST.day+'T00:00:00Z')+864e5);return !t.getHours()&&!t.getMinutes()?'midnight':t.toLocaleTimeString('en-US',{hour:'numeric',minute:t.getMinutes()?'2-digit':undefined})};
 function splitBar(){if(!ST.started)return '';return `<div class="days" role="tablist" aria-label="Day">${SPLIT.map((x,k)=>`<button role="tab" class="day sday" data-day="${k}" aria-selected="${k===sday}" ${k>ST.i?'disabled':''}><span class="dn">${mday(dateOf(k))}</span><b>${wday(dateOf(k))}</b></button>`).join('')}</div><div class="cdrow"><span id="cd" style="grid-column:${ST.i+1}">${cdText()}</span></div>`}
 // Time left in today's game day (days end at midnight UTC).
-const cdText=()=>{const ms=Math.max(0,Date.parse(ST.day+'T00:00:00Z')+864e5-Date.now()-(SIM?simDB().off*864e5:0)),t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+const cdText=()=>{const ms=Math.max(0,Date.parse(ST.day+'T00:00:00Z')+864e5-Date.now()-(TU?TU.off*864e5:SIM?simDB().off*864e5:0)),t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
 setInterval(()=>{const el=document.getElementById('cd');if(!el||!ST)return;el.textContent=cdText();if(el.textContent==='0:00:00')setTimeout(load,1500)},1000);
 // The whole table lights up only on the reveal, never just because you picked every coin (Liav 2026-12-16).
 const still=i=>SPLIT[i].coins.map(()=>''); // locked tables: coins can't be hovered or tapped
@@ -438,40 +526,133 @@ const unlit=svg=>svg.replace(/<image class="alllit[^>]*\/>/,'');
 const allLit=svg=>{if(svg.includes('class="alllit'))return svg;const m=svg.match(/id="(t\d+)L"/);if(!m)return svg;
   return svg.replace(/(<image href="table\.jpg"[^>]*\/>)/,`$1<image class="alllit" href="table.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" filter="url(#${m[1]}L)"/>`)};
 // Your table: coins you kept stay lit; coins you both claimed (lost) get a groove through them, like the table's.
-function tableAt(i,x){
+// pre: the moment before the reveal plays: every coin you claimed still lit, grooves not cut yet, table light off.
+function tableAt(i,x,pre){
   if(!x.vs)return named(unlit(table(i,x.side,x.claims,still(i))),x.next);
-  const b=SPLIT[i],t=allLit(unlit(table(i,x.side,x.kept,still(i)))),k=t.lastIndexOf('</svg>'),id='g'+Math.random().toString(36).slice(2,7);
+  let t=allLit(unlit(table(i,x.side,pre?x.claims:x.kept,still(i))));if(pre)t=t.replace('<image class="alllit','<image style="opacity:0" class="alllit');
+  const b=SPLIT[i],k=t.lastIndexOf('</svg>'),id='g'+Math.random().toString(36).slice(2,7);
   const m=x.both.map(j=>{const c=b.coins[j],[cx,cy]=frame(c,x.side),r=rad(c[2]);
-    return `<clipPath id="${id}${j}"><circle cx="${cx}" cy="${cy}" r="${r*.97}"/></clipPath><g clip-path="url(#${id}${j})"><rect x="${cx-r}" y="${cy-r*.06}" width="${2*r}" height="${r*.1}" fill="#060504"/><rect x="${cx-r}" y="${cy+r*.04}" width="${2*r}" height="${r*.035}" fill="#f0d79a" opacity=".5"/></g>`}).join('');
-  return named(t.slice(0,k)+`<g pointer-events="none">${m}</g>`+t.slice(k),x.vs);
+    return `<clipPath id="${id}${j}"><circle cx="${cx}" cy="${cy}" r="${r*.97}"/></clipPath><g clip-path="url(#${id}${j})"><g class="cut" data-j="${j}"${pre?' style="transform:scaleX(0)"':''}><rect x="${cx-r}" y="${cy-r*.06}" width="${2*r}" height="${r*.1}" fill="#060504"/><rect x="${cx-r}" y="${cy+r*.04}" width="${2*r}" height="${r*.035}" fill="#f0d79a" opacity=".5"/></g></g>`}).join('');
+  // Split coins (Liav 2026-12-16: a coin neither of you claims is split, half each): the half on your side lights up.
+  const h=(x.split||[]).map(j=>{const c=b.coins[j],[cx,cy]=frame(c,x.side),r=rad(c[2]),im=(t.match(new RegExp('data-i="'+j+'"[\\s\\S]*?(<image [^>]*>)'))||[])[1];if(!im)return '';
+    return `<clipPath id="${id}h${j}"><rect x="${cx-r*1.2}" y="${cy}" width="${r*2.4}" height="${r*1.2}"/></clipPath><g class="half" data-j="${j}" clip-path="url(#${id}h${j})"${pre?' style="opacity:0"':''}>${im.replace(/filter="url\(#[^)]*\)"/,`filter="url(#${id}H)"`)}</g>`}).join('');
+  const hf=h?`<filter id="${id}H" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.3" intercept="0"/><feFuncG type="linear" slope="1.3" intercept="0"/><feFuncB type="linear" slope="1.3" intercept="0"/></feComponentTransfer></filter>`:'';
+  return named(t.slice(0,k)+`<g pointer-events="none">${hf}${h}${m}</g>`+t.slice(k),x.vs,x.vsStab);
 }
-// The opponent's name replaces THEM on the table once you know who you're playing (Liav 2026-12-16).
-const named=(svg,name)=>name?svg.replace('>THEM</text>','>'+esc(name).toUpperCase()+'</text>'):svg;
-// The day's result as figures, not prose (Liav 2026-12-16): Won, and what you deprived your opponent of (if anything).
-const stats=x=>x&&x.vs?`<dl class="stats"><div><dt>Won:</dt><dd>${x.score}</dd></div>${x.lost?`<div><dt>Deprived ${esc(x.vs)} of:</dt><dd>${x.lost}</dd></div>`:''}</dl>`:'';
-const lbRows=rows=>`<ol class="lb">${rows.map((y,k)=>`<li class="${y.you?'you':''}"><span class="rk">${k+1}</span><span class="nm">${esc(y.name)}${y.last?'<small>Last week’s winner</small>':''}</span><b>${y.t}</b></li>`).join('')}</ol>`;
+// The dagger (Liav 2026-12-17, option A2): next to anyone with 3+ grab days in the last 7 days, in the standings and on today's table.
+const DAGGER_G='<g transform="translate(8 8) scale(1.086) translate(-7.295 -7.765) rotate(160 8 8)"><path d="M8 .8 9.5 3.8V9.6H6.5V3.8Z" fill="currentColor"/><rect x="4.6" y="9.6" width="6.8" height="1.5" rx=".4" fill="currentColor"/><rect x="7.2" y="11.1" width="1.6" height="2.9" fill="currentColor"/><circle cx="8" cy="14.7" r="1" fill="currentColor"/></g>';
+const dagger=(sz=14)=>`<svg class="dag" width="${sz}" height="${sz}" viewBox="0 0 16 16" aria-label="Took coins that weren’t on their side on 3 or more of the last 7 days" role="img">${DAGGER_G}</svg>`;
+const DAGKEY='Took coins that weren’t on their side on 3 or more of the last 7 days.';
+// The opponent's name replaces THEM on the table once you know who you're playing (Liav 2026-12-16); a dagger follows it if they carry one.
+const named=(svg,name,stab)=>name?svg.replace('>THEM</text>',(stab?' data-stab="1"':'')+'>'+esc(name).toUpperCase()+'</text>'):svg;
+function placeDaggers(){document.querySelectorAll('#v svg.table text.lbl[data-stab]').forEach(t=>{if(t.nextElementSibling&&t.nextElementSibling.classList.contains('tdag'))return;
+  const bb=t.getBBox(),z=4.6,g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','tdag');g.setAttribute('viewBox','0 0 16 16');g.setAttribute('width',z);g.setAttribute('height',z);
+  t.setAttribute('x',50-(z+1.2)/2);g.setAttribute('x',bb.x+bb.width-(z+1.2)/2+1.2);g.setAttribute('y',bb.y+(bb.height-z)/2);g.innerHTML=DAGGER_G;t.after(g)})}
+// The day's result as figures, not prose (Liav 2026-12-16): Won, and Lost (coins you both claimed), if any.
+// ---------- result moments (Liav 2026-12-16) ----------
+// A day's result plays once per device: each won coin sends +N up to Won, then each lost coin loses its light as the groove cuts through it ("Won, then lost").
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reveal=null,rvTok=0;
+const rvKey=d=>'pw-rv:'+group+':'+d;
+function result(i,x,d){ // the Won/Lost figures and the table, pre-reveal the first time
+  if(!x.vs||RM||ls.get(rvKey(d)))return {st:stats(x),tb:tableAt(i,x)};
+  reveal={i,x,d};
+  return {st:`<dl class="stats"><div><dt>Won:</dt><dd id="rvwon">0</dd></div>${x.lost?`<div class="lostx"><dt>Lost:</dt><dd id="rvlost">0</dd></div>`:''}</dl>`,tb:`<div class="rvw">${tableAt(i,x,true)}</div>`};
+}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function bump(el,v){if(!el)return;el.textContent=v;el.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:220})}
+async function runReveal({i,x,d}){
+  ls.set(rvKey(d),'1');const tok=++rvTok,w=document.querySelector('.rvw');if(!w)return;
+  const live=()=>tok===rvTok&&w.isConnected,svg=w.querySelector('svg'),won=document.getElementById('rvwon'),lost=document.getElementById('rvlost');
+  // bring the table and the figures into view together if the table runs off the bottom (phones, the tutorial)
+  {const sr=(won.closest('.stats')||won).getBoundingClientRect(),tr=svg.getBoundingClientRect(),need=tr.bottom-innerHeight+12;
+   if(need>0){scrollBy({top:Math.min(need,sr.top-12),behavior:'smooth'});await pause(450);if(!live())return}}
+  const al=svg.querySelector('.alllit');if(al){al.animate([{opacity:0},{opacity:1}],{duration:500,fill:'forwards'})}
+  await pause(550);let tw=0,tl=0;
+  // final (unlit) light values for the lost coins, read from the finished table
+  const fin=document.createElement('div');fin.innerHTML=tableAt(i,x);
+  const fvals=j=>{const f=[...fin.querySelectorAll('filter')].find(e=>new RegExp('^t\\d+f'+j+'$').test(e.id));return f?[...f.querySelectorAll('feFuncR,feFuncG,feFuncB')].map(e=>[+e.getAttribute('slope'),+e.getAttribute('intercept')]):null};
+  const coin=j=>svg.querySelector(`.coin[data-i="${j}"]`);
+  for(const j of x.kept){if(!live())return;const c=coin(j),v=SPLIT[i].coins[j][2],r=(c.querySelector('.face')||c).getBoundingClientRect(),t=won.getBoundingClientRect();
+    c.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-1.4px) scale(1.07)'},{transform:'translateY(0) scale(1)'}],{duration:520,easing:'ease-out'});
+    const p=document.createElement('span');p.className='rvplus';p.textContent='+'+v;document.body.appendChild(p);
+    const x0=r.left+r.width/2,y0=r.top,x1=t.left+t.width/2,y1=t.top+t.height/2;
+    await p.animate([{left:x0+'px',top:y0+'px',opacity:0},{left:x0+'px',top:(y0-18)+'px',opacity:1,offset:.25},{left:x1+'px',top:y1+'px',opacity:.2}],{duration:700,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}).finished;
+    p.remove();if(!live())return;tw+=v;bump(won,tw)}
+  for(const j of (x.split||[])){if(!live())return;const hh=svg.querySelector(`.half[data-j="${j}"]`),v=SPLIT[i].coins[j][2]/2;if(!hh)continue;
+    hh.animate([{opacity:0},{opacity:1}],{duration:380,fill:'forwards'});const r=hh.getBoundingClientRect(),t=won.getBoundingClientRect();
+    const p=document.createElement('span');p.className='rvplus';p.textContent='+'+v;document.body.appendChild(p);
+    const x0=r.left+r.width/2,y0=r.top,x1=t.left+t.width/2,y1=t.top+t.height/2;
+    await p.animate([{left:x0+'px',top:y0+'px',opacity:0},{left:x0+'px',top:(y0-18)+'px',opacity:1,offset:.25},{left:x1+'px',top:y1+'px',opacity:.2}],{duration:700,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}).finished;
+    p.remove();if(!live())return;tw+=v;bump(won,r1(tw))}
+  if(x.both.length)await pause(250);
+  for(const j of x.both){if(!live())return;const c=coin(j),v=SPLIT[i].coins[j][2],fv=fvals(j);
+    const fl=svg.querySelector('#'+((c.querySelector('[filter*="f'+j+')"]')||{}).getAttribute?.('filter')?.match(/#([^)]+)/)?.[1]));
+    const fn=fl?[...fl.querySelectorAll('feFuncR,feFuncG,feFuncB')]:[],from=fn.map(e=>[+e.getAttribute('slope'),+e.getAttribute('intercept')]);
+    const t0=performance.now();
+    if(fv&&fn.length)(function step(t){const q=Math.min(1,(t-t0)/450),e=1-Math.pow(1-q,3);fn.forEach((n,k)=>{n.setAttribute('slope',(from[k][0]+(fv[k][0]-from[k][0])*e).toFixed(3));n.setAttribute('intercept',(from[k][1]+(fv[k][1]-from[k][1])*e).toFixed(3))});if(q<1)requestAnimationFrame(step)})(t0);
+    const cut=svg.querySelector(`.cut[data-j="${j}"]`);
+    if(cut)await cut.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:320,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).finished;
+    if(!live())return;tl+=v;bump(lost,tl);await pause(140)}
+  if(live()){won.textContent=x.score;if(lost)lost.textContent=x.lost}
+}
+// ---------- end of week (Liav 2026-12-16) ----------
+// On your first visit after a week you played in ends: the final standings climb from last place up, then a card with the winner;
+// if it's you, the coins you won that week rain down behind it. "Brag about it" shares it; "Play again" goes on to this week.
+function weekEnd(F){ // F: sample week from the preview bar
+  const L=F||(ST&&ST.lastWeek);if(!L||document.getElementById('wkm')||document.getElementById('tmodal'))return;
+  if(!F){if(!group||ls.get('pw-wk:'+group)===L.start)return;ls.set('pw-wk:'+group,L.start)}
+  const w=L.rows[0],me=w.you,m=document.createElement('div');m.id='wkm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','wkh');
+  m.innerHTML=`<div class="wkin"><p class="big" id="wkh">Last week</p>${lbRows(L.rows.map(r=>({...r,last:false})))}</div>`;document.body.appendChild(m);
+  (async()=>{const lis=[...m.querySelectorAll('.lb li')];
+    if(!RM){lis.forEach(l=>l.style.opacity=0);await pause(300);
+      for(const l of lis.slice().reverse()){l.animate([{opacity:0,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:320,fill:'forwards'});await pause(l===lis[0]?450:220)}}
+    const f=lis[0];if(f){const s=document.createElement('i');s.className='wkbar';f.prepend(s);if(!RM)await s.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:700,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'}).finished}
+    if(!RM)await pause(700);if(!m.isConnected)return;
+    const c=document.createElement('div');c.className='wkcard';
+    c.innerHTML=`<small>Week of ${mday(L.start)}</small><p class="w">${me?'You won the week':esc(w.name)+' won the week'}</p><p class="t">${w.t}</p><div class="wkb">${me?'<button class="btn" id="brag">Brag about it</button>':''}<button class="btn${me?' ghost':''}" id="again">Play again</button></div>`;
+    m.appendChild(c);c.animate([{opacity:0},{opacity:1}],{duration:400});
+    const done=()=>{m.remove()};c.querySelector('#again').onclick=done;
+    const bb=c.querySelector('#brag');if(bb)bb.onclick=async()=>{const t=`Point War\nI won the week of ${mday(L.start)} with ${w.t}.\n\n${location.origin+location.pathname}${group?'#g-'+group:''}`;
+      if(!TU&&navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+      bb.textContent='Copied';if(TU){setTimeout(()=>bb.textContent='Brag about it',2000);return}
+      try{await navigator.clipboard.writeText(t);setTimeout(()=>bb.textContent='Brag about it',2000)}catch(e){bb.textContent='Brag about it';prompt('Copy this:',t)}};
+    c.querySelector(me?'#brag':'#again').focus({preventScroll:true});
+    if(!me||RM)return;const H=innerHeight,W=innerWidth,bag=L.coins.slice().sort(()=>Math.random()-.5),sz=v=>({30:64,10:46,5:42,3:38,2:36}[v]||40)*(W<600?.85:1);
+    bag.forEach((v,k)=>{const z=sz(v),im=document.createElement('img');im.src=`coin-${v}.png`;im.className='rain';im.alt='';im.style.width=im.style.height=z+'px';
+      const x=Math.random()*(W-z),land=H-z-Math.random()*48-(k%4)*4;im.style.left=x+'px';im.style.top=-(z+6)+'px';m.insertBefore(im,c);
+      im.animate([{transform:`translateY(0) rotate(${Math.random()*360}deg)`},{transform:`translateY(${land+z+6}px) rotate(${Math.random()*720}deg)`,offset:.85},{transform:`translateY(${land+z-2}px) rotate(${Math.random()*720}deg)`}],{duration:900+Math.random()*500,delay:k*Math.min(90,2400/bag.length),easing:'cubic-bezier(.45,0,.9,.6)',fill:'both'})})
+  })();
+}
+const stats=x=>x&&x.vs?`<dl class="stats"><div><dt>Won:</dt><dd>${x.score}</dd></div>${x.lost?`<div class="lostx"><dt>Lost:</dt><dd>${x.lost}</dd></div>`:''}</dl>`:''; // Liav 2026-12-16: "Lost", not "Deprived X of"
+// Rank only (Liav 2026-12-17): places, not other players' totals; your own total stays on your row. Shared places for ties.
+// Your last 7 days on your row (Liav 2026-12-18, B5b): day letters, oldest on the left; a grab day shows a dagger at half strength.
+// Your grab days, one letter per weekday in the same order as the day strip (Liav 2026-12-20); each slot is that weekday's most recent date in the last 7 days.
+const myDays=()=>ST&&ST.grabs?`<span class="dl" aria-label="Your grab days in the last 7 days: ${ST.grabs.filter(x=>x.g).length}">${(ST.started?SPLIT.map((_,k)=>{const w=new Date(dateOf(k)+'T12:00:00Z').getUTCDay();return ST.grabs.find(x=>new Date(x.d+'T12:00:00Z').getUTCDay()===w)}).filter(Boolean):ST.grabs).map(x=>`<span>${x.g?dagger(10):new Date(x.d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'narrow',timeZone:'UTC'})}</span>`).join('')}</span>`:'';
+const lbRows=(rows,mine)=>`<ol class="lb">${rows.map((y,k)=>`<li class="${y.you?'you':''}"><span class="rk">${y.rank||k+1}</span><span class="nm"><span class="nn">${esc(y.name)}${y.stab?dagger():''}</span>${y.last?'<small>Last week’s winner</small>':''}</span>${mine&&y.you?myDays():''}<b>${y.t!=null?y.t:''}</b></li>`).join('')}</ol>`+(rows.some(y=>y.stab)?`<p class="note key">${dagger(13)}${DAGKEY}</p>`:'');
 function recap(){
-  const R=ST.recap;if(!R||!group||ls.get('pw-recap')===group+':'+ST.day)return '';
+  const R=ST.recap;if(!R||!group||ST.i===0||ls.get('pw-recap')===group+':'+ST.day)return ''; // no recap on a week's first morning: nothing from the previous week (Liav 2026-12-16)
+  const RL=R.lost!=null?R.lost:((ST.days||[]).find(x=>x.k===ST.i-1)||{}).lost; // yesterday's Lost: from the server's recap, else from this week's day list
   return `<div class="recap"><div class="row" style="margin:0"><h2>Yesterday</h2><button class="btn ghost" id="closerecap">Close</button></div>
-  <p class="note">You scored ${R.score} against ${esc(R.vs)}. ${R.rank} of ${R.of} in the standings.</p>${lbRows(R.rows)}</div>`;
+  <dl class="stats mini"><div><dt>Won:</dt><dd>${R.score}</dd></div>${RL?`<div class="lostx"><dt>Lost:</dt><dd>${RL}</dd></div>`:''}<div class="vsx"><dt>vs.</dt><dd>${esc(R.vs)}</dd></div></dl></div>`; // results in miniature; the standings show themselves (Liav)
 }
 function board(){
-  if(ST.closed)return `<div class="res"><p class="big">Week underway</p><p class="note">This group’s week has already started. Come back on ${new Date(ST.reopens+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})} to join the next challenge.</p></div>`;
+  if(ST.closed)return `<div class="res"><p class="big">Week underway</p><p class="note">You can join on ${new Date(ST.reopens+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})}, or start your own game now.</p><button class="btn" id="newgame" style="margin-top:12px">Start your own game</button></div>`; // Liav 2026-12-17: short, with a way to start a game
   if(ST.full)return `${splitBar()}<div class="res"><p class="big">Challenge full</p><p class="note">This head-to-head already has two players this week.</p><button class="btn" id="duel" style="margin-top:10px">Start your own challenge</button></div>`;
   const b=SPLIT[ST.i],cl=draft.c,mine=cl.reduce((s,j)=>s+b.coins[j][2],0),dd=ST.dbl;
-  return `${recap()}${splitBar()}<p class="sub">Choose which coins you want to take. Any coins chosen by both players are lost. Coins you keep get added to your score. The winner is the player with the highest total score after one week of play.</p>
-  ${named(unlit(table(ST.i,ST.side,cl)),ST.vs&&ST.vs.name)}
+  return `${recap()}${splitBar()}
+  ${named(unlit(table(ST.i,ST.side,cl)),ST.vs&&ST.vs.name,ST.vs&&ST.vs.stab)}
   <p class="note" style="text-align:center;margin:8px 0 0">Claimed ${mine} of ${coinTotal(b)}</p>
   ${DOUBLE?`<label class="dbl"><input type="checkbox" id="dbl" ${draft.dbl?'checked':''} ${dd>=0?'disabled':''}> ${dd>=0?`Double used on ${wday(dateOf(dd))}`:'Play your Double: this day counts twice. One per week.'}</label>`:''}
-  <div class="row"><span></span><button class="btn" id="go" ${busy?'disabled':''}>${busy?'Locking in…':'Lock in'}</button></div>`;
+  <div class="row"><span></span><button class="btn" id="go" ${busy||(TU&&TU.d===0&&!sameSet(draft.c,cue1()))?'disabled':''}>${busy?'Locking in…':'Lock in'}</button></div>${group&&ST.standings?weekBlock():''}`; // standings always under the board (Liav 2026-12-16)
 }
 // The starter is whoever locked in alone before anyone joined (works for groups made on any day or device).
 const starter=()=>{if(!ST.started&&ST.me&&!ST.pending)ls.set('pw-start:'+group,'1');return ls.get('pw-start:'+group)==='1'};
-const waiting=()=>!ST.started&&starter();          // invite note: until someone joins
-const challenger=()=>starter()&&(!ST.started||ST.i===0); // challenge line: through day 1 of the week
+const waiting=()=>!TU&&!ST.started&&starter();          // invite note: until someone joins
+const challenger=()=>!TU&&starter()&&(!ST.started||ST.i===0); // challenge line: through day 1 of the week
 function weekBlock(){
-  return `<div class="res"><h2>${ST.duel?'Head to head':'This week'}</h2><p class="note">Totals through yesterday. Ties go to whoever lost the fewest points over the week.</p>
-  ${ST.standings.length?lbRows(ST.standings):'<p class="empty">No one yet.</p>'}
+  return `<div class="res"><h2>${ST.duel?'Head to head':'This week'}</h2><p class="note">Standings as of yesterday. Ties go to whoever lost the fewest points over the week.</p>
+  ${ST.standings.length?lbRows(ST.standings,true):'<p class="empty">No one yet.</p>'}
   ${ST.name?'':`  <div class="share"><input id="pname" maxlength="20" placeholder="Your name" value="${esc(ST.name||'')}" aria-label="Your name"><button class="btn ghost sbtn" id="savename">Save name</button></div>`}
 </div>`;
 }
@@ -479,7 +660,7 @@ function weekBlock(){
 // so equal gaps on the table stay equal in the grid. Groove = middle row. At most 8 wide.
 const KEY={2:'2️⃣',3:'3️⃣',5:'5️⃣',10:'🔟',30:'3️⃣0️⃣'};
 // Grids for the 7 boards, worked out at build time (the search takes ~1s, too slow for a tap).
-const GRIDS=["⬛⬛⬛5️⃣⬛5️⃣⬛⬛\n⬛⬛5️⃣⬛5️⃣⬛⬛⬛\n➖➖➖➖➖➖➖➖\n⬛⬛5️⃣⬛5️⃣⬛⬛⬛\n⬛⬛⬛5️⃣⬛5️⃣⬛⬛","⬛⬛⬛⬛🔟⬛⬛⬛⬛\n➖➖➖➖➖➖➖➖➖\n⬛⬛2️⃣⬛2️⃣⬛2️⃣⬛⬛\n⬛⬛⬛2️⃣⬛2️⃣⬛⬛⬛","⬛⬛3️⃣⬛3️⃣⬛3️⃣⬛⬛\n➖➖➖➖🔟➖➖➖➖\n⬛⬛3️⃣⬛3️⃣⬛3️⃣⬛⬛","⬛⬛5️⃣⬛⬛5️⃣⬛⬛\n⬛⬛⬛5️⃣⬛⬛5️⃣⬛\n➖➖➖➖➖➖➖➖\n⬛5️⃣⬛⬛5️⃣⬛⬛⬛\n⬛⬛⬛5️⃣⬛⬛5️⃣⬛","⬛⬛⬛⬛⬛⬛2️⃣⬛⬛\n⬛⬛⬛2️⃣⬛2️⃣⬛⬛⬛\n⬛⬛2️⃣⬛2️⃣⬛2️⃣⬛⬛\n➖➖➖➖➖➖➖➖➖\n⬛⬛2️⃣⬛2️⃣⬛2️⃣⬛⬛\n⬛⬛⬛2️⃣⬛2️⃣⬛⬛⬛\n⬛⬛2️⃣⬛⬛⬛⬛⬛⬛","⬛⬛⬛5️⃣⬛5️⃣⬛⬛⬛\n➖➖➖🔟➖🔟➖➖➖\n⬛⬛⬛5️⃣⬛5️⃣⬛⬛⬛","⬛⬛2️⃣⬛⬛2️⃣⬛⬛\n➖2️⃣➖3️⃣0️⃣➖➖➖\n⬛⬛2️⃣⬛⬛2️⃣⬛⬛"];
+const GRIDS=["⬛⬛⬛5️⃣⬛5️⃣⬛⬛\n⬛⬛5️⃣⬛5️⃣⬛⬛⬛\n➖➖➖➖➖➖➖➖\n⬛⬛5️⃣⬛5️⃣⬛⬛⬛\n⬛⬛⬛5️⃣⬛5️⃣⬛⬛","⬛⬛5️⃣⬛⬛5️⃣⬛⬛\n⬛⬛⬛5️⃣⬛⬛5️⃣⬛\n➖➖➖➖➖➖➖➖\n⬛5️⃣⬛⬛5️⃣⬛⬛⬛\n⬛⬛⬛5️⃣⬛⬛5️⃣⬛","⬛⬛⬛5️⃣⬛5️⃣⬛⬛⬛\n➖➖➖🔟➖🔟➖➖➖\n⬛⬛⬛5️⃣⬛5️⃣⬛⬛⬛","⬛⬛2️⃣⬛⬛2️⃣⬛⬛\n➖2️⃣➖3️⃣0️⃣➖➖➖\n⬛⬛2️⃣⬛⬛2️⃣⬛⬛","⬛⬛3️⃣⬛3️⃣⬛3️⃣⬛⬛\n➖➖➖➖🔟➖➖➖➖\n⬛⬛3️⃣⬛3️⃣⬛3️⃣⬛⬛","⬛⬛⬛⬛⬛⬛2️⃣⬛⬛\n⬛⬛⬛2️⃣⬛2️⃣⬛⬛⬛\n⬛⬛2️⃣⬛2️⃣⬛2️⃣⬛⬛\n➖➖➖➖➖➖➖➖➖\n⬛⬛2️⃣⬛2️⃣⬛2️⃣⬛⬛\n⬛⬛⬛2️⃣⬛2️⃣⬛⬛⬛\n⬛⬛2️⃣⬛⬛⬛⬛⬛⬛","⬛⬛⬛⬛🔟⬛⬛⬛⬛\n➖➖➖➖➖➖➖➖➖\n⬛⬛2️⃣⬛2️⃣⬛2️⃣⬛⬛\n⬛⬛⬛2️⃣⬛2️⃣⬛⬛⬛"];
 function emojiGrid(bd,C=8){
   const cs=bd.coins;let best=null;
   for(let u=8;u<=34;u+=.5)for(let ox=0;ox<u;ox+=.5){
@@ -508,19 +689,20 @@ const INVITE='You’ve been challenged to a week of Point War 💰';
 const shareText=()=>`${challenger()?INVITE+'\n\n':''}Point War\n${ST.started?`Day ${ST.i+1} · `:''}${longDay(ST.day)}\n\n${GRIDS&&GRIDS[ST.i]||emojiGrid(SPLIT[ST.i])}\n\n${location.origin+location.pathname}#g-${group}`;
 let shared=false;
 async function doShare(){
+  if(TU){const b=document.getElementById('share');if(b)b.textContent='Copied';shared=true;setTimeout(()=>{shared=false;render()},2000);return} // the tutorial's table isn't real
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){const t=shareText();try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
   const btn=document.getElementById('share');if(btn)btn.textContent='Copied';shared=true; // optimistic: label flips on tap, rolls back if the copy fails
   const t=shareText();
   try{await navigator.clipboard.writeText(t);setTimeout(()=>{shared=false;render()},2000)}catch(e){shared=false;render();prompt('Copy this:',t)}}
 function today(){
-  const m=ST.me,T=ST.table||{};
-  return recap()+splitBar()+`<div class="res"><p class="big">${!ST.pending&&T.vs?'Results':'Locked in'}</p>${ST.pending?'':T.vs?stats(T):ST.vs?`<p class="note">${esc(ST.vs.name)} hasn’t played yet.</p>`:ST.started?`<p class="note">Your result comes out when someone sits across from you, or at ${resetAt()}.</p>`:''}<button class="btn ghost" id="share" style="margin-top:10px">${shared?'Copied':'Share today’s table'}</button>${waiting()?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. Groups can be any size, but the game is best with 2–8 players.</p><p class="note invite2">The week begins when at least one other person joins. No one can join in the middle of a week.</p>`:''}</div>${tableAt(ST.i,{...T,side:ST.side,claims:m.claims,next:ST.vs&&ST.vs.name})}`+weekBlock();
+  const m=ST.me,T=ST.table||{},R=!ST.pending&&T.vs?result(ST.i,{...T,side:ST.side,claims:m.claims,vsStab:ST.vs&&ST.vs.stab},ST.day):null;
+  return recap()+splitBar()+`<div class="res"><p class="big">${!ST.pending&&T.vs?'Results':'Locked in'}</p>${ST.pending?'':T.vs?R.st:ST.vs?`<p class="note">${esc(ST.vs.name)} hasn’t played yet.</p>`:ST.started?`<p class="note">Your result comes out when someone sits across from you, or at ${resetAt()}.</p>`:''}<button class="btn ghost" id="share" style="margin-top:10px">${shared?'Copied':'Share today’s table'}</button>${waiting()?`<p class="note invite">Share this link with your friends (or <span class="tip" tabindex="0" role="button" aria-describedby="tipx">enemies<span class="tipx" id="tipx" role="tooltip">This may include your friends, after playing this game together.</span></span>) to play against them. Groups can be any size, but the game is best with 2–8 players.</p><p class="note invite2">The week begins when at least one other person joins. No one can join in the middle of a week.</p>`:''}</div>${R?R.tb:tableAt(ST.i,{...T,side:ST.side,claims:m.claims,next:ST.vs&&ST.vs.name})}`+weekBlock();
 }
 function past(){
   const x=ST.days[sday];let top;
   if(!x.claims)top=`<div class="res"><p class="big">Not played</p></div>`;
   else if(x.score==null)top=`<div class="res"><p class="big">No opponent</p><p class="note">No one sat across from you on this day, so it scores nothing.</p></div>${unlit(table(sday,x.side,x.claims,still(sday)))}`;
-  else top=`<div class="res"><p class="big">Results</p>${stats(x)}</div>${tableAt(sday,x)}`;
+  else{const R=result(sday,x,dateOf(sday));top=`<div class="res"><p class="big">Results</p>${R.st}</div>${R.tb}`}
   return recap()+splitBar()+top+(group?weekBlock():'');
 }
 function render(){
@@ -528,14 +710,18 @@ function render(){
   if(err&&!ST){v.innerHTML=brand()+`<p class="note">Couldn't reach the game server.</p><button class="btn ghost" id="retry">Try again</button>`;return}
   if(!ST){v.innerHTML=brand()+'<p class="note">Loading…</p>';return}
   if(sday==null||sday>ST.i)sday=ST.i;
-  v.innerHTML=brand()+(sday<ST.i?past():ST.me?today():board());
+  v.classList.toggle('tu',!!TU); // desktop: the tutorial's coach box sits to the right of the board
+  reveal=null;rvTok++;document.querySelectorAll('.rvplus').forEach(e=>e.remove());
+  v.innerHTML=(TU?BRAND0+'</div>':brand())+(TU?coachHTML():'')+(sday<ST.i?past():ST.me?today():board());coachCues();
+  placeDaggers();if(reveal)requestAnimationFrame(()=>runReveal(reveal));weekEnd();
 }
 
 // ---------- input ----------
 document.getElementById('v').addEventListener('click',async e=>{
-  if(e.target.closest('#retry')){err=null;render();load();return}
   if(e.target.closest('#newgame')){newGame();return}
   if(e.target.closest('#allgames')){showGames();return}
+  if(e.target.closest('#rules')){showTModal(true);return}
+  if(e.target.closest('#retry')){err=null;render();load();return}
   if(e.target.closest('#duel')){setGroup('x'+newId(5));return}
   const tp=e.target.closest('.tip');if(tp){tp.classList.toggle('open');return}
     if(e.target.closest('#share')){doShare();return}
@@ -553,10 +739,10 @@ document.getElementById('v').addEventListener('click',async e=>{
     if(j<0&&a.length===n)toast('“Take what you can, give nothing back!”');return}
   if(e.target.closest('#go')){
     // Optimistic (Liav 2026-12-16): show "Locked in" at once; only roll back if the server says no.
-    if(busy)return;busy=true;
+    if(busy||e.target.closest('#go').disabled)return;busy=true;
     const made=!group,g=group||newId(),prev=ST,prevGroup=group,claims=draft.c.slice(),dbl=DOUBLE&&draft.dbl&&ST.dbl<0;
     group=g;ST={...ST,me:{claims,dbl:dbl?1:0},table:null,pending:true};draft={c:[],dbl:false};window.scrollTo(0,0);render();
-    try{const r=await call('/pick',{g,device,side:prev.side,claims,dbl});ls.set('pw-group',g);if(made)ls.set('pw-made',g+':'+r.day);try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null;loadGames()}
+    try{const r=await call('/pick',{g,device,side:prev.side,claims,dbl});ls.set('pw-group',g);if(made)ls.set('pw-made',g+':'+r.day);if(!TU)try{history.replaceState(null,'','#g-'+g)}catch(x){}ST=r;err=null;loadGames()}
     catch(x){ST=prev;group=prevGroup;draft={c:claims,dbl};alert(x.message==='full'?'This challenge already has two players.':x.message==='closed'?'This group’s week has already started.':"Couldn't save your claims. Try again.")}
     busy=false;render();
   }
@@ -564,8 +750,109 @@ document.getElementById('v').addEventListener('click',async e=>{
 document.getElementById('v').addEventListener('keydown',e=>{const c=e.target.closest('.coin[role=button]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 function setGroup(g){group=g;ls.set('pw-group',g);copied=false;sday=null;draft={c:[],dbl:false};ST=null;try{history.replaceState(null,'','#g-'+g)}catch(x){location.hash='g-'+g}render();load()}
 window.addEventListener('hashchange',()=>{const g=hashGroup();if(g&&g!==group)setGroup(g)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ST&&ST.day!==dayOf(Date.now()))load()});
-render();load();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!TU&&ST&&ST.day!==dayOf(Date.now()))load()});
+// ---------- tutorial: a full week against four scripted players, run in this browser (never touches the server) ----------
+// The real screens are used throughout; a coach box above them says what's new, one idea at a time.
+const TG='tutorl',TDEV='00000000-0000-4000-8000-0000000000aa',BOTS=[['Ben','b1'],['Maya','b2'],['Noa','b3'],['Sam','b4']].map(([n,k])=>({n,dev:'00000000-0000-4000-8000-0000000000'+k}));
+const tuToday=()=>shift(dayOf(Date.now()),TU.off);
+function tuLoad(dev){const ps=TU.db.plays.filter(p=>p.day<=tuToday());return pwState({plays:ps,players:TU.db.players,start:anchorOf(ps),device:dev,today:tuToday(),group:TG})}
+function tuPlay(dev,claims,side){TU.db.plays.push({grp:TG,day:tuToday(),device:dev,side,claims:claims.slice().sort((a,b)=>a-b),dbl:0,at:++TU.clock});
+  if(!TU.db.players.some(p=>p.device===dev))TU.db.players.push({grp:TG,device:dev,name:dev===TDEV?'You':BOTS.find(b=>b.dev===dev).n,at:TU.clock})}
+async function tuCall(path,body){
+  if(path.startsWith('/state'))return tuLoad(TDEV);
+  if(path==='/pick'){const st=tuLoad(TDEV);if(st.me)return {...st,already:true};tuPlay(TDEV,body.claims,body.side);return tuLoad(TDEV)}
+  if(path==='/name')return tuLoad(TDEV);
+}
+// Scripted players: everyone takes their own side; Ben also takes your coin nearest the groove, Noa takes coins on the line, Sam takes both.
+const mineOf=(i,side)=>SPLIT[i].coins.map((c,j)=>[j,frame(c,side)[1]]);
+function botClaims(bot,i,side){const cs=mineOf(i,side),own=cs.filter(x=>x[1]>50).map(x=>x[0]),line=cs.filter(x=>x[1]===50).map(x=>x[0]);
+  const theirs=cs.filter(x=>x[1]<50).sort((a,b)=>b[1]-a[1]||SPLIT[i].coins[b[0]][2]-SPLIT[i].coins[a[0]][2]),near=theirs.length?[theirs[0][0]]:[];
+  return {Ben:[...own,...near],Maya:own,Noa:[...own,...line],Sam:[...own,...line,...near]}[bot.n]}
+function botsPlay(skip){for(const b of BOTS){if(b.n===skip)continue;const st=tuLoad(b.dev);if(st.me||st.closed)continue;tuPlay(b.dev,botClaims(b,st.i,st.side),st.side)}}
+// Day 1 cue: your four coins plus their coin nearest the groove.
+const cue1=()=>{const cs=mineOf(0,ST.side),theirs=cs.filter(x=>x[1]<50).sort((a,b)=>b[1]-a[1]);return [...cs.filter(x=>x[1]>50).map(x=>x[0]),theirs[0][0]]};
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+
+function tuStart(){
+  TU={real:{device,group,ST,sday,draft},db:{plays:[],players:[]},off:0,d:0,clock:0,mem:{},oddSeen:false,end:0};
+  device=TDEV;group=TG;ST=null;sday=null;draft={c:[],dbl:false};err=null;lgen++;closeTModal();scrollTo(0,0);render();load();
+}
+function tuExit(){if(!TU)return;const r=TU.real;TU=null;device=r.device;group=r.group;ST=null;sday=null;draft={c:[],dbl:false};err=null;lgen++;ls.set('pw-tut','1');scrollTo(0,0);render();load()}
+function tuNextDay(){TU.d++;TU.off++;const st=tuLoad(TDEV);botsPlay(TU.d===1&&st.vs?st.vs.name:null);draft={c:[],dbl:false};sday=null;scrollTo(0,0);load()}
+
+// What the coach says now: {t, next:[label, action], coins:[...], sel:'#id'}
+function coachNow(){
+  const d=TU.d,T=ST.table||{},vs=ST.vs&&ST.vs.name;
+  if(TU.end===1)return {t:'That’s everything. To play for real, lock in and share the link with your friends.',next:['Play Point War',tuExit]};
+  if(d===0){
+    if(!ST.me){const c=cue1();return sameSet(draft.c,c)?{t:'Now tap <b>Lock in</b>.',sel:'#go'}
+      :{t:'Every day, you and one other player sit across a table of coins. You each claim the coins you want.<br><br>'+(draft.c.some(j=>!c.includes(j))?'Just the marked coins for now.':'Tap the four coins on your side and the marked one on theirs.'),coins:c.filter(j=>!draft.c.includes(j))}}
+    if(!T.vs)return {t:'On the first day, you find out who you’re playing once you’ve both locked in.',next:['Next',()=>{botsPlay();load()}]};
+    return {t:`You and ${esc(T.vs)} both claimed two coins, so they’re lost and get a groove.<br><br><b>Won</b> is what you kept, plus half of any coin neither of you claimed.`,next:['Next day',tuNextDay]};
+  }
+  if(d===7){
+    return {t:`A new week starts today with the same group. New players can only join on a week’s first day.`,next:['Next',()=>{TU.end=1;render()}]};
+  }
+  if(recapOpen())return d===1?{t:'Every morning starts with yesterday’s result.',sel:'#closerecap'}:{sel:'#closerecap'};
+  if(d===1){
+    if(!ST.me)return {t:`From the second day on, you know your opponent before you pick.<br><br>If you each claim only your side, you each keep your side and split anything on the line. Any coin you both claim is lost.`};
+    if(!T.vs)return {t:'Your result is final as soon as you’ve both locked in.',next:['Next',()=>{botsPlay();load()}]};
+    return {t:'Your score for the week is what you win each day, added up.',next:['Next day',tuNextDay]};
+  }
+  // The dagger, the first morning someone carries one (Liav 2026-12-17)
+  if(!ST.me&&!TU.dagSeen&&(ST.standings||[]).some(r=>r.stab))return {t:`Any day you claim a coin that isn’t on your side counts against you for 7 days. You’re matched with players whose count is close to yours. At 3 or more, you get a dagger.<br><br>Your row in the standings shows which days count.`,next:['Next',()=>{TU.dagSeen=true;render()}]};
+  if(!ST.me){
+    if(d>=3&&ST.vs&&ST.vs.solo&&!TU.oddSeen){TU.oddDay=d;const od=BOTS.find(b=>b.n===vs),real=od&&tuLoad(od.dev).vs;
+      return {t:`When a group has an odd number of players, one player each day is the odd one out. Today it’s you. You play against ${esc(vs)}’s picks, but only your score counts.${real?` ${esc(vs)}’s real game today is against ${esc(real.name)}.`:''}`}}
+    if(d===2)return {t:`The 5s are easy: each of you takes your own side.<br><br>The hard part is the coins on the line. Leave one and you split it. Claim it and you get all of it, unless ${esc(vs)} claims it too, but it counts against you.`};
+    if(d===3)return {t:'Now play through the rest of the week and see how it goes.'};
+    return null;
+  }
+  if(TU.oddDay===d)TU.oddSeen=true;
+  if(d===2&&!T.vs)return null;
+  if(d===3)return {t:'Each day ends at midnight UTC. The timer under today shows how long is left.<br><br>If you miss a day, it scores zero. If your opponent misses it, you’re scored against someone who played.',next:['Next day',tuNextDay]};
+  if(d===5)return {t:'<b>Share today’s table</b> turns the table into emojis. It never shows your picks.',next:['Next day',tuNextDay]};
+  if(d===6)return {t:'That’s the week.',next:['See who won',tuNextDay]};
+  return {t:'',next:['Next day',tuNextDay]};
+}
+const recapOpen=()=>!!(ST.recap&&ST.i!==0&&ls.get('pw-recap')!==group+':'+ST.day);
+let coachAct=null;
+function coachHTML(){
+  if(!TU||!ST)return '';const c=coachNow();coachAct=c&&c.next?c.next[1]:null;
+  return `<div id="coach"><p class="ck2">Tutorial${TU.d<7&&!TU.end?` · Day ${TU.d+1} of 7`:''}</p>${c&&c.t?`<p>${c.t}</p>`:''}${c&&c.next?`<div class="row"><span></span><button class="btn" id="cnext">${c.next[0]}</button></div>`:''}<button class="lk" id="cexit">Exit tutorial</button></div>`;
+}
+// Dashed rings around the coins to tap, and a dashed outline on the button to press.
+// Desktop: the coach box's top lines up with the top of the table (Liav 2026-12-20).
+function coachAlign(){const c=document.getElementById('coach'),v=document.getElementById('v');if(!c||!v)return;c.style.marginTop='';
+  if(getComputedStyle(c).gridColumnStart!=='2')return;const t=document.querySelector('#v svg.table>image')||document.querySelector('#v svg.table');if(!t)return;
+  c.style.position='static';c.style.marginTop=Math.max(0,Math.round(t.getBoundingClientRect().top-c.getBoundingClientRect().top))+'px';c.style.position=''}
+addEventListener('resize',()=>{if(TU)coachAlign()});
+function coachCues(){
+  if(!TU||!ST)return;coachAlign();requestAnimationFrame(coachAlign);document.fonts&&document.fonts.ready.then(coachAlign);const c=coachNow();if(!c)return;
+  const sel=c.sel||(c.next?'#cnext':!ST.me&&!c.coins&&sday===ST.i?'#go':null);
+  if(sel){const el=document.querySelector(sel);if(el)el.classList.add('tcue')}
+  if(c.coins){const svg=document.querySelector('#v svg.table');if(!svg)return;
+    for(const j of c.coins){const cn=SPLIT[ST.i].coins[j],[x,y]=frame(cn,ST.side),r=rad(cn[2]),e=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      e.setAttribute('cx',x);e.setAttribute('cy',y);e.setAttribute('r',r+2.2);e.setAttribute('class','cuering');e.setAttribute('pointer-events','none');svg.appendChild(e)}}
+}
+// Welcome (first visit only), Liav's copy 2026-12-16.
+// Button arrow = bold chevron (Liav 2026-12-16: picked B; use this shape for every arrow in a Point War button).
+const tArrow=()=>'<svg class="tarr" viewBox="0 0 10 10" aria-hidden="true"><polyline points="3,1 7.5,5 3,9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="butt" stroke-linejoin="miter"/></svg>';
+// Rule bullets (Liav 2026-12-17): a lost coin (groove through it) and a split coin (the half on your side lit), as on the table.
+function ruleCoin(k){const U='<feComponentTransfer><feFuncR type="linear" slope="1" intercept="-0.12"/><feFuncG type="linear" slope="1" intercept="-0.1"/><feFuncB type="linear" slope="1" intercept="-0.065"/></feComponentTransfer>',
+  L='<feComponentTransfer><feFuncR type="linear" slope="1.45" intercept="0.03"/><feFuncG type="linear" slope="1.45" intercept="0.03"/><feFuncB type="linear" slope="1.45" intercept="0.03"/></feComponentTransfer>',im=f=>`<image href="coin-10.png" x="0" y="0" width="24" height="24" filter="url(#rc${k}${f})"/>`,r=10.4;
+  return `<svg class="rcoin" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><filter id="rc${k}U" color-interpolation-filters="sRGB">${U}</filter><filter id="rc${k}L" color-interpolation-filters="sRGB">${L}</filter><clipPath id="rc${k}C"><circle cx="12" cy="12" r="${r}"/></clipPath><clipPath id="rc${k}H"><rect x="0" y="12" width="24" height="12"/></clipPath></defs>${im('U')}`+
+  (k==='lost'?`<g clip-path="url(#rc${k}C)"><rect x="0" y="${12-r*.06}" width="24" height="${r*.1}" fill="#060504"/><rect x="0" y="${12+r*.04}" width="24" height="${r*.035}" fill="#f0d79a" opacity=".5"/></g>`:`<g clip-path="url(#rc${k}H)">${im('L')}</g>`)+'</svg>'}
+function showTModal(again){if(document.getElementById('tmodal'))return;const m=document.createElement('div');m.id='tmodal';
+  m.innerHTML=`<div class="tcard" role="dialog" aria-modal="true" aria-labelledby="twh"><h2 id="twh">Welcome to Point War</h2><p>The rules are simple:</p><p>Every day, you and one other player sit across a table of coins. You each claim the coins you want.</p><ul class="trl"><li>${ruleCoin('lost')}Coins claimed by both players are lost.</li><li>${ruleCoin('split')}Coins claimed by neither player are split.</li></ul><p>At the end of the week, the player with the highest score wins.</p><hr><p class="tsm">This game is based on the <a href="https://en.wikipedia.org/wiki/Peace_war_game" target="_blank" rel="noopener">peace war game</a> and the concept of <a href="https://en.wikipedia.org/wiki/Focal_point_(game_theory)" target="_blank" rel="noopener">Schelling points</a>. If you haven’t played before, I highly recommend going through the tutorial.</p><div class="tbtns"><button class="btn ghost" id="tquit">${again?'Close':'Eh, I’ll figure it out as I go'}</button><button class="btn" id="tplay">Tutorial${tArrow()}</button></div></div>`;
+  document.body.appendChild(m);document.getElementById('tplay').onclick=tuStart;document.getElementById('tquit').onclick=()=>{ls.set('pw-tut','1');closeTModal()};document.getElementById('tplay').focus()}
+function closeTModal(){const m=document.getElementById('tmodal');if(m)m.remove()}
+document.getElementById('v').addEventListener('click',e=>{
+  if(e.target.closest('#cnext')&&coachAct){const a=coachAct;coachAct=null;a();return}
+  if(e.target.closest('#cexit'))tuExit();
+});
+
+render();load();if(!ls.get('pw-tut'))setTimeout(showTModal,300);
 
 </script>
 </body></html>
