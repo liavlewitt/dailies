@@ -307,9 +307,9 @@ const weekDate = (w) => {
   return `${M(a)} ${a.getUTCDate()} to ${M(b)} ${b.getUTCDate()}, ${yb}`;
 };
 // "New winner every week" zinc garden marker in the masthead, stuck into the rule right of the logo (left end of the rule in beta):
-// small plate (72px desktop, 44px phone) on medium wire legs (22px desktop, 13px phone).
+// small plate (72px desktop, 54px phone, 46px on phones under 340px so it clears the logo) on medium wire legs (22px desktop, 13px phone).
 function promo() {
-  const desk = matchMedia('(min-width: 900px)').matches, pw = desk ? 72 : 44, leg = desk ? 22 : 13, k = pw / 96, vh = (50 + leg / k).toFixed(2);
+  const desk = matchMedia('(min-width: 900px)').matches, pw = desk ? 72 : innerWidth < 340 ? 46 : 54, leg = desk ? 22 : 13, k = pw / 96, vh = (50 + leg / k).toFixed(2);
   const F = `font-family="'Helvetica Neue','TeX Gyre Heros',Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="12.6" fill="#2e2a24" letter-spacing="-0.3"`;
   return `<div class="promo-box" style="--pl:${(4 * k).toFixed(2)}px"><svg width="${pw}" height="${(vh * k).toFixed(1)}" viewBox="0 0 96 ${vh}">` +
     `<g filter="url(#worn)"><path d="M26 44V${vh}M70 44V${vh}" stroke="#6f7679" stroke-width="2.2" stroke-linecap="round"/><rect x="4" y="6" width="88" height="44" rx="3" fill="#a6aca8"/></g>` +
