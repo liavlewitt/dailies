@@ -424,7 +424,8 @@ function yesterday() {
   const mine = cut ? `<span class="xcut">${y.mine.num}</span>` : y && y.mine ? `<span class="xsafe">${y.mine.num}</span>` : '–';
   // Only players who were cut learn the highest number that stayed safe (in safe green); everyone else sees it locked.
   const hsp = cut ? `<span class="xsafe">${y.top ? y.top : '–'}</span>` : `<span class="lock" role="img" aria-label="Locked">${LOCK}</span>`;
-  const f = dayFigs(none ? [] : y.counts || []);
+  // The Worker sends these ready-made (older Workers sent the per-number counts instead).
+  const f = none ? dayFigs([]) : y.counts ? dayFigs(y.counts) : { median: y.median == null ? '–' : fmt(y.median), avg: y.avg == null ? '–' : fmt(y.avg), most: y.most ? `${y.most.num}, picked ${times(y.most.times)}` : '–' };
   const pend = S && S.pending != null ? `<span class="p"><span class="ink3">+${S.pending} pending</span></span>` : '';
   // The weekly total sits above Yesterday's figures (Liav).
   return `${wkbar(pend, true)}<div class="figs bs after-wk">
