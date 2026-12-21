@@ -32,6 +32,7 @@ main{max-width:calc(1000px + 2 * max(5vw,16px));margin:auto;padding:24px max(5vw
 .t.pin{background:transparent;border-color:transparent;box-shadow:none;cursor:default}
 #act{max-width:460px;margin:14px auto 0}
 #act:empty{display:none}
+#irow{max-width:460px;margin:14px auto 0;display:flex;gap:8px;align-items:stretch}#irow:not(:has(#trans)):has(#wslot:empty){display:none}#wslot{flex:1;min-width:0}#irow>#trans{flex:none;margin-left:auto;min-height:49.5px}#wi{line-height:25.5px;box-sizing:border-box;height:49.5px}body.arch #irow,body.editing #irow{display:none}
 #play{position:relative}#def{margin:0 0 12px;line-height:1.4}#def:empty{display:none}#play.fit #def{position:absolute;left:0;right:0;margin:0}#play.fit #drow,#play.fit .edp{position:absolute;left:0;margin:0}
 #play h2#pt{font-size:22px;line-height:1.15;margin-top:-.22em}#bsec h2{line-height:1.15}
 .ib{width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;padding:9px}
@@ -176,6 +177,7 @@ ul{padding-left:20px;margin:8px 0}
 <main>
 <section>
   <div id="grid" role="grid" aria-label="Board"></div>
+  <div id="irow"><div id="wslot"></div></div>
   <div id="act" aria-live="polite"></div>
   <p id="msg" role="status"></p>
   <div id="arg" hidden=""></div>
@@ -265,6 +267,7 @@ function centerBt(){const go=()=>{const cv=document.createElement('canvas').getC
   go();if(document.fonts)document.fonts.load('700 20px "Space Mono"').then(go,()=>{})}
 function fitSlots(){if(ARCH)return;const sl=$('slots'),k=[...sl.children],bs=$('lex');k.forEach(e=>e.style.minHeight='');bs.style.marginTop='';$('def').style.top='';$('drow').style.top='';$('edit').parentNode.style.top='';$('hrow').style.top='';$('play').classList.remove('fit');
   {const hb=$('hint');if(innerWidth<=760){if(hb.parentNode!==$('drow'))$('drow').appendChild(hb)}else if(hb.parentNode!==$('hrow'))$('hrow').prepend(hb)}
+  {const tb=$('trans');if(innerWidth<=760){if(tb.parentNode!==$('drow'))$('drow').prepend(tb)}else if(tb.parentNode!==$('irow'))$('irow').appendChild(tb)}
   const pt=$('pt');pt.style.whiteSpace='';pt.style.fontSize='';if(innerWidth>760){pt.style.whiteSpace='nowrap';let fs=22;while(pt.scrollWidth>pt.clientWidth+1&&fs>18){fs-=.5;pt.style.fontSize=fs+'px'}if(pt.scrollWidth>pt.clientWidth+1){pt.style.whiteSpace='';pt.style.fontSize=''}}
   if(innerWidth<=760||$('win').classList.contains('on')||!$('grid').children[6])return;
   $('play').classList.add('fit');const r=Math.ceil(k.length/2),g=8,av=$('grid').children[0].getBoundingClientRect().bottom-sl.getBoundingClientRect().top,h=Math.max(30,(av-g*(r-1))/r);
@@ -294,7 +297,7 @@ function draw(){if(ARCH)return;saveS();advPR();
     if(!f)rg='<span class="rg" style="inset:0;border:2px solid var(--line)"></span>';
     return `<button class="${c}" data-i="${i}" aria-label="Tile ${i+1}"${st}>${rg}${candOn(n)?candHTML(n):svg(n)}</button>`}).join('');
   $('slots').innerHTML=TARGETS.map(t=>{return S.found.includes(t.k)?`<div class="slot f${t.k===flyK?' pend':''}" role="button" tabindex="0" data-k="${t.k}" style="border:3px solid ${t.c};background:${t.c};color:${fg(t.c)}">${esc(TW(t))}</div>`:'<div class="slot"></div>'}).join('');
-  $('bn').textContent=`${S.bonus.length}/${NB}`;const SP=SPENT();$('bonus').innerHTML=S.bonus.map((w,i)=>`<span class="chip${SP.has(w)?' spent':''}${w===flyB?' pend':''}${CFG.bonus.some(b=>b.x&&b.w.replace(/[^a-z]/g,'')===w)?' xtra':''}"${SP.has(w)?' title="Spent on a Define"':''}>${BOOKF}${esc(w)}${(()=>{const h=(CFG.bonus.find(b=>b.w.replace(/[^a-z]/g,'')===w)||{}).h;return h?`<b class="hf">${'!'.repeat(h)}</b>`:''})()}</span>`).join('');
+  $('bn').textContent=`${S.bonus.length}/${NB}`;const SP=SPENT();$('bonus').innerHTML=S.bonus.map((w,i)=>`<span class="chip${SP.has(w)?' spent':''}${w===flyB?' pend':''}${CFG.bonus.some(b=>b.x&&b.w.replace(/[^a-z]/g,'')===w)?' xtra':''}"${SP.has(w)?' title="Spent on a Define"':''}>${esc(w)}${(()=>{const h=(CFG.bonus.find(b=>b.w.replace(/[^a-z]/g,'')===w)||{}).h;return h?`<b class="hf">${'!'.repeat(h)}</b>`:''})()}</span>`).join('');
   {const NP=NPB;S.poor=S.poor||[];$('psec').hidden=!NP;$('pn').textContent=`${S.poor.length}/${NP}`;const SP2=SPENT();$('poor').innerHTML=S.poor.map(w=>`<span class="chip${SP2.has(w)?' spent':''}${w===flyP?' pend':''}"${SP2.has(w)?' title="Spent on a Define"':''}>${esc(w)}</span>`).join('')}
   {const hl=HMAX-(S.hu||0);$('hn').textContent=hl;$('hint').hidden=!!PR;$('hint').disabled=S.won||!!PR||hl<=0||!nextHint();$('hint').setAttribute('aria-label',`Hints, ${hl} left`);$('hlist').innerHTML=PR?'':(S.hk||[]).filter(k=>!S.found.includes(k)).map(k=>{const t=TARGETS.find(x=>x.k===k);return t?`<p>${esc(t.d)}</p>`:''}).join('')}
   $('trans').setAttribute('aria-label',`Define, ${S.free} left`);
@@ -307,18 +310,18 @@ const BOOKF='<svg class="bk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 
 const chips=n=>`<div id="tr" style="margin-bottom:10px">${READ[n].map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`;
 const tie=()=>{$('msg').dataset.t='1'};
 function act(){
-  const a=$('act');
+  const a=$('act'),ws=$('wslot');
   if(!(sel.length>=2&&!trMode&&trShown===null)&&$('msg').dataset.t&&$('arg').hidden)say('');
-  if(trShown!==null){a.innerHTML=chips(START[trShown]);return}
-  if(trMode){a.innerHTML='';return}
+  if(trShown!==null){a.innerHTML=chips(START[trShown]);ws.innerHTML='';return}
+  if(trMode){a.innerHTML='';ws.innerHTML='';return}
   const rd=sel.filter(i=>S.tr.includes(START[i])).map(i=>chips(START[i])).join('');
-  if(sel.length<2){a.innerHTML=rd;return}
-  const had=!!$('wi');
-  a.innerHTML=rd+`<form id="wf"><input id="wi" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Word these two make" aria-label="Word"><button class="b p">Enter</button></form>`;
-  if(!had&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const h=a.scrollHeight,E='cubic-bezier(.3,0,.2,1)',inp=$('wi'),W=inp.offsetWidth,H=inp.offsetHeight,hid=[$('wf').querySelector('button'),...[...a.children].filter(c=>c.id!=='wf')];
-    hid.forEach(e=>e.style.visibility='hidden');inp.style.flex='none';a.style.height=h+'px';
-    a.animate([{height:'0px',marginTop:'0px'},{height:h+'px',marginTop:'14px'}],{duration:300,easing:E});
-    inp.animate([{width:'8px',height:'6px',minHeight:'0px',padding:'0px',borderWidth:'2px'},{width:W+'px',height:H+'px',minHeight:'0px',padding:'10px 12px',borderWidth:'2px'}],{duration:300,easing:E}).onfinish=()=>{inp.style.flex='';a.style.height='';hid.forEach(e=>e.style.visibility='')}}
+  if(sel.length<2){a.innerHTML=rd;ws.innerHTML='';return}
+  const had=!!$('wi'),row=$('irow'),shown=row.offsetHeight>0;
+  a.innerHTML=rd;ws.innerHTML=`<form id="wf"><input id="wi" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Word these two make" aria-label="Word"><button class="b p">Enter</button></form>`;
+  if(!had&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const h=ws.scrollHeight,E='cubic-bezier(.3,0,.2,1)',inp=$('wi'),W=inp.offsetWidth,H=inp.offsetHeight,hid=[$('wf').querySelector('button')];
+    hid.forEach(e=>e.style.visibility='hidden');inp.style.flex='none';
+    if(!shown)row.animate([{height:'0px',marginTop:'0px'},{height:h+'px',marginTop:'14px'}],{duration:300,easing:E});
+    inp.animate([{width:'8px',height:'6px',minHeight:'0px',padding:'0px',borderWidth:'2px'},{width:W+'px',height:H+'px',minHeight:'0px',padding:'10px 12px',borderWidth:'2px'}],{duration:300,easing:E}).onfinish=()=>{inp.style.flex='';hid.forEach(e=>e.style.visibility='')}}
   $('wf').onsubmit=e=>{e.preventDefault();guess($('wi').value)};
 }
 function burst(r,n){const P=['#e2231a','#ffc20e','#1e5bc6','#1d1514'],K=['kc','kt','ks','kh','kq','kr','kb'];
