@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>You Win</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{color-scheme:dark;--absent:#3a3a3c;--present:#b59f3b;--correct:#538d4e}
 *{box-sizing:border-box;min-width:0}
@@ -172,6 +172,7 @@ document.body.classList.toggle('light',GAME!=='wordle');
 </div></div>
 <div id="sapling" class="game" hidden><canvas role="img" aria-label="A sapling growing out of the ground"></canvas></div>
 <div id="shapes" class="game" hidden><canvas role="img" aria-label="A walled floor with a square, dots and triangles on it"></canvas></div>
+<footer><canvas aria-hidden="true"></canvas><div><button type="button">Archive</button><a href="https://www.domtads.net/games/">© 2026 domtads</a></div></footer>
 <div id="lose" role="status" hidden><canvas aria-hidden="true"></canvas><span>You lose</span></div>
 <script>
 // Ink renderer. Shapes are drawn as wobbly strokes into a mask, then a shader soaks the mask into paper.
@@ -353,7 +354,7 @@ const Archive = (() => {
 #archive{--ink:#00f;position:absolute;top:0;left:0;right:0;z-index:20;min-height:100vh;background:#f3f5f9;color:var(--ink);font:600 17px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;font-kerning:normal;color-scheme:light;outline:0}
 @media(color-gamut:p3){#archive{--ink:color(display-p3 0 0 1)}}
 html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;overflow:visible}
-.archiving :is(#share,#lose,.game,body>header){visibility:hidden}
+.archiving :is(#share,#lose,.game,body>header,body>footer){visibility:hidden}
 #archive canvas{display:block;width:0;height:0;pointer-events:none}
 #archive button{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;cursor:pointer;text-align:left;touch-action:manipulation}
 #archive .head{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:24px 16px 20px}
@@ -546,6 +547,34 @@ const Share = (() => {
 })();
 </script>
 <script>
+// The footer: the archive and the way back to the other games, on a solid blue band with a hand-drawn top edge.
+// Footer.paint() draws it. Without Share.onarchive (the first day) there's no archive link.
+const Footer = (() => {
+  const css = document.createElement('style');
+  css.textContent = `
+body>footer{flex:none;position:relative;width:100%;height:48px;color:#f3f5f9;font:600 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif}
+body>footer canvas{position:absolute;left:0;top:0;pointer-events:none}
+body>footer>div{position:relative;display:flex;justify-content:space-between;align-items:stretch;height:100%;max-width:1040px;margin:auto;padding:0 16px}
+body>footer :is(a,button){display:flex;align-items:center;color:inherit;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+body>footer button[hidden]+a{margin:auto}
+@media(hover:hover){body>footer :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}}
+body>footer :focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:4px}
+@media(max-height:560px){body>footer{height:36px}}
+`;
+  document.head.append(css);
+  const box = document.querySelector('body>footer'), cv = box.querySelector('canvas'), archive = box.querySelector('button');
+  function paint() {
+    archive.hidden = !Share.onarchive;
+    const w = box.clientWidth, h = box.clientHeight; if (!w) return;
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    Ink.render(cv, { w, h, k: 1, draw: p => p.fill(p.rect(-12, 6, w + 24, h + 20)) }, { ground: { hex: 'transparent', plain: 1 }, ink: { hex: '#0000ff' }, ink2: null, weight: 3.6, wobble: .5, bleed: .35, feather: 0, grain: 0, shift: 0 });
+  }
+  archive.onclick = () => Share.onarchive?.();
+  new ResizeObserver(paint).observe(box);
+  return { paint };
+})();
+</script>
+<script>
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -570,10 +599,10 @@ try{times=JSON.parse(store.getItem(TIMES))||{}}catch{}
 function clock(){
   const now=performance.now();
   if(timing)times[timing]=(times[timing]||0)+Math.min(5000,now-since); // a computer that slept doesn't count
-  since=now;timing=current&&!document.hidden&&!GAMES[current].won?.()?current:null;
+  since=now;timing=current&&!document.hidden&&!Archive.shown&&!GAMES[current].won?.()?current:null;
   try{store.setItem(TIMES,JSON.stringify(times))}catch{}
 }
-setInterval(()=>{if(timing)clock()},1000);
+setInterval(clock,1000);
 document.addEventListener('visibilitychange',clock);addEventListener('pagehide',clock);
 let results;
 function checkWon(){
@@ -611,7 +640,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ASKED<0&&
 const start=()=>{current=GAME;$('#'+GAME).hidden=false;dress();GAMES[GAME].show?.(true);checkLost();checkWon()};
 
 // Only the day's own game is loaded.
-{const s=document.createElement('script');s.src=({"wordle":"games/wordle.js?v=6abf11a8","sapling":"games/sapling.js?v=23aa39f8","connections":"games/connections.js?v=701f003f","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062"})[GAME];s.onload=start;document.body.append(s)}
+{const s=document.createElement('script');s.src=({"wordle":"games/wordle.js?v=b1b2701a","sapling":"games/sapling.js?v=7b2a8130","connections":"games/connections.js?v=701f003f","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062"})[GAME];s.onload=start;document.body.append(s)}
 </script>
 </body>
 </html>

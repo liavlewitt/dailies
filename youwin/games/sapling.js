@@ -225,7 +225,7 @@ function frame(now){
   raf=requestAnimationFrame(frame);
   if(now-then<(air.length||held?6:30))return;
   const dt=Math.min(1,(now-then)/1000);then=now;
-  if(!from&&!s.won&&!s.dead&&!Design.open){ // it waits while its design is being changed
+  if(!from&&!s.won&&!s.dead&&!Design.open&&!Archive.shown){ // it waits while its design is being changed, or the archive is open
     s.w=Math.min(1,s.w+dt/LIFE);
     quiet=left||air.some(o=>!o.byHand)?0:quiet+dt;
     if(quiet>=BEAT){s.dead=true;letGo();save();checkLost()}

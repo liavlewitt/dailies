@@ -105,7 +105,7 @@ function win(r){
 
 addEventListener('keydown',e=>{
   if(current!=='wordle'||e.ctrlKey||e.metaKey||e.altKey)return;
-  const el=document.activeElement,onBar=el?.closest('#pv');
+  const el=document.activeElement,onBar=el?.closest('#pv,footer');
   if(onBar){if(!/^([a-z]|Backspace)$/i.test(e.key))return;el.blur()}
   const onKey=el?.classList.contains('key');
   if(e.key==='Enter'){if(onKey)return;e.preventDefault();press('enter')}
