@@ -134,6 +134,10 @@ body.light{color-scheme:light;background:#fff;color:#121212}
 #lose span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* The shapes level */
 #shapes{touch-action:none;display:grid;place-items:center}#shapes[hidden]{display:none}
+/* The levels that are only tapped. */
+.tapped{touch-action:manipulation;display:grid;place-items:center}.tapped[hidden]{display:none}
+.taps{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}.taps canvas{display:block}
+.taps button{position:absolute;pointer-events:none;border-radius:12px}.taps button:focus-visible{outline:3px solid #7a7f8c}
 /* Losing covers the whole game, whichever board it is. */
 #lose{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(18,18,19,.78);color:#fff}
 @media(prefers-reduced-motion:no-preference){#lose{animation:lose .6s ease-out}}
