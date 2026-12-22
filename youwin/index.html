@@ -649,10 +649,10 @@ matchMedia(`(resolution:${devicePixelRatio}dppx)`).addEventListener('change',dra
 const wonDay=i=>{try{return localStorage.getItem(saves(i)+'won')==='1'}catch{return false}};
 const check=checkWon;
 checkWon=()=>{check();if(GAMES[current].won?.())try{store.setItem('won','1')}catch{}};
-// Every day that's out, newest first, apart from the one being played.
-const others=[];for(let i=NOW;i>=0;i--)if(i!==DAY)others.push(i);
+// Every day that's out, newest first, today included. On the first day there's nothing else to list, so there's no way into the archive.
+const out=[];for(let i=NOW;i>=0;i--)out.push(i);
 const visit=i=>{location.href=i===newest()?location.pathname:'?day='+keyOf(dayAt(i))};
-if(others.length)Share.onarchive=()=>Archive.open(others.map(i=>({i,date:dayAt(i),game:DAYS.games[i],name:RESULTS[DAYS.games[i]].name,won:wonDay(i)})),day=>visit(day.i));
+if(NOW>0)Share.onarchive=()=>Archive.open(out.map(i=>({i,date:dayAt(i),game:DAYS.games[i],name:RESULTS[DAYS.games[i]].name,won:wonDay(i)})),day=>{if(day.i!==DAY)visit(day.i)});
 Footer.paint(); // the footer may have drawn itself before there was an archive to link to
 {const open=Share.open;Share.open=(result,...rest)=>open({...result,date:dayAt(DAY)},...rest)}
 // A page left open overnight moves on to the new day when the player comes back to it.
