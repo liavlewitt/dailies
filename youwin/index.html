@@ -345,13 +345,15 @@ const Design = (() => {
 <script>
 // The archive page: every past day as a hand-drawn sheet with its game. Loads before modal.js, so its keys come first.
 // Archive.open(days, pick) covers the game with it. days is newest first, [{date, game, name, won}]; pick(day) gets the one that was chosen.
+// The page itself scrolls, not a box on top of it: iPhone Safari cuts a fixed box off above its toolbar, and leaves a line of it behind.
 // A day that's been won is inked in. Every game needs a drawing in ART, on a field 100 by 100.
 const Archive = (() => {
   const css = document.createElement('style');
   css.textContent = `
-#archive{--ink:#00f;position:fixed;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;background:#f3f5f9;color:var(--ink);font:600 17px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;font-kerning:normal;color-scheme:light;outline:0}
+#archive{--ink:#00f;position:absolute;top:0;left:0;right:0;z-index:20;min-height:100vh;background:#f3f5f9;color:var(--ink);font:600 17px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;font-kerning:normal;color-scheme:light;outline:0}
 @media(color-gamut:p3){#archive{--ink:color(display-p3 0 0 1)}}
-.archiving #share{visibility:hidden}
+html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;overflow:visible}
+.archiving :is(#share,#lose,.game,body>header){visibility:hidden}
 #archive canvas{display:block;width:0;height:0;pointer-events:none}
 #archive button{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;cursor:pointer;text-align:left;touch-action:manipulation}
 #archive .head{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:24px 16px 20px}
@@ -408,16 +410,16 @@ const Archive = (() => {
     title(box.querySelector('h2 canvas'), small ? 34 : 46, small ? 5 : 6);
     ink(box.querySelector('.x canvas'), 44, 44, 3.6, p => { p.line(14, 14, 30, 30); p.line(30, 14, 14, 30) });
     seen?.disconnect(); // sheets are drawn as they come near the screen
-    seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { seen.unobserve(e.target); const i = [...box.querySelectorAll('.sheet')].indexOf(e.target); sheet(e.target, list[i], (list.length - i) * 40 + 1) } }, { root: box, rootMargin: '600px' });
+    seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { seen.unobserve(e.target); const i = [...box.querySelectorAll('.sheet')].indexOf(e.target); sheet(e.target, list[i], (list.length - i) * 40 + 1) } }, { root: document, rootMargin: '600px' });
     box.querySelectorAll('.sheet').forEach(e => seen.observe(e));
   }
-  function close() { if (!box) return; seen.disconnect(); box.remove(); box = null; document.body.classList.remove('archiving'); if (back?.isConnected) back.focus({ preventScroll: true }) }
+  function close() { if (!box) return; seen.disconnect(); box.remove(); box = null; scrollTo(0, 0); document.documentElement.classList.remove('archiving'); if (back?.isConnected) back.focus({ preventScroll: true }) }
   function open(days, pick) {
     close(); list = days; back = document.activeElement;
     const say = (d, o) => d.toLocaleDateString('en-US', o);
     box = document.createElement('section'); box.id = 'archive'; box.tabIndex = -1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Archive');
     box.innerHTML = `<div class="head"><h2 aria-label="Archive"><canvas aria-hidden="true"></canvas></h2><button type="button" class="x" aria-label="Close"><canvas aria-hidden="true"></canvas></button></div><div class="days">${days.map(d => `<button type="button" class="day" aria-label="${say(d.date, { weekday: 'long', month: 'long', day: 'numeric' })}, ${d.name}${d.won ? ', won' : ''}"><span class="sheet"><canvas aria-hidden="true"></canvas></span><span class="name">${d.name}</span><span class="date">${say(d.date, { weekday: 'short', month: 'short', day: 'numeric' })}</span></button>`).join('')}</div>`;
-    document.body.append(box); document.body.classList.add('archiving'); paint(); box.focus({ preventScroll: true });
+    document.body.append(box); document.documentElement.classList.add('archiving'); scrollTo(0, 0); paint(); box.focus({ preventScroll: true });
     box.querySelector('.x').onclick = close;
     box.querySelectorAll('.day').forEach((b, i) => b.onclick = () => { close(); pick(days[i]) });
   }
