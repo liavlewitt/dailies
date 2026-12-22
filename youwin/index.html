@@ -455,6 +455,8 @@ const Share = (() => {
 #share .frame{position:absolute;left:-12px;top:-12px;pointer-events:none}
 #share .title{position:relative}
 #share .won{margin-top:20px;font-size:22px}#share .won span{display:inline-block}#share .won .time{display:block;margin-top:6px}#share .won .time:empty{display:none}
+/* The name in small capitals: smaller letters, thickened to match the strokes of the words around them. */
+#share .won span:not(.time){font-size:.82em;letter-spacing:.035em;-webkit-text-stroke:.03em}
 #share .face{margin-top:12px;font:400 30px/1.22 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:pre}
 #share button{cursor:pointer;color:inherit}
 #share .x,#share .cal{position:absolute;right:6px;top:6px;width:44px;height:44px}#share .cal{right:auto;left:6px}
