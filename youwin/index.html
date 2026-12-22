@@ -522,7 +522,7 @@ const Share = (() => {
     close(); shown = result;
     const { name, face, time, date = new Date() } = result;
     const took = time && length(time);
-    const text = `You Win 🌀 ${day(date)}\n\nI won ${name}${took ? '\n⏱️ ' + took : ''}\n\n${face}\n\n${LINK}`, cv = c => `<canvas class="${c}" aria-hidden="true"></canvas>`, born = performance.now(), into = api.onarchive ? archive : '';
+    const text = `You Win 🟦 ${day(date)}\n\nI won ${name}${took ? '\n⏱️ ' + took : ''}\n\n${face}\n\n${LINK}`, cv = c => `<canvas class="${c}" aria-hidden="true"></canvas>`, born = performance.now(), into = api.onarchive ? archive : '';
     box = document.createElement('section'); box.id = 'share';
     box.innerHTML = `<div class="${into === 'E' ? 'stack' : ''}" role="dialog" aria-modal="true" aria-label="You Win" tabindex="-1">${cv('frame')}${into === 'C' ? `<button type="button" class="cal" aria-label="Archive" title="Archive">${cv('')}</button>` : ''}<button type="button" class="x" aria-label="Close">${cv('')}</button>${cv('title')}<p class="won">You won <span></span><span class="time"></span></p><p class="face"></p><button type="button" class="copy">${cv('')}<span aria-live="polite">Share</span></button>${into === 'E' ? `<button type="button" class="under">${cv('far')}${cv('near')}<span>Archive</span></button>` : ''}</div>`;
     $('.won span').textContent = name; $('.time').textContent = took ? '⏱️ ' + took : ''; $('.face').textContent = face;
