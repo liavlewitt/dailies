@@ -147,7 +147,7 @@ body.light{color-scheme:light;background:#fff;color:#121212}
 <body>
 <script>
 // Which day this is, and its game. Runs before the page is drawn. Days turn over at midnight where the player is.
-const DAYS={"start":"2026-12-23","games":["wordle","sapling","connections","shapes","tictactoe"]},pad=n=>String(n).padStart(2,'0');
+const DAYS={"start":"2026-12-19","games":["wordle","sapling","connections","shapes","tictactoe"]},pad=n=>String(n).padStart(2,'0');
 const dayAt=i=>{const[y,m,d]=DAYS.start.split('-').map(Number);return new Date(y,m-1,d+i)};
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // The newest day that's out. Before the first day it's the first, and after the last one it stays on the last.
@@ -514,7 +514,7 @@ const Share = (() => {
     ink($('.frame'), w + 24, s.offsetHeight + 24, 5.5, p => p.rect(12, 12, w, s.offsetHeight), ms);
     if ($('.under')) { const u = w - 32; ink($('.near'), u + 24, 90, 5.5, p => p.rect(12, -30, u, 108), ms); ink($('.far'), u - 8, 90, 5.5, p => p.rect(12, -30, u - 32, 108), ms) }
   }
-  const day = d => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const day = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   function close() { if (!box) return; box.remove(); box = null; if (back?.isConnected) back.focus({ preventScroll: true }) }
   const length = ms => { const s = Math.floor(ms / 1000), two = n => String(n).padStart(2, '0'), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + two(m) : m) + ':' + two(s % 60) };
   // time: how long the win took, in ms. Left out if it isn't known. date: the day the game belongs to, for the copied text. Today if left out.
