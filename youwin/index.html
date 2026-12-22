@@ -552,12 +552,25 @@ const Share = (() => {
 </script>
 <script>
 // The footer: the archive and the way back to the other games, on a solid blue band with a hand-drawn top edge.
+// iPhone Safari's floating toolbar shows what's under it, below the page's own box, and only real content gets painted there. So a block of the
+// same blue hangs off the footer, past the end of the page. body hides its overflow, so that part can't be scrolled to.
+// Safari also fills that strip with the background of any fixed box touching the bottom, so the results modal and "You lose" have none of their own
+// here: the veil behind them is part of the page and covers the strip too. The prototype bar and the design panel stay above it.
 // Footer.paint() draws it. Without Share.onarchive (the first day) there's no archive link.
 const Footer = (() => {
   const css = document.createElement('style');
   css.textContent = `
 body>footer{flex:none;position:relative;width:100%;height:48px;color:#f3f5f9;font:600 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif}
 body>footer canvas{position:absolute;left:0;top:0;pointer-events:none}
+body>footer::after{content:'';position:absolute;top:100%;left:0;right:0;height:160px;background:#00f;pointer-events:none}
+@media(color-gamut:p3){body>footer::after{background:color(display-p3 0 0 1)}}
+#share,#lose{background:none}
+body::before{position:absolute;inset:0 0 -160px;z-index:20;pointer-events:none}
+body:has(>#lose:not([hidden]))::before{content:'';background:rgba(18,18,19,.78)}
+body:has(>#share)::before{content:'';background:rgb(243 245 249/.92)}
+@media(prefers-reduced-motion:no-preference){body:has(>#lose:not([hidden]))::before{animation:lose .6s ease-out}body:has(>#share:not([style*=animation]))::before{animation:share .25s}}
+html.archiving body::before{content:none}
+html.archiving body>footer{display:none}
 body>footer>div{position:relative;display:flex;justify-content:space-between;align-items:stretch;height:100%;max-width:1040px;margin:auto;padding:0 16px}
 body>footer :is(a,button){display:flex;align-items:center;color:inherit;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
 body>footer button[hidden]+a{margin:auto}
@@ -638,6 +651,7 @@ checkWon=()=>{check();if(GAMES[current].won?.())try{store.setItem('won','1')}cat
 const others=[];for(let i=NOW;i>=0;i--)if(i!==DAY)others.push(i);
 const visit=i=>{location.href=i===newest()?location.pathname:'?day='+keyOf(dayAt(i))};
 if(others.length)Share.onarchive=()=>Archive.open(others.map(i=>({i,date:dayAt(i),game:DAYS.games[i],name:RESULTS[DAYS.games[i]].name,won:wonDay(i)})),day=>visit(day.i));
+Footer.paint(); // the footer may have drawn itself before there was an archive to link to
 {const open=Share.open;Share.open=(result,...rest)=>open({...result,date:dayAt(DAY)},...rest)}
 // A page left open overnight moves on to the new day when the player comes back to it.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ASKED<0&&newest()!==NOW)location.reload()});
