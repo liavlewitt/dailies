@@ -149,15 +149,15 @@ body>footer{visibility:hidden}
 <body>
 <script>
 // Which day this is, and its game. Runs before the page is drawn. Days turn over at midnight where the player is.
-const DAYS={"start":"2026-12-19","games":["wordle","sapling","connections","shapes","tictactoe"]},pad=n=>String(n).padStart(2,'0');
+const DAYS={"start":"2026-12-16","games":["tictactoe","pattern","shapes","wordle","squiggle","sapling","connections","blot"]},pad=n=>String(n).padStart(2,'0');
 const dayAt=i=>{const[y,m,d]=DAYS.start.split('-').map(Number);return new Date(y,m-1,d+i)};
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // The newest day that's out. Before the first day it's the first, and after the last one it stays on the last.
 const newest=()=>{const k=keyOf(new Date());let i=0;while(i<DAYS.games.length-1&&keyOf(dayAt(i+1))<=k)i++;return i};
 const NOW=newest(),ASKED=DAYS.games.findIndex((_,i)=>keyOf(dayAt(i))===new URLSearchParams(location.search).get('day'));
 const DAY=ASKED>=0&&ASKED<=NOW?ASKED:NOW,GAME=DAYS.games[DAY];
-// Each day keeps its own saves, so a win never carries over to another day.
-const saves=i=>`you-win/${keyOf(dayAt(i))}/`;
+// Each day keeps its own saves, so a win never carries over to another day, nor to another game if the order changes.
+const saves=i=>`you-win/${keyOf(dayAt(i))}/${DAYS.games[i]}/`;
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
 document.body.classList.toggle('light',GAME!=='wordle');
 </script>
@@ -178,6 +178,9 @@ document.body.classList.toggle('light',GAME!=='wordle');
 </div></div>
 <div id="sapling" class="game" hidden><canvas role="img" aria-label="A sapling growing out of the ground"></canvas></div>
 <div id="shapes" class="game" hidden><canvas role="img" aria-label="A walled floor with a square, dots and triangles on it"></canvas></div>
+<div id="pattern" class="game tapped" hidden><canvas role="img" aria-label="Seven shapes, each filled with a pattern"></canvas></div>
+<div id="squiggle" class="game tapped" hidden><canvas role="img" aria-label="Six squiggles that keep changing"></canvas></div>
+<div id="blot" class="game tapped" hidden><canvas role="img" aria-label="Three rows of blots"></canvas></div>
 <footer><canvas aria-hidden="true"></canvas><div><button type="button">Archive</button><a href="https://www.domtads.net/games/">© 2026 domtads</a></div></footer>
 <div id="lose" role="status" hidden><canvas aria-hidden="true"></canvas><span>You lose</span></div>
 <script>
@@ -363,15 +366,15 @@ html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;o
 .archiving :is(#share,#lose,.game,body>header,body>footer){visibility:hidden}
 #archive canvas{display:block;width:0;height:0;pointer-events:none}
 #archive button{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;cursor:pointer;text-align:left;touch-action:manipulation}
-#archive .head{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:24px 16px 20px}
+#archive .head{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:24px 16px 46px}
 #archive h2{margin:0 0 0 -9px}#archive .x{width:44px;height:44px;margin-right:-8px}
-#archive .days{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 20px;max-width:1040px;margin:0 auto;padding:0 16px 72px}
+#archive .days{display:grid;align-items:start;grid-template-columns:repeat(4,1fr);gap:32px 20px;max-width:1040px;margin:0 auto;padding:0 16px 72px}
 #archive .day{display:block;min-width:0}
 #archive .sheet{display:block;position:relative;aspect-ratio:1;margin-bottom:10px}#archive .sheet canvas{position:absolute;left:-6px;top:-6px}
 #archive .name,#archive .date{display:block}#archive .date{margin-top:3px;font-size:13px;font-weight:500}
 @media(hover:hover){#archive .day:hover{opacity:.65}}
 #archive :focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
-@media(max-width:699px){#archive .days{grid-template-columns:1fr 1fr;gap:26px 16px}}
+@media(max-width:699px){#archive .head{padding-bottom:36px}#archive .days{grid-template-columns:1fr 1fr;gap:26px 16px}}
 @media(prefers-reduced-motion:no-preference){#archive{animation:share .25s}}`;
   document.head.append(css);
 
@@ -381,6 +384,9 @@ html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;o
     tictactoe: p => { p.line(34, 4, 33, 96); p.line(66, 4, 67, 96); p.line(4, 34, 96, 33); p.line(4, 66, 96, 67); p.line(9, 9, 25, 25); p.line(25, 9, 9, 25); p.circle(50, 50, 9.5, 9.5, { see: 1 }); p.line(75, 75, 91, 91); p.line(91, 75, 75, 91) },
     sapling: p => { p.curve([[50, 94], [48, 62], [51, 34]]); p.line(6, 94, 94, 94);
       for (const [x, y, a, z] of [[51, 36, -1.57, 1.35], [49.5, 62, -.6, 1.5], [48.5, 54, -2.6, 1.4], [49.5, 79, -2.75, 1.1], [50, 82, -.35, 1]]) { const c = Math.cos(a) * z, s = Math.sin(a) * z; p.shape([[0, 0], [8, 6], [17, 5], [24, 0], [17, -5], [8, -6]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), { curve: 1, see: 1 }) } },
+    pattern: p => { const c = p.circle(27, 30, 22, 22, { see: 1 }); p.clip(c, () => { for (let d = -10; d < 110; d += 11) p.line(d, 60, d + 60, 0, { w: .7, amp: .3 }) }); const q = p.rect(55, 9, 38, 40, { see: 1 }); p.clip(q, () => { for (let x = 64; x < 95; x += 10) p.line(x, 5, x, 55, { w: .7, amp: .3 }); for (let y = 19; y < 50; y += 10) p.line(50, y, 98, y, { w: .7, amp: .3 }) }); const t = p.shape([[50, 55], [77, 95], [23, 95]], { see: 1 }); p.clip(t, () => { for (let y = 68; y < 95; y += 9) for (let x = 24; x < 80; x += 10) p.circle(x + (y % 2 ? 5 : 0), y, 1.2, 1.2, { see: 1, w: .7 }) }) },
+    squiggle: p => { p.curve(Array.from({ length: 28 }, (_, i) => [28 + i * .85 * Math.cos(i * .55), 30 + i * .85 * Math.sin(i * .55)])); p.line(60, 44, 66, 12, 74, 42, 82, 10, 92, 40); p.curve(Array.from({ length: 34 }, (_, i) => { const t = i / 33, a = t * 22; return [14 + t * 72 + 9 * Math.sin(a), 78 - 13 * Math.cos(a)] })) },
+    blot: p => { for (const [x, y, r, k] of [[25, 26, 20, 0], [75, 28, 20, 2], [27, 75, 20, 4], [76, 76, 17, 1]]) p.fill(p.shape(Array.from({ length: 9 }, (_, i) => { const q = r * [1.05, .72, 1.1, .85, 1, .68, 1.08, .8, .95][(i + k) % 9]; return [x + q * Math.cos(i * .698), y + q * Math.sin(i * .698)] }), { curve: 1, see: 1 })) },
     shapes: p => { p.rect(6, 53, 40, 40); p.circle(75, 73, 20, 20, { see: 1 }); p.shape([[50, 6], [73, 45], [27, 45]], { see: 1 }) },
   };
   // ARCHIVE on a field 140 units high: [width, kerning to the next letter, ...strokes]. A stroke starting with 1 is a curve.
@@ -613,6 +619,9 @@ const BEAT=1000,RESULTS={
   tictactoe:{name:'Not Tic-Tac-Toe',face:'❌⭕⬜\n⭕❌⬜\n⬜⬜❌'},
   sapling:{name:'The Tree Game',face:'⬜🟩🟩🟩⬜\n🟩🟩🟩🟩🟩\n⬜🟩🟩🟩⬜\n⬜⬜🟫⬜⬜'},
   shapes:{name:'The Shapes Game',face:'🟥 🟡 🟡 📐 🏁'},
+  pattern:{name:'The Pattern Game',face:'\u2060\u2002\u2005🔵 ⭐\u2002\u2005\n💧 🔺 ➕\n\u2060\u2002\u2005🟦 🔷\u2002\u2005'}, // the short rows are indented; \u2060 is invisible and keeps apps from trimming the indent
+  squiggle:{name:'The Squiggles Game',face:'🌀 ➿ 〰️\n⚡ ➰ 🌀'},
+  blot:{name:'The Blot Game',face:'🔵 🔵 🔵 🔵\n🔵 🔵 🔵 🔵\n🔵 🔵 🔵 🔵'},
 };
 // How long each game takes to win: time with the game on screen, carried on through refreshes and losses. Only the results show it.
 const TIMES='you-win-times';let times={},timing=null,since=0;
@@ -662,7 +671,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ASKED<0&&
 const start=()=>{current=GAME;$('#'+GAME).hidden=false;dress();GAMES[GAME].show?.(true);checkLost();checkWon()};
 
 // Only the day's own game is loaded.
-{const s=document.createElement('script');s.src=({"wordle":"games/wordle.js?v=b1b2701a","sapling":"games/sapling.js?v=7b2a8130","connections":"games/connections.js?v=701f003f","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062"})[GAME];s.onload=start;document.body.append(s)}
+{const s=document.createElement('script');s.src=({"tictactoe":"games/tictactoe.js?v=fa729062","pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","wordle":"games/wordle.js?v=b1b2701a","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=7b2a8130","connections":"games/connections.js?v=701f003f","blot":"games/blot.js?v=dbf7ba80"})[GAME];s.onload=start;document.body.append(s)}
 </script>
 </body>
 </html>
