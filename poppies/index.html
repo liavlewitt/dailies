@@ -437,10 +437,10 @@ function yesterday() {
     <div class="row hsp"><span>Highest safe pick<small>${HSP_NOTE}</small></span><b>${hsp}</b></div>
     </div>`;
 }
-// Sun to Sat above the card: days already played at full ink, days to come faded, today bold with an equilateral triangle (8 tall) in today's poppy color pointing at it (Liav's pick).
+// Sun to Sat above the card: days already played at full ink, days to come faded, today bold with an equilateral triangle (8 tall) in poppy red pointing at it, whatever the day's color (Liav).
 function weekStrip() {
   if (!S) return '';
-  const t = D(S.day).getUTCDay(), col = (PAL[S.color] || PAL.red)[0];
+  const t = D(S.day).getUTCDay(), col = PAL.red[0];
   const mark = `<svg class="mk" width="6.93" height="8" viewBox="0 0 6.928 8" fill="${col}" aria-hidden="true"><path d="M0 0l6.928 4L0 8z"/></svg>`;
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => `<span class="bs${i === t ? ' on' : i < t ? ' past' : ''}">${i === t ? mark : ''}${d}</span>`).join('');
   return `<div class="wstrip" aria-label="Today is ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][t]}">${days}</div>`;
