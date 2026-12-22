@@ -527,14 +527,14 @@ const unlit=svg=>svg.replace(/<image class="alllit[^>]*\/>/,'');
 const allLit=svg=>{if(svg.includes('class="alllit'))return svg;const m=svg.match(/id="(t\d+)L"/);if(!m)return svg;
   return svg.replace(/(<image href="table\.jpg"[^>]*\/>)/,`$1<image class="alllit" href="table.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" filter="url(#${m[1]}L)"/>`)};
 // Your table: coins you kept stay lit; coins you both claimed (lost) get a groove through them, like the table's.
-// pre: the moment before the reveal plays: every coin you claimed still lit, grooves not cut yet, table light off.
+// pre: the moment before the reveal plays: no coin lit, grooves not cut yet, table light off.
 function tableAt(i,x,pre){
   if(!x.vs)return named(unlit(table(i,x.side,x.claims,still(i))),x.next);
-  let t=allLit(unlit(table(i,x.side,pre?x.claims:x.kept,still(i))));if(pre)t=t.replace('<image class="alllit','<image style="opacity:0" class="alllit');
+  let t=allLit(unlit(table(i,x.side,pre?[]:x.kept,still(i))));if(pre)t=t.replace('<image class="alllit','<image style="opacity:0" class="alllit');
   const b=SPLIT[i],k=t.lastIndexOf('</svg>'),id='g'+Math.random().toString(36).slice(2,7);
-  const m=x.both.map(j=>{const c=b.coins[j],[cx,cy]=frame(c,x.side),r=rad(c[2]);
+  const m=x.both.concat(x.split||[]).map(j=>{const c=b.coins[j],[cx,cy]=frame(c,x.side),r=rad(c[2]);
     return `<clipPath id="${id}${j}"><circle cx="${cx}" cy="${cy}" r="${r*.97}"/></clipPath><g clip-path="url(#${id}${j})"><g class="cut" data-j="${j}"${pre?' style="transform:scaleX(0)"':''}><rect x="${cx-r}" y="${cy-r*.06}" width="${2*r}" height="${r*.1}" fill="#060504"/><rect x="${cx-r}" y="${cy+r*.04}" width="${2*r}" height="${r*.035}" fill="#f0d79a" opacity=".5"/></g></g>`}).join('');
-  // Split coins (Liav 2026-12-16: a coin neither of you claims is split, half each): the half on your side lights up.
+  // Split coins (Liav 2026-12-16: a coin neither of you claims is split, half each): the same groove as a lost coin, and the half on your side lights up.
   const h=(x.split||[]).map(j=>{const c=b.coins[j],[cx,cy]=frame(c,x.side),r=rad(c[2]),im=(t.match(new RegExp('data-i="'+j+'"[\\s\\S]*?(<image [^>]*>)'))||[])[1];if(!im)return '';
     return `<clipPath id="${id}h${j}"><rect x="${cx-r*1.2}" y="${cy}" width="${r*2.4}" height="${r*1.2}"/></clipPath><g class="half" data-j="${j}" clip-path="url(#${id}h${j})"${pre?' style="opacity:0"':''}>${im.replace(/filter="url\(#[^)]*\)"/,`filter="url(#${id}H)"`)}</g>`}).join('');
   const hf=h?`<filter id="${id}H" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.3" intercept="0"/><feFuncG type="linear" slope="1.3" intercept="0"/><feFuncB type="linear" slope="1.3" intercept="0"/></feComponentTransfer></filter>`:'';
@@ -551,7 +551,7 @@ function placeDaggers(){document.querySelectorAll('#v svg.table text.lbl[data-st
   t.setAttribute('x',50-(z+1.2)/2);g.setAttribute('x',bb.x+bb.width-(z+1.2)/2+1.2);g.setAttribute('y',bb.y+(bb.height-z)/2);g.innerHTML=DAGGER_G;t.after(g)})}
 // The day's result as figures, not prose (Liav 2026-12-16): Won, and Lost (coins you both claimed), if any.
 // ---------- result moments (Liav 2026-12-16) ----------
-// A day's result plays once per device: each won coin sends +N up to Won, then each lost coin loses its light as the groove cuts through it ("Won, then lost").
+// A day's result plays once per device: each won coin lights up and sends +N to Won, then the groove cuts through every lost and split coin at once, then your half of each split coin lights up, one by one.
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let reveal=null,rvTok=0;
 const rvKey=d=>'pw-rv:'+group+':'+d;
@@ -569,32 +569,30 @@ async function runReveal({i,x,d}){
   {const sr=(won.closest('.stats')||won).getBoundingClientRect(),tr=svg.getBoundingClientRect(),need=tr.bottom-innerHeight+12;
    if(need>0){scrollBy({top:Math.min(need,sr.top-12),behavior:'smooth'});await pause(450);if(!live())return}}
   const al=svg.querySelector('.alllit');if(al){al.animate([{opacity:0},{opacity:1}],{duration:500,fill:'forwards'})}
-  await pause(550);let tw=0,tl=0;
-  // final (unlit) light values for the lost coins, read from the finished table
+  await pause(550);let tw=0;
+  // lit values for the won coins, read from the finished table
   const fin=document.createElement('div');fin.innerHTML=tableAt(i,x);
   const fvals=j=>{const f=[...fin.querySelectorAll('filter')].find(e=>new RegExp('^t\\d+f'+j+'$').test(e.id));return f?[...f.querySelectorAll('feFuncR,feFuncG,feFuncB')].map(e=>[+e.getAttribute('slope'),+e.getAttribute('intercept')]):null};
   const coin=j=>svg.querySelector(`.coin[data-i="${j}"]`);
-  for(const j of x.kept){if(!live())return;const c=coin(j),v=SPLIT[i].coins[j][2],r=(c.querySelector('.face')||c).getBoundingClientRect(),t=won.getBoundingClientRect();
+  const light=j=>{const c=coin(j),fv=fvals(j),id=((c.querySelector('.face image').getAttribute('filter')||'').match(/#([^)]+)/)||[])[1],fl=id&&svg.querySelector('#'+id);c.classList.add('on');c.setAttribute('aria-pressed','true');if(!fv||!fl)return;
+    const fn=[...fl.querySelectorAll('feFuncR,feFuncG,feFuncB')],from=fn.map(e=>[+e.getAttribute('slope'),+e.getAttribute('intercept')]),t0=performance.now();
+    (function step(t){const q=Math.max(0,Math.min(1,(t-t0)/380)),e=1-Math.pow(1-q,3);fn.forEach((n,k)=>{n.setAttribute('slope',(from[k][0]+(fv[k][0]-from[k][0])*e).toFixed(3));n.setAttribute('intercept',(from[k][1]+(fv[k][1]-from[k][1])*e).toFixed(3))});if(q<1)requestAnimationFrame(step)})(t0)};
+  for(const j of x.kept){if(!live())return;const c=coin(j),v=SPLIT[i].coins[j][2],r=(c.querySelector('.face')||c).getBoundingClientRect(),t=won.getBoundingClientRect();light(j);
     c.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-1.4px) scale(1.07)'},{transform:'translateY(0) scale(1)'}],{duration:520,easing:'ease-out'});
     const p=document.createElement('span');p.className='rvplus';p.textContent='+'+v;document.body.appendChild(p);
     const x0=r.left+r.width/2,y0=r.top,x1=t.left+t.width/2,y1=t.top+t.height/2;
     await p.animate([{left:x0+'px',top:y0+'px',opacity:0},{left:x0+'px',top:(y0-18)+'px',opacity:1,offset:.25},{left:x1+'px',top:y1+'px',opacity:.2}],{duration:700,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}).finished;
     p.remove();if(!live())return;tw+=v;bump(won,tw)}
+  const cuts=[...svg.querySelectorAll('.cut')];
+  if(cuts.length){await pause(250);if(!live())return;
+    await Promise.all(cuts.map(c=>c.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:320,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).finished));
+    if(!live())return;if(x.lost)bump(lost,x.lost);await pause(350)}
   for(const j of (x.split||[])){if(!live())return;const hh=svg.querySelector(`.half[data-j="${j}"]`),v=SPLIT[i].coins[j][2]/2;if(!hh)continue;
     hh.animate([{opacity:0},{opacity:1}],{duration:380,fill:'forwards'});const r=hh.getBoundingClientRect(),t=won.getBoundingClientRect();
     const p=document.createElement('span');p.className='rvplus';p.textContent='+'+v;document.body.appendChild(p);
     const x0=r.left+r.width/2,y0=r.top,x1=t.left+t.width/2,y1=t.top+t.height/2;
     await p.animate([{left:x0+'px',top:y0+'px',opacity:0},{left:x0+'px',top:(y0-18)+'px',opacity:1,offset:.25},{left:x1+'px',top:y1+'px',opacity:.2}],{duration:700,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}).finished;
     p.remove();if(!live())return;tw+=v;bump(won,r1(tw))}
-  if(x.both.length)await pause(250);
-  for(const j of x.both){if(!live())return;const c=coin(j),v=SPLIT[i].coins[j][2],fv=fvals(j);
-    const fl=svg.querySelector('#'+((c.querySelector('[filter*="f'+j+')"]')||{}).getAttribute?.('filter')?.match(/#([^)]+)/)?.[1]));
-    const fn=fl?[...fl.querySelectorAll('feFuncR,feFuncG,feFuncB')]:[],from=fn.map(e=>[+e.getAttribute('slope'),+e.getAttribute('intercept')]);
-    const t0=performance.now();
-    if(fv&&fn.length)(function step(t){const q=Math.min(1,(t-t0)/450),e=1-Math.pow(1-q,3);fn.forEach((n,k)=>{n.setAttribute('slope',(from[k][0]+(fv[k][0]-from[k][0])*e).toFixed(3));n.setAttribute('intercept',(from[k][1]+(fv[k][1]-from[k][1])*e).toFixed(3))});if(q<1)requestAnimationFrame(step)})(t0);
-    const cut=svg.querySelector(`.cut[data-j="${j}"]`);
-    if(cut)await cut.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:320,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).finished;
-    if(!live())return;tl+=v;bump(lost,tl);await pause(140)}
   if(live()){won.textContent=x.score;if(lost)lost.textContent=x.lost}
 }
 // ---------- end of week (Liav 2026-12-16) ----------
@@ -839,11 +837,11 @@ function coachCues(){
 // Welcome (first visit only), Liav's copy 2026-12-16.
 // Button arrow = bold chevron (Liav 2026-12-16: picked B; use this shape for every arrow in a Point War button).
 const tArrow=()=>'<svg class="tarr" viewBox="0 0 10 10" aria-hidden="true"><polyline points="3,1 7.5,5 3,9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="butt" stroke-linejoin="miter"/></svg>';
-// Rule bullets (Liav 2026-12-17, won added 2026-12-22): a won coin (fully lit), a lost coin (groove through it) and a split coin (the half on your side lit), as on the table.
+// Rule bullets (Liav 2026-12-17, won added 2026-12-22): a won coin (fully lit), a lost coin (groove through it) and a split coin (the same groove, the half on your side lit), as on the table.
 function ruleCoin(k){const U='<feComponentTransfer><feFuncR type="linear" slope="1" intercept="-0.12"/><feFuncG type="linear" slope="1" intercept="-0.1"/><feFuncB type="linear" slope="1" intercept="-0.065"/></feComponentTransfer>',
   L='<feComponentTransfer><feFuncR type="linear" slope="1.45" intercept="0.03"/><feFuncG type="linear" slope="1.45" intercept="0.03"/><feFuncB type="linear" slope="1.45" intercept="0.03"/></feComponentTransfer>',im=f=>`<image href="coin-10.png" x="0" y="0" width="24" height="24" filter="url(#rc${k}${f})"/>`,r=10.4;
   return `<svg class="rcoin" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><filter id="rc${k}U" color-interpolation-filters="sRGB">${U}</filter><filter id="rc${k}L" color-interpolation-filters="sRGB">${L}</filter><clipPath id="rc${k}C"><circle cx="12" cy="12" r="${r}"/></clipPath><clipPath id="rc${k}H"><rect x="0" y="12" width="24" height="12"/></clipPath></defs>${im(k==='won'?'L':'U')}`+
-  (k==='won'?'':k==='lost'?`<g clip-path="url(#rc${k}C)"><rect x="0" y="${12-r*.06}" width="24" height="${r*.1}" fill="#060504"/><rect x="0" y="${12+r*.04}" width="24" height="${r*.035}" fill="#f0d79a" opacity=".5"/></g>`:`<g clip-path="url(#rc${k}H)">${im('L')}</g>`)+'</svg>'}
+  (k==='split'?`<g clip-path="url(#rc${k}H)">${im('L')}</g>`:'')+(k==='won'?'':`<g clip-path="url(#rc${k}C)"><rect x="0" y="${12-r*.06}" width="24" height="${r*.1}" fill="#060504"/><rect x="0" y="${12+r*.04}" width="24" height="${r*.035}" fill="#f0d79a" opacity=".5"/></g>`)+'</svg>'}
 function showTModal(again){if(document.getElementById('tmodal'))return;const m=document.createElement('div');m.id='tmodal';
   m.innerHTML=`<div class="tcard" role="dialog" aria-modal="true" aria-labelledby="twh"><h2 id="twh">Welcome to Point War</h2><p>The rules are simple:</p><p>Every day, you and one other player sit across a table of coins. You each claim the coins you want.</p><ul class="trl"><li>${ruleCoin('won')}Coins claimed only by you are won.</li><li>${ruleCoin('lost')}Coins claimed by both players are lost.</li><li>${ruleCoin('split')}Coins claimed by neither player are split.</li></ul><p>At the end of the week, the player with the highest score wins.</p><hr><p class="tsm">This game is based on the <a href="https://en.wikipedia.org/wiki/Peace_war_game" target="_blank" rel="noopener">peace war game</a> and the concept of <a href="https://en.wikipedia.org/wiki/Focal_point_(game_theory)" target="_blank" rel="noopener">Schelling points</a>. If you haven’t played before, I highly recommend going through the tutorial.</p><div class="tbtns"><button class="btn ghost" id="tquit">${again?'Close':'Eh, I’ll figure it out as I go'}</button><button class="btn" id="tplay">Tutorial${tArrow()}</button></div></div>`;
   document.body.appendChild(m);document.getElementById('tplay').onclick=tuStart;document.getElementById('tquit').onclick=()=>{ls.set('pw-tut','1');closeTModal()};document.getElementById('tplay').focus()}
