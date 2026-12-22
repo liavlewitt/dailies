@@ -443,7 +443,7 @@ html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;o
 </script>
 <script>
 // The results modal, the same after every win. Share.open({name, face}) shows it, Share.close() takes it away.
-// name goes after "You won" in the modal and "I won" in the copied text. face is the emoji picture: it looks like an ordinary win, so it never shows how the player really won.
+// name goes, in capitals, after "You won" in the modal and "I won" in the copied text. face is the emoji picture: it looks like an ordinary win, so it never shows how the player really won.
 const Share = (() => {
   const LINK = 'www.domtads.net/youwin', BLUE = { hex: '#0000ff' }, PAPER = '#f3f5f9', calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const css = document.createElement('style');
@@ -522,7 +522,7 @@ const Share = (() => {
   // time: how long the win took, in ms. Left out if it isn't known. date: the day the game belongs to, for the copied text. Today if left out.
   function open(result, ms = 700) {
     close(); shown = result;
-    const { name, face, time, date = new Date() } = result;
+    const { face, time, date = new Date() } = result, name = result.name.toUpperCase();
     const took = time && length(time);
     const text = `You Win 🟦 ${day(date)}\n\nI won ${name}${took ? '\n⏱️ ' + took : ''}\n\n${face}\n\n${LINK}`, cv = c => `<canvas class="${c}" aria-hidden="true"></canvas>`, born = performance.now(), into = api.onarchive ? archive : '';
     box = document.createElement('section'); box.id = 'share';
