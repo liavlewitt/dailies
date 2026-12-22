@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>You Win</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--absent:#3a3a3c;--present:#b59f3b;--correct:#538d4e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#121213;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;touch-action:manipulation;cursor:default}
+header{flex:none;height:50px;display:grid;place-items:center}
+h1{margin:0}
+h1 canvas{display:block;width:160px;height:50px}
+main{flex:1;display:grid;place-items:center;min-height:0;padding:10px;container-type:size}
+#wrap{position:relative}
+#board{--t:min(62px,calc((100cqw - 20px)/5),calc((100cqh - 25px)/6));display:grid;grid-template-columns:repeat(5,var(--t));gap:5px}
+.tile{width:var(--t);height:var(--t);display:grid;place-items:center;border:2px solid #3a3a3c;font-size:calc(var(--t)*.52);line-height:1;font-weight:700}
+.tile.typed{border-color:#565758}
+.tile[data-c]{border:0;color:#fff}
+[data-c=absent]{background:var(--absent)}
+[data-c=present]{background:var(--present)}
+[data-c=correct]{background:var(--correct)}
+#toasts{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);display:grid;gap:8px;justify-items:center;z-index:2;pointer-events:none}
+#toasts div{background:#d7dadc;color:#121213;font-weight:700;font-size:14px;padding:12px;border-radius:4px;white-space:nowrap}
+#keys{flex:none;width:100%;max-width:516px;margin:0 auto;padding:0 8px 8px}
+.row{display:flex;gap:6px;margin-bottom:8px;touch-action:manipulation}
+.gap{flex:.5}
+.key{flex:1;height:58px;border-radius:4px;background:#818384;font-weight:700;font-size:20px;display:grid;place-items:center;cursor:pointer}
+.key.wide{flex:1.5;font-size:12px}
+.key[data-c]{color:#fff}
+.key[data-c=absent]{background:var(--absent)}
+.key[data-c=present]{background:var(--present)}
+.key[data-c=correct]{background:var(--correct)}
+.key:focus-visible{outline:3px solid #85c0f9;outline-offset:1px}
+@media(max-width:600px),(max-height:760px){#toasts{position:fixed;top:47px;bottom:auto}#toasts div{min-width:140px;text-align:center}}
+@media(max-width:420px){.row{gap:5px}}
+@media(max-height:560px){.key{height:42px}header{height:40px}h1{font-size:22px}#toasts{top:43px}#toasts div{padding:11px 12px}}
+@media(prefers-reduced-motion:no-preference){
+.pop{animation:pop .1s}
+.shake{animation:shake .6s}
+.in{animation:in .25s ease-in forwards}
+.out{animation:out .25s ease-in}
+.bounce{animation:bounce 1s}
+}
+@keyframes pop{0%{transform:scale(.8);opacity:0}40%{transform:scale(1.1);opacity:1}}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
+@keyframes in{to{transform:rotateX(-90deg)}}
+@keyframes out{from{transform:rotateX(-90deg)}}
+@keyframes bounce{0%,20%{transform:translateY(0)}40%{transform:translateY(-30px)}50%{transform:translateY(5px)}60%{transform:translateY(-15px)}80%{transform:translateY(2px)}100%{transform:translateY(0)}}
+[hidden]{display:none!important}
+.game{flex:1;min-height:0;display:flex;flex-direction:column}
+/* Every board but Wordle is in light mode, header included. */
+body.light{color-scheme:light;background:#fff;color:#121212}
+/* --w and --h are one tile; the height gives way first on short screens. */
+#connections{position:relative;container-type:size;overflow:hidden auto;text-align:center}
+#connections.broken{overflow:hidden}
+#pile{position:absolute;inset:0;pointer-events:none;z-index:3}
+.loose{position:absolute!important;left:0;top:0;pointer-events:auto;touch-action:none;cursor:grab!important;will-change:transform;box-shadow:inset 0 0 0 1px #fff}
+.loose.group{cursor:grab;transition:background-color 1s}
+.loose.lit{transition:background-color .25s}
+
+.loose.held{cursor:grabbing!important;z-index:2}
+.done .loose{cursor:default!important}
+.loose{transition:background-color .25s}
+@keyframes lit{0%{filter:brightness(1.35) saturate(1.3)}}
+#cx{--w:150px;--h:max(40px,min(80px,calc((100cqh - 234px)/4)));padding:20px 0 16px;margin:auto}
+#cx p{margin:0;font-size:18px;line-height:22px}
+#cxb{position:relative;margin:24px auto;display:grid;grid-template-columns:repeat(4,var(--w));grid-auto-rows:var(--h);height:calc(var(--h)*4 + 24px);gap:8px;justify-content:center}
+.card{border-radius:6px;background:#efefe6;color:#121212;font-size:20px;line-height:1.25;font-weight:700;text-transform:uppercase;display:grid;place-items:center;overflow:hidden;cursor:pointer;white-space:nowrap}
+.card[aria-pressed=true]{background:#5a594e;color:#f8f8f8;z-index:1}
+.card,.group{transition:translate .18s ease-out,rotate .18s ease-out}
+.card.press{transition:transform .3s ease-in-out;transform:scale(.9)}
+.group{grid-column:1/-1;border-radius:6px;color:#121212;display:flex;flex-direction:column;justify-content:center;font-size:20px;line-height:25px;text-transform:uppercase}
+.group b,.group span{display:block}
+#cxt{position:absolute;left:50%;top:-30px;transform:translateX(-50%);z-index:5;pointer-events:none;display:grid;gap:8px;justify-items:center}
+#cxt div{background:#121212;color:#f8f8f8;font-weight:700;font-size:14px;line-height:16px;padding:13px;border-radius:4px;white-space:nowrap}
+#cxm{display:flex;justify-content:center;align-items:center;font-size:18px;line-height:22px;margin-bottom:24px;color:#5a594e}
+#cxm span{display:flex;gap:10px;margin-left:10px;min-width:94px}
+#cxm i{width:16px;height:16px;border-radius:50%;background:#5a594e}
+#cxa{display:flex;justify-content:center;gap:10px}
+#cxa button{min-width:88px;height:48px;border:1px solid #121212;border-radius:32px;background:#fff;color:#121212;font-size:16px;font-weight:600;cursor:pointer}
+#cxa button:nth-child(2){min-width:120px}
+#cxa button:disabled{color:#8b8b8b;border-color:#979797;cursor:default}
+#cxa button.full{background:#121212;color:#f8f8f8;border-color:#121212}
+.broken #cxm,.broken #cxa{pointer-events:none}
+#cxw{position:absolute;left:0;right:0;top:0;font-size:32px;line-height:40px;font-weight:700;z-index:4;pointer-events:none}
+#connections :focus-visible{outline:2px solid #346eb7;outline-offset:1px}
+@media(max-width:639px){#cx{--w:22.5vw;--h:max(40px,min(22.5vw,calc((100cqh - 226px)/4)))}#cxb{margin:20px auto}.card{font-size:16px}}
+@media(max-width:499px){.group{font-size:16px;line-height:19px}}
+@media(max-height:560px){#cx{padding:12px 0 8px;--h:max(40px,min(22.5vw,80px,calc((100cqh - 194px)/4)))}#cxb{margin:14px auto}#cxm{margin-bottom:14px}#cxa button{height:44px}}
+@media(prefers-reduced-motion:no-preference){
+.card.hop{animation:hop .3s ease-in}
+.wrong{animation:wrong var(--ms) linear}
+.card.mix{animation:mix 1s}
+#cxm i.lost{animation:lost .4s ease-in forwards}
+.lit{animation:lit .7s ease-out}
+.group.new{animation:grow .3s linear}
+.group.new>*{animation:mixin .5s}
+}
+@keyframes hop{50%{transform:translateY(-10px)}}
+/* --s is how far it shakes and --t how much it twists. Both grow with every mistake. */
+@keyframes wrong{12%,58%{transform:translateX(calc(var(--s)*-1)) rotate(calc(var(--t)*-1))}35%,81%{transform:translateX(var(--s)) rotate(var(--t))}}
+@keyframes mix{0%{color:transparent}}
+@keyframes mixin{0%{opacity:0}}
+@keyframes lost{25%{transform:scale(1.2)}75%{transform:scale(.4)}to{transform:scale(0)}}
+@keyframes grow{40%,70%{transform:scale(1.2)}}
+/* Tic-tac-toe */
+#tictactoe{container-type:size;color:#121212}
+#tt{--b:max(150px,min(420px,calc(100cqw - 48px),calc(100cqh - 128px)));width:var(--b);margin:auto;text-align:center}
+#ttb{position:relative;width:var(--b);height:var(--b);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+#ttb>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#ttb path,#ttb circle{fill:none;stroke:#121212;stroke-linecap:round;stroke-width:3}
+#ttb .grid{stroke-width:2}
+.cell{cursor:pointer}
+.cell:disabled{cursor:default}
+.cell:focus-visible{outline:2px solid #346eb7;outline-offset:-6px;border-radius:6px}
+#ttr{height:40px;margin-top:20px;font-size:28px;line-height:40px;font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+.ink{stroke-dasharray:1;animation:ink .22s ease-out backwards}
+.ink.b{animation-delay:.18s}
+.ink.o{animation-duration:.36s}
+.ink.line{animation:ink .4s .35s ease-out backwards}
+}
+@keyframes ink{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
+/* Sapling */
+#sapling{position:relative;overflow:hidden}
+#sapling canvas{position:absolute;inset:0;width:100%;height:100%}
+#lose canvas{width:300px;height:68px}
+#lose span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* The shapes level */
+#shapes{touch-action:none;display:grid;place-items:center}#shapes[hidden]{display:none}
+/* Losing covers the whole game, whichever board it is. */
+#lose{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(18,18,19,.78);color:#fff}
+@media(prefers-reduced-motion:no-preference){#lose{animation:lose .6s ease-out}}
+@keyframes lose{from{opacity:0}}
+</style>
+</head>
+<body>
+<script>
+// Which day this is, and its game. Runs before the page is drawn. Days turn over at midnight where the player is.
+const DAYS={"start":"2026-12-23","games":["wordle","sapling","connections","shapes","tictactoe"]},pad=n=>String(n).padStart(2,'0');
+const dayAt=i=>{const[y,m,d]=DAYS.start.split('-').map(Number);return new Date(y,m-1,d+i)};
+const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+// The newest day that's out. Before the first day it's the first, and after the last one it stays on the last.
+const newest=()=>{const k=keyOf(new Date());let i=0;while(i<DAYS.games.length-1&&keyOf(dayAt(i+1))<=k)i++;return i};
+const NOW=newest(),ASKED=DAYS.games.findIndex((_,i)=>keyOf(dayAt(i))===new URLSearchParams(location.search).get('day'));
+const DAY=ASKED>=0&&ASKED<=NOW?ASKED:NOW,GAME=DAYS.games[DAY];
+// Each day keeps its own saves, so a win never carries over to another day.
+const saves=i=>`you-win/${keyOf(dayAt(i))}/`;
+const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
+document.body.classList.toggle('light',GAME!=='wordle');
+</script>
+<header><h1><canvas role="img" aria-label="You Win"></canvas></h1></header>
+<div id="wordle" class="game" hidden>
+<main><div id="wrap"><div id="toasts" role="status"></div><div id="board" aria-label="Board"></div></div></main>
+<div id="keys" aria-label="Keyboard"></div>
+</div>
+<div id="connections" class="game" hidden><div id="cx">
+<p>Create four groups of four!</p>
+<div id="cxb"><div id="cxt" role="status"></div><div id="cxw" role="status"></div></div>
+<div id="cxm">Mistakes Remaining: <span></span></div>
+<div id="cxa"><button type="button">Shuffle</button><button type="button">Deselect All</button><button type="button">Submit</button></div>
+</div><div id="pile"></div></div>
+<div id="tictactoe" class="game" hidden><div id="tt">
+<div id="ttb"><svg viewBox="0 0 90 90" aria-hidden="true"><path class="grid" d="M30 1V89M60 1V89M1 30H89M1 60H89"/><g id="tti"></g></svg></div>
+<div id="ttr" role="status"></div>
+</div></div>
+<div id="sapling" class="game" hidden><canvas role="img" aria-label="A sapling growing out of the ground"></canvas></div>
+<div id="shapes" class="game" hidden><canvas role="img" aria-label="A walled floor with a square, dots and triangles on it"></canvas></div>
+<div id="lose" role="status" hidden><canvas aria-hidden="true"></canvas><span>You lose</span></div>
+<script>
+// Ink renderer. Shapes are drawn as wobbly strokes into a mask, then a shader soaks the mask into paper.
+// Ink.render(canvas, scene, style) is the only entry point. Scenes are in scenes.js.
+const Ink = (() => {
+  const hash = n => { let t = Math.imul(n ^ 0x9E3779B9, 0x85EBCA6B); t ^= t >>> 13; t = Math.imul(t, 0xC2B2AE35); return ((t ^ t >>> 16) >>> 0) / 4294967296 };
+  const noise = (seed, x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (hash(seed * 7919 + i) * (1 - u) + hash(seed * 7919 + i + 1) * u) * 2 - 1 };
+
+  // ---- geometry: everything becomes a list of points about 4 units apart
+  const spline = (p, closed) => {
+    const n = p.length, o = [], at = i => closed ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))];
+    for (let i = 0; i < (closed ? n : n - 1); i++) {
+      const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], m = Math.max(2, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 4));
+      for (let j = 0; j < m; j++) { const t = j / m, q = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3); o.push([q(0), q(1)]) }
+    }
+    o.push(closed ? o[0] : p[n - 1]); return o;
+  };
+  const straight = (p, closed) => {
+    const o = [], q = closed ? [...p, p[0]] : p;
+    for (let i = 0; i < q.length - 1; i++) { const [a, b] = [q[i], q[i + 1]], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (let j = 0; j < m; j++)o.push([a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m]) }
+    o.push(q[q.length - 1]); return o;
+  };
+
+  // Letters on a 140-tall field, as pen strokes
+  const GLYPH = { Y: [[[2, 0], [50, 66]], [[98, 0], [50, 66], [48, 140]]], U: [[[4, 0], [3, 50], [8, 108], [48, 142], [88, 110], [94, 50], [93, 0]]], W: [[[0, 0], [30, 140], [62, 34], [94, 140], [126, 0]]], I: [[[10, 0], [11, 140]]], N: [[[4, 140], [4, 0], [92, 140], [92, 0]]], L: [[[6, 0], [6, 140], [80, 138]]], S: [[[80, 20], [46, -2], [10, 24], [28, 60], [66, 80], [78, 116], [42, 142], [4, 120]]], E: [[[84, 2], [6, 0], [6, 140], [86, 138]], [[6, 68], [70, 66]]] };
+  const WIDE = { Y: 100, O: 122, U: 98, W: 126, I: 20, N: 96, L: 80, S: 88, E: 88, ' ': 44 };
+  // Pairs that need less than the usual 26 between them to look evenly spaced: open sides (Y, L) hold white space of their own, and round sides curve away.
+  const KERN = { YO: 5, LO: 7, OS: 10, SE: 10 };
+
+  class Pen {
+    constructor(main, spot, style, k) { this.m = main; this.s = spot; this.st = style; this.w = Math.min(style.weight * k, Math.max(style.weight, 12.5)); this.n = 1; this.solid = style.solid; this.tints = []; this.coarse = this.w > 7 && !style.feather; this.spots = !!style.ink2 }
+    hand(pts, closed, amp = 1) { // the hand shakes: slow drift plus a little tremor, scaled down on small shapes
+      let len = 0; for (let i = 1; i < pts.length; i++)len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const A = this.st.wobble * amp * Math.min(1, .22 + len / 420) * 8.5, seed = this.n++; let s = 0;
+      return pts.map((p, i) => {
+        if (i) s += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]);
+        const e = closed ? Math.min(1, (len - s) / Math.min(60, len * .3)) : 1, g = (z, f) => noise(seed * 13 + z, s / f);
+        return [p[0] + A * e * (g(1, 75) + .2 * g(2, 19)), p[1] + A * e * (g(3, 75) + .2 * g(4, 19))];
+      });
+    }
+    path(c, pts) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])) }
+    erase(pts) { for (const c of [this.m, this.s]) { c.globalCompositeOperation = 'destination-out'; this.path(c, pts); c.closePath(); c.fill(); c.globalCompositeOperation = 'source-over' } }
+    fill(pts, c = this.m) { this.path(c, pts); c.closePath(); c.fill() }
+    trace(pts, w = 1, c = this.m) { // pressure varies along the line and ink pools where the pen lands and lifts
+      const seed = this.n * 31, W = this.w * w; let s = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = [pts[i - 1], pts[i]]; s += Math.hypot(b[0] - a[0], b[1] - a[1]);
+        c.lineWidth = W * (1 + .26 * noise(seed, s / 48) * Math.min(1.3, .45 + this.st.wobble)); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+      }
+      const r = W * (.5 + .22 * this.st.bleed); for (const p of [pts[0], pts[pts.length - 1]]) { c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill() }
+    }
+    // o: {w, amp, open, curve, see (don't hide what's behind), solid (filled when fills are on), spot (gets the second ink), only (no outline),
+    //     tint ({hex}, colors just this shape's fill), at ({x, y, a}: the shape is drawn around 0,0 and then moved and turned as one piece, so it keeps its exact outline),
+    //     gap (clears this much paper around the shape, in line widths, so filled shapes don't merge)}
+    shape(p, o = {}) {
+      const closed = !o.open; let pts = this.hand((o.curve ? spline : straight)(p, closed), closed, o.amp);
+      if (o.at) { const { x, y, a } = o.at, c = Math.cos(a), n = Math.sin(a); pts = pts.map(q => [x + q[0] * c - q[1] * n, y + q[0] * n + q[1] * c]) }
+      if (closed && !o.see) this.erase(pts);
+      if (o.gap) for (const c of [this.m, this.s]) { c.globalCompositeOperation = 'destination-out'; this.path(c, pts); c.closePath(); c.lineWidth = this.w * (1 + 2 * o.gap); c.stroke(); c.globalCompositeOperation = 'source-over' }
+      const spot = o.spot && this.spots, solid = o.solid && this.solid && !spot;
+      if (spot || (solid && o.tint)) { this.fill(pts, this.s); if (o.tint) this.tints.push([pts, o.tint, this.s.getTransform()]) } else if (solid) this.fill(pts);
+      if (!o.only) this.trace(pts, o.w); return pts;
+    }
+    line(...a) { const o = typeof a[a.length - 1] === 'object' && !Array.isArray(a[a.length - 1]) ? a.pop() : {}; const p = []; for (let i = 0; i < a.length; i += 2)p.push([a[i], a[i + 1]]); return this.shape(p, { ...o, open: true }) }
+    curve(p, o = {}) { return this.shape(p, { ...o, open: true, curve: true }) }
+    circle(x, y, rx, ry = rx, o = {}) { // never quite round, and the end overshoots the start
+      const q = this.n++, z = this.st.wobble, a0 = -1.9 + hash(q) * 1.1, over = .05 + .22 * z * hash(q + 50), p = [], m = Math.max(14, Math.ceil(rx * 1.6)), f = hash(q + 9) * 6, h = hash(q + 77) * 6;
+      const R = t => 1 + z * (.05 * Math.sin(2 * t + f) + .026 * Math.sin(3 * t + h)), drift = z * .06;
+      for (let i = 0; i <= m; i++) { const u = i / m, t = a0 + u * (6.283 + over), g = R(t) * (1 + drift * (u - .5)); p.push([x + rx * g * Math.cos(t), y + ry * g * Math.sin(t)]) }
+      const pts = this.hand(p, false, .35 * (o.amp ?? 1));
+      if (!o.see) this.erase(pts);
+      if (o.spot && this.spots) this.fill(pts, this.s);
+      if (o.solid && this.solid && !(o.spot && this.spots)) this.fill(pts);
+      if (!o.only) this.trace(pts, o.w); return pts;
+    }
+    rect(x, y, w, h, o) { return this.shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], o) }
+    // Hand lettering, capitals only. x is the middle, y the top, z the size (1 = 140 units tall), w the line weight.
+    write(text, x, y, z, w = 1) {
+      const gap = i => (KERN[text[i] + text[i + 1]] ?? 26) + Math.max(0, this.w * w - 12.5);
+      x -= ([...text].reduce((n, c, i) => n + WIDE[c] + gap(i), 0) - 26) * z / 2;
+      for (const [i, c] of [...text].entries()) {
+        const at = q => q.map(([a, b]) => [x + a * z, y + b * z]), g = GLYPH[c];
+        if (c === 'O') this.circle(x + 61 * z, y + 70 * z, 60 * z, 73 * z, { w, see: 1, spot: 1 });
+        else if (g) g.forEach(q => this.shape(at(q), { open: 1, w, curve: c === 'U' || c === 'S' }));
+        x += (WIDE[c] + gap(i)) * z;
+      }
+    }
+    clip(pts, fn) { for (const c of [this.m, this.s]) { c.save(); this.path(c, pts); c.closePath(); c.clip() } fn(); this.m.restore(); this.s.restore() }
+  }
+
+  // ---- soaking: blur the mask, then cut it at a threshold that follows the paper's fibers
+  const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
+  const BLUR = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float s;void main(){float a=0.,w=0.;for(int i=-8;i<=8;i++){float x=float(i)*s*2.7/8.;float g=exp(-x*x/(2.*s*s));a+=texture2D(t,v+d*x).a*g;w+=g;}gl_FragColor=vec4(0,0,0,a/w);}';
+  const SOAK = `precision highp float;varying vec2 v;uniform sampler2D raw,near,wide;uniform vec2 size;uniform float bleed,feather,grain,px,seed;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 p=v*size/px+seed;float a=texture2D(near,v).a,b=texture2D(wide,v).a;if(a<.02&&b<.02){gl_FragColor=vec4(0);return;}
+float tooth=.62*n(p*.2)+.28*n(p*.5)+.1*n(p*1.3),patch_=n(p*.045);
+float t=mix(.5,.33,bleed)+(tooth-.5)*(.1+.36*bleed)+(patch_-.5)*.16*bleed;vec2 o=1./size;float slope=.5*length(vec2(texture2D(near,v+vec2(o.x,0)).a-texture2D(near,v-vec2(o.x,0)).a,texture2D(near,v+vec2(0,o.y)).a-texture2D(near,v-vec2(0,o.y)).a));
+float e=max(.02,slope*.62); // the edge fades over about one pixel, however sharp the blur is, so it never looks jagged
+float ink=smoothstep(t-e,t+e,a)*smoothstep(.03,.12,a);
+// feathering: thin fibers carry ink past the edge
+if(feather>0.){float r1=1.-abs(2.*n(vec2(p.x*.5+p.y*.16,p.y*.11-p.x*.05))-1.),r2=1.-abs(2.*n(vec2(p.x*.1+p.y*.04,p.y*.52-p.x*.13)+40.)-1.),r3=1.-abs(2.*n(p*.23+n(p*.1)*3.+9.)-1.);
+float fib=max(max(r1,r2),r3);fib=pow(fib,3.);float w=smoothstep(.0,.16,b*(.25+1.35*fib)-.36+.06*tooth);
+ink=max(ink,w*feather);}
+if(grain>0.){float speck=smoothstep(1.-.5*grain,1.-.5*grain+.12,.55*n(p*1.25)+.45*n(p*.33+7.));
+ink*=1.-speck*.92;}gl_FragColor=vec4(0,0,0,ink);}`;
+  const GC = document.createElement('canvas'), gl = GC.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
+  let P = {}, tex = [], fbo = [];
+  if (gl) {
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x };
+    for (const [k, f] of [['blur', BLUR], ['soak', SOAK]]) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); P[k] = p }
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    for (let i = 0; i < 4; i++) { tex[i] = gl.createTexture(); fbo[i] = gl.createFramebuffer() }
+  }
+  const at = new Map(), U = (p, k) => { const m = at.get(p) || at.set(p, {}).get(p); return k in m ? m[k] : m[k] = gl.getUniformLocation(p, k) };
+  let texW = 0, texH = 0;
+  function soak(mask, sigma, st, px, seed) {
+    const W = mask.width, H = mask.height; if (GC.width !== W || GC.height !== H) { GC.width = W; GC.height = H } gl.viewport(0, 0, W, H);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); const fresh = texW !== W || texH !== H; texW = W; texH = H; gl.activeTexture(gl.TEXTURE0);
+    if (fresh) tex.forEach((t, i) => {
+      gl.bindTexture(gl.TEXTURE_2D, t); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+      if (i) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[i]); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0) }
+    });
+    gl.bindTexture(gl.TEXTURE_2D, tex[0]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mask);
+    const pass = (from, to, dx, dy, s) => { gl.useProgram(P.blur); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[to]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[from]); gl.uniform1i(U(P.blur, 't'), 0); gl.uniform2f(U(P.blur, 'd'), dx / W, dy / H); gl.uniform1f(U(P.blur, 's'), s); gl.drawArrays(gl.TRIANGLES, 0, 3) };
+    pass(0, 1, 1, 0, sigma); pass(1, 2, 0, 1, sigma); const far = sigma * 2.4 + px * 1.2; if (st.feather) { pass(0, 1, 1, 0, far); pass(1, 3, 0, 1, far) } else { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[3]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT) }
+    gl.useProgram(P.soak); gl.bindFramebuffer(gl.FRAMEBUFFER, null); [['raw', 0], ['near', 2], ['wide', 3]].forEach(([k, i], u) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.uniform1i(U(P.soak, k), u) });
+    gl.uniform2f(U(P.soak, 'size'), W, H); for (const [k, x] of [['bleed', st.bleed], ['feather', st.feather * Math.min(1, .35 + W / px / 1000)], ['grain', st.grain], ['px', px], ['seed', seed]]) gl.uniform1f(U(P.soak, k), x);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0); return GC;
+  }
+
+  // Screens that can show it get the wider P3 gamut, where these inks are brighter than any hex color
+  const P3 = matchMedia('(color-gamut: p3)').matches;
+  const wide = c => { if (!P3) return c.getContext('2d'); try { return c.getContext('2d', { colorSpace: 'display-p3' }) || c.getContext('2d') } catch { return c.getContext('2d') } };
+  const make = (W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c };
+  const tone = c => { const v = [1, 3, 5].map(i => parseInt(c.hex.slice(i, i + 2), 16)); return P3 && !c.plain ? `color(display-p3 ${v.map(x => x / 255).join(' ')})` : c.hex };
+  const pool = {}, sheet = (key, W, H) => { const c = pool[key] || (pool[key] = make(1, 1)); if (c.width !== W || c.height !== H) { c.width = W; c.height = H } else { const x = key === 'ink' || key === 'page' ? wide(c) : c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H) } return c };
+  // scene.ref: the picture's width in screen pixels if it were a 1200-unit scene. Levels that fill odd-shaped screens set it; others use the canvas width.
+  function render(cv, scene, st) {
+    const cw = cv.clientWidth; if (!cw) return;
+    const ref = scene.ref || cw, out = Math.min(2, Math.max(1, devicePixelRatio || 1), Math.max(1, Math.sqrt(3.2e6 / (cw * cw * scene.h / scene.w)))); // very large screens draw a little softer
+    const fine = cw * cw * scene.h / scene.w * out * out < 15e4 ? 2 : 1, dpr = out * fine; // small drawings, like lettering, are inked at twice the size and scaled down, so their edges stay smooth
+    const z = cw * dpr / scene.w, W = Math.round(cw * dpr), H = Math.round(scene.h * z), k = scene.k || Math.min(2.1, Math.max(.8, Math.sqrt(900 / ref))); // small pictures get relatively heavier lines
+    const w = Math.round(W / fine), h = Math.round(H / fine); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h }
+    const masks = [sheet('a', W, H), sheet('b', W, H)], cs = masks.map(m => { const c = m.getContext('2d'); c.setTransform(z, 0, 0, z, 0, 0); c.lineCap = c.lineJoin = 'round'; return c });
+    const pen = new Pen(cs[0], cs[1], st, k); scene.draw(pen);
+    const page = fine > 1 ? sheet('page', W, H) : cv, X = wide(page), sigma = Math.max(.6, pen.w * z * (.12 + .42 * st.bleed)); X.globalCompositeOperation = 'source-over'; X.clearRect(0, 0, W, H); if (st.ground) { X.fillStyle = tone(st.ground); X.fillRect(0, 0, W, H) }
+    const lay = (mask, ink, dx, dy, seed, tints = []) => { const t = sheet('ink', W, H), c = wide(t); c.drawImage(gl ? soak(mask, sigma, st, dpr, seed) : mask, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = tone(ink); c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'source-atop'; c.lineJoin = 'round'; // a tint only recolors ink that's already there, a little past the shape's edge to catch the bleed
+      for (const [pts, color, m] of tints) { c.setTransform(m); pen.path(c, pts); c.closePath(); c.fillStyle = c.strokeStyle = tone(color); c.lineWidth = pen.w * 1.2; c.fill(); c.stroke() }
+      c.setTransform(1, 0, 0, 1, 0, 0); X.drawImage(t, dx, dy) };
+    if (st.ink2) lay(masks[1], st.ink2, st.shift * dpr * ref / 900, st.shift * .7 * dpr * ref / 900, 90, pen.tints); else if (pen.tints.length) lay(masks[1], st.ink, 0, 0, 90, pen.tints);
+    lay(masks[0], st.ink, 0, 0, 3);
+    if (fine > 1) { const c = wide(cv); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.imageSmoothingQuality = 'high'; c.drawImage(page, 0, 0, w, h) }
+  }
+  return { render, noise, hash, tone };
+})();
+</script>
+<script>
+// An original level's look, from its settings.
+const Design = (() => {
+  const INKS = { blue: ['Pure blue', '#0000ff'], violet: ['Violet', '#7a00ff'], magenta: ['Magenta', '#ff00e1'], pink: ['Hot pink', '#ff0a78'], red: ['Red-orange', '#ff2e00'], orange: ['Orange', '#ff7a00'], yellow: ['Yellow', '#f0ff00'], green: ['Green', '#00ff38'], cyan: ['Cyan', '#00e1ff'], sky: ['Lifted blue', '#3d5cff'] };
+  const GROUNDS = { cool: ['Cool off-white', '#f3f5f9'], white: ['Off-white', '#f7f7f3'], black: ['Off-black', '#111113', 1], warm: ['Warm off-black', '#171210', 1] };
+  const BASE = { ground: 'cool', ink: 'blue', ink2: '', weight: 5.5, wobble: .5, bleed: .35, feather: 0, grain: 0, shift: 6, solid: false };
+  const ink = k => k && { hex: INKS[k][1] }, ground = k => ({ hex: GROUNDS[k][1], dark: !!GROUNDS[k][2], plain: 1 });
+  const style = s => ({ ...s, ground: ground(s.ground), ink: ink(s.ink), ink2: ink(s.ink2) });
+  return { open: false, level: (name, settings) => ({ name, style: style({ ...BASE, ...settings }) }) };
+})();
+</script>
+<script>
+// The archive page: every past day as a hand-drawn sheet with its game. Loads before modal.js, so its keys come first.
+// Archive.open(days, pick) covers the game with it. days is newest first, [{date, game, name, won}]; pick(day) gets the one that was chosen.
+// A day that's been won is inked in. Every game needs a drawing in ART, on a field 100 by 100.
+const Archive = (() => {
+  const css = document.createElement('style');
+  css.textContent = `
+#archive{--ink:#00f;position:fixed;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;background:#f3f5f9;color:var(--ink);font:600 17px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;font-kerning:normal;color-scheme:light;outline:0}
+@media(color-gamut:p3){#archive{--ink:color(display-p3 0 0 1)}}
+.archiving #share{visibility:hidden}
+#archive canvas{display:block;width:0;height:0;pointer-events:none}
+#archive button{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;cursor:pointer;text-align:left;touch-action:manipulation}
+#archive .head{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:24px 16px 20px}
+#archive h2{margin:0 0 0 -9px}#archive .x{width:44px;height:44px;margin-right:-8px}
+#archive .days{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 20px;max-width:1040px;margin:0 auto;padding:0 16px 72px}
+#archive .day{display:block;min-width:0}
+#archive .sheet{display:block;position:relative;aspect-ratio:1;margin-bottom:10px}#archive .sheet canvas{position:absolute;left:-6px;top:-6px}
+#archive .name,#archive .date{display:block}#archive .date{margin-top:3px;font-size:13px;font-weight:500}
+@media(hover:hover){#archive .day:hover{opacity:.65}}
+#archive :focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
+@media(max-width:699px){#archive .days{grid-template-columns:1fr 1fr;gap:26px 16px}}
+@media(prefers-reduced-motion:no-preference){#archive{animation:share .25s}}`;
+  document.head.append(css);
+
+  const ART = {
+    wordle: p => { for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) p.rect(13 + x * 15.7, 4.5 + y * 15.7, 11.2, 11.2, { amp: .45 }) },
+    connections: p => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) p.rect(4 + x * 24.3, 14 + y * 19, 19, 14, { amp: .5 }) },
+    tictactoe: p => { p.line(34, 4, 33, 96); p.line(66, 4, 67, 96); p.line(4, 34, 96, 33); p.line(4, 66, 96, 67); p.line(9, 9, 25, 25); p.line(25, 9, 9, 25); p.circle(50, 50, 9.5, 9.5, { see: 1 }); p.line(75, 75, 91, 91); p.line(91, 75, 75, 91) },
+    sapling: p => { p.curve([[50, 94], [48, 62], [51, 34]]); p.line(6, 94, 94, 94);
+      for (const [x, y, a, z] of [[51, 36, -1.57, 1.35], [49.5, 62, -.6, 1.5], [48.5, 54, -2.6, 1.4], [49.5, 79, -2.75, 1.1], [50, 82, -.35, 1]]) { const c = Math.cos(a) * z, s = Math.sin(a) * z; p.shape([[0, 0], [8, 6], [17, 5], [24, 0], [17, -5], [8, -6]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), { curve: 1, see: 1 }) } },
+    shapes: p => { p.rect(6, 53, 40, 40); p.circle(75, 73, 20, 20, { see: 1 }); p.shape([[50, 6], [73, 45], [27, 45]], { see: 1 }) },
+  };
+  // ARCHIVE on a field 140 units high: [width, kerning to the next letter, ...strokes]. A stroke starting with 1 is a curve.
+  const WORD = [
+    [94, -3, [0, [0, 140], [46, 0], [94, 140]], [0, [17, 94], [77, 93]]],
+    [86, -9, [0, [6, 0], [6, 140]], [1, [6, 2], [58, 6], [80, 38], [56, 72], [8, 76]], [0, [40, 76], [86, 140]]],
+    [94, -3, [1, [92, 24], [56, -2], [14, 28], [2, 72], [18, 118], [58, 142], [94, 118]]],
+    [92, 0, [0, [6, 0], [6, 140]], [0, [88, 0], [87, 140]], [0, [6, 70], [88, 68]]],
+    [12, -4, [0, [6, 0], [6, 140]]],
+    [96, -4, [0, [0, 0], [48, 142], [96, 0]]],
+    [84, 0, [0, [84, 2], [6, 0], [6, 140], [86, 138]], [0, [6, 68], [70, 66]]],
+  ];
+  function ink(cv, w, h, weight, draw) {
+    w = Math.ceil(w); h = Math.ceil(h); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    Ink.render(cv, { w, h, k: 1, draw }, { ground: { hex: 'transparent', plain: 1 }, ink: { hex: '#0000ff' }, ink2: null, weight, wobble: .5, bleed: .35, feather: 0, grain: 0, shift: 0 });
+  }
+  function title(cv, cap, weight) {
+    const z = cap / 140, gap = weight / z + 20, m = 8 + Math.ceil(weight * .7), wide = WORD.reduce((n, l) => n + l[0] + l[1] + gap, -gap);
+    ink(cv, wide * z + m * 2, cap + m * 2, weight, p => { let x = m;
+      for (const [w, kern, ...strokes] of WORD) { for (const [curve, ...q] of strokes) p.shape(q.map(([a, b]) => [x + a * z, m + b * z]), { open: 1, curve, amp: Math.min(1, cap / 65) }); x += (w + kern + gap) * z } });
+  }
+  function sheet(el, day, seed) { // blue with the drawing left in paper when won, an outline when not
+    const w = el.offsetWidth, z = (w - 10) * .72 / 100, m = (w - 100 * z) / 2;
+    ink(el.firstChild, w + 12, w + 12, 4, p => {
+      p.m.translate(6, 6); p.n = seed; const edge = p.rect(5, 5, w - 10, w - 10);
+      if (day.won) { p.fill(edge); p.erase = () => { }; p.m.globalCompositeOperation = 'destination-out' }
+      p.m.save(); p.m.translate(m, m); p.m.scale(z, z); p.w = (w < 200 ? 3.4 : 4) / z; ART[day.game]?.(p); p.m.restore(); p.m.globalCompositeOperation = 'source-over';
+    });
+  }
+
+  let box, list, back, width, seen;
+  function paint() {
+    width = box.clientWidth; const small = width < 600;
+    title(box.querySelector('h2 canvas'), small ? 34 : 46, small ? 5 : 6);
+    ink(box.querySelector('.x canvas'), 44, 44, 3.6, p => { p.line(14, 14, 30, 30); p.line(30, 14, 14, 30) });
+    seen?.disconnect(); // sheets are drawn as they come near the screen
+    seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { seen.unobserve(e.target); const i = [...box.querySelectorAll('.sheet')].indexOf(e.target); sheet(e.target, list[i], (list.length - i) * 40 + 1) } }, { root: box, rootMargin: '600px' });
+    box.querySelectorAll('.sheet').forEach(e => seen.observe(e));
+  }
+  function close() { if (!box) return; seen.disconnect(); box.remove(); box = null; document.body.classList.remove('archiving'); if (back?.isConnected) back.focus({ preventScroll: true }) }
+  function open(days, pick) {
+    close(); list = days; back = document.activeElement;
+    const say = (d, o) => d.toLocaleDateString('en-US', o);
+    box = document.createElement('section'); box.id = 'archive'; box.tabIndex = -1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Archive');
+    box.innerHTML = `<div class="head"><h2 aria-label="Archive"><canvas aria-hidden="true"></canvas></h2><button type="button" class="x" aria-label="Close"><canvas aria-hidden="true"></canvas></button></div><div class="days">${days.map(d => `<button type="button" class="day" aria-label="${say(d.date, { weekday: 'long', month: 'long', day: 'numeric' })}, ${d.name}${d.won ? ', won' : ''}"><span class="sheet"><canvas aria-hidden="true"></canvas></span><span class="name">${d.name}</span><span class="date">${say(d.date, { weekday: 'short', month: 'short', day: 'numeric' })}</span></button>`).join('')}</div>`;
+    document.body.append(box); document.body.classList.add('archiving'); paint(); box.focus({ preventScroll: true });
+    box.querySelector('.x').onclick = close;
+    box.querySelectorAll('.day').forEach((b, i) => b.onclick = () => { close(); pick(days[i]) });
+  }
+  addEventListener('resize', () => { if (box && box.clientWidth !== width) paint() });
+  addEventListener('keydown', e => { // keys belong to the archive while it's open
+    if (!box) return;
+    const inside = box.contains(document.activeElement);
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); return close() }
+    if (inside) e.stopImmediatePropagation();
+    if (e.key === 'Tab' && inside) { const b = [...box.querySelectorAll('button')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + b.length) % b.length].focus() }
+  }, true);
+  return { open, close, get shown() { return !!box } };
+})();
+</script>
+<script>
+// The results modal, the same after every win. Share.open({name, face}) shows it, Share.close() takes it away.
+// name goes after "You won" in the modal and "I won" in the copied text. face is the emoji picture: it looks like an ordinary win, so it never shows how the player really won.
+const Share = (() => {
+  const LINK = 'www.domtads.net/youwin', BLUE = { hex: '#0000ff' }, PAPER = '#f3f5f9', calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const css = document.createElement('style');
+  css.textContent = `
+#share{--ink:#00f;position:fixed;inset:0;z-index:20;overflow:auto;display:grid;place-items:center;padding:16px;background:rgb(243 245 249/.92);color:var(--ink);font:600 16px/1.25 "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center}
+@media(color-gamut:p3){#share{--ink:color(display-p3 0 0 1)}}
+#share div{position:relative;display:flex;flex-direction:column;align-items:center;width:min(100%,360px);padding:52px 24px 28px;outline:0}
+#share canvas{display:block}#share p{margin:0;position:relative}
+#share .frame{position:absolute;left:-12px;top:-12px;pointer-events:none}
+#share .title{position:relative}
+#share .won{margin-top:20px;font-size:22px}#share .won span{display:inline-block}#share .won .time{display:block;margin-top:6px}#share .won .time:empty{display:none}
+#share .face{margin-top:12px;font:400 30px/1.22 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:pre}
+#share button{cursor:pointer;color:inherit}
+#share .x,#share .cal{position:absolute;right:6px;top:6px;width:44px;height:44px}#share .cal{right:auto;left:6px}
+#share .stack{isolation:isolate;margin-bottom:64px}#share .under{position:absolute;z-index:-1;left:16px;right:16px;top:100%;height:52px;padding-top:6px}
+#share .under canvas{position:absolute;left:-12px;bottom:-12px}#share .under .far{left:4px;bottom:-24px}#share .under span{position:relative}
+@media(hover:hover){#share .cal:hover,#share .under:hover span{opacity:.6}}
+#share .copy{position:relative;width:200px;height:50px;margin-top:24px}#share .copy canvas{position:absolute;left:0;top:0}#share .copy span{position:relative}
+#share .copy.did{color:${PAPER}}
+#share :focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}#share div:focus-visible{outline:0}
+@media(prefers-reduced-motion:no-preference){#share{animation:share .25s}}
+@keyframes share{from{opacity:0}}`;
+  document.head.append(css);
+
+  // Sizes are in CSS pixels. draw(pen) may return an outline to fill with paper. ms: how long the pen takes to draw it.
+  function ink(cv, w, h, weight, draw, ms) {
+    w = Math.round(w); h = Math.round(h); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    const st = { ground: { hex: 'transparent', plain: 1 }, ink: BLUE, ink2: null, weight, wobble: .5, bleed: .35, feather: 0, grain: 0, shift: 0 };
+    let total = 0;
+    const pass = t => {
+      let paper, sum = 0, left = t < 1 ? total * t : Infinity;
+      Ink.render(cv, { w, h, k: 1, draw: p => {
+        const trace = p.trace.bind(p);
+        p.trace = (pts, ...a) => { // the pen stops once it has used up its share of the line
+          const cut = [pts[0]];
+          for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); sum += d; if (left > 0) cut.push(pts[i]); left -= d }
+          if (cut.length > 1) trace(cut, ...a);
+        };
+        paper = draw(p);
+      } }, st);
+      if (t >= 1) total = sum;
+      if (paper && cv.width) { const c = cv.getContext('2d'), z = cv.width / w; c.save(); c.globalCompositeOperation = 'destination-over'; c.scale(z, z); c.fillStyle = PAPER; c.beginPath(); paper.forEach(q => c.lineTo(q[0], q[1])); c.fill(); c.restore() }
+    };
+    pass(1);
+    if (!ms || calm) return;
+    pass(0); const t0 = performance.now();
+    requestAnimationFrame(function step(now) { if (!cv.isConnected) return; const t = Math.min(1, Math.max(0, now - t0) / ms); pass(t < 1 ? t * (2 - t) * .999 : 1); if (t < 1) requestAnimationFrame(step) });
+  }
+
+  // YOU WIN on a field 140 units high: [width, ...strokes], O as a circle. The Y's open side makes it look further from the O, so it sits closer.
+  const Y = [98, [[2, 0], [50, 66]], [[98, 0], [50, 66], [49, 140]]], U = [96, [[4, 0], [3, 50], [8, 108], [48, 142], [88, 110], [94, 50], [93, 0]]], W = [126, [[0, 0], [30, 141], [62, 34], [94, 141], [126, 0]]], I = [12, [[6, 0], [6, 140]]], N = [96, [[4, 140], [4, 0], [92, 140], [92, 0]]];
+  const TITLE = [Y, [122], U, [40], W, I, N], GAP = 36, KERN = 15, gap = l => l === Y ? KERN : GAP, WIDE = TITLE.reduce((n, l) => n + l[0] + gap(l), -GAP);
+  function title(cv, width, ms) {
+    const z = (width - 16) / WIDE, m = Math.ceil(7.7 + 4.2 * z);
+    ink(cv, WIDE * z + m * 2, 140 * z + m * 2, 7 * width / 270, p => { let x = m;
+      for (const l of TITLE) { if (l[0] === 122) p.circle(x + 61 * z, m + 70 * z, 60 * z, 73 * z, { see: 1 }); else l.slice(1).forEach(q => p.shape(q.map(([a, b]) => [x + a * z, m + b * z]), { open: 1, curve: l === U })); x += (l[0] + gap(l)) * z } }, ms);
+  }
+
+  // Two ways into the archive, switched in the prototype bar: C is a calendar icon in the corner, E is a stack of sheets behind the modal. Both call Share.onarchive, which the page sets.
+  let archive = 'C'; try { if (store.getItem('you-win-archive') === 'E') archive = 'E' } catch { }
+  let box, back, width, shown;
+  const $ = s => box.querySelector(s);
+  function plate(solid) { ink($('.copy canvas'), 200, 50, 3.6, p => { const q = p.rect(5, 5, 190, 40); if (solid) p.fill(q) }) }
+  function paint(ms) {
+    const s = box.firstChild, w = width = s.offsetWidth;
+    title($('.title'), Math.min(270, w - 60), ms);
+    ink($('.x canvas'), 44, 44, 3.6, p => { p.line(14, 14, 30, 30); p.line(30, 14, 14, 30) });
+    if ($('.cal')) ink($('.cal canvas'), 44, 44, 3, p => { p.rect(14, 14, 20, 18); p.line(14, 20, 34, 20); p.line(19, 10, 19, 14); p.line(29, 10, 29, 14) });
+    plate($('.copy').classList.contains('did'));
+    ink($('.frame'), w + 24, s.offsetHeight + 24, 5.5, p => p.rect(12, 12, w, s.offsetHeight), ms);
+    if ($('.under')) { const u = w - 32; ink($('.near'), u + 24, 90, 5.5, p => p.rect(12, -30, u, 108), ms); ink($('.far'), u - 8, 90, 5.5, p => p.rect(12, -30, u - 32, 108), ms) }
+  }
+  const today = () => new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  function close() { if (!box) return; box.remove(); box = null; if (back?.isConnected) back.focus({ preventScroll: true }) }
+  const length = ms => { const s = Math.floor(ms / 1000), two = n => String(n).padStart(2, '0'), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + two(m) : m) + ':' + two(s % 60) };
+  // time: how long the win took, in ms. Left out if it isn't known.
+  function open(result, ms = 700) {
+    close(); shown = result;
+    const { name, face, time } = result;
+    const took = time && length(time);
+    const text = `You Win 🌀 ${today()}\n\nI won ${name}${took ? '\n⏱️ ' + took : ''}\n\n${face}\n\n${LINK}`, cv = c => `<canvas class="${c}" aria-hidden="true"></canvas>`, born = performance.now();
+    box = document.createElement('section'); box.id = 'share';
+    box.innerHTML = `<div class="${archive === 'E' ? 'stack' : ''}" role="dialog" aria-modal="true" aria-label="You Win" tabindex="-1">${cv('frame')}${archive === 'C' ? `<button type="button" class="cal" aria-label="Archive" title="Archive">${cv('')}</button>` : ''}<button type="button" class="x" aria-label="Close">${cv('')}</button>${cv('title')}<p class="won">You won <span></span><span class="time"></span></p><p class="face"></p><button type="button" class="copy">${cv('')}<span aria-live="polite">Share</span></button>${archive === 'E' ? `<button type="button" class="under">${cv('far')}${cv('near')}<span>Archive</span></button>` : ''}</div>`;
+    $('.won span').textContent = name; $('.time').textContent = took ? '⏱️ ' + took : ''; $('.face').textContent = face;
+    back = document.activeElement; document.body.append(box); if (!ms) box.style.animation = 'none'; paint(ms); box.firstChild.focus({ preventScroll: true });
+    $('.x').onclick = close;
+    const way = $('.cal') || $('.under'); way.onclick = () => api.onarchive?.();
+    box.onclick = e => { if (e.target === box && performance.now() - born > 700) close() }; // a tap meant for the game can't close it
+    let timer;
+    $('.copy').onclick = async () => {
+      const mine = box, say = $('.copy span'); let ok = true;
+      try { await navigator.clipboard.writeText(text) } catch { const t = document.createElement('textarea'); t.value = text; mine.append(t); t.select(); ok = document.execCommand('copy'); t.remove() }
+      if (box !== mine) return;
+      const set = (on, word) => { $('.copy').classList.toggle('did', on); say.textContent = word; plate(on) };
+      set(ok, ok ? 'Copied' : 'Try again'); clearTimeout(timer); timer = setTimeout(() => box === mine && set(false, 'Share'), 2000);
+    };
+  }
+  addEventListener('resize', () => { if (box && box.firstChild.offsetWidth !== width) paint(0) });
+  addEventListener('keydown', e => { // keys belong to the modal while it's open
+    if (!box) return;
+    if (box.contains(document.activeElement)) e.stopPropagation();
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); return close() }
+    if (e.key === 'Tab') { const b = [$('.cal'), $('.x'), $('.copy'), $('.under')].filter(Boolean), i = b.indexOf(document.activeElement); if (box.contains(document.activeElement)) { e.preventDefault(); b[(i + (e.shiftKey ? (i < 0 ? 3 : 2) : 1)) % 3].focus() } }
+  }, true);
+  const api = { open, close, get archive() { return archive }, set archive(v) { archive = v; try { store.setItem('you-win-archive', v) } catch { } if (box) open(shown, 0) }, get shown() { return !!box } };
+  return api;
+})();
+</script>
+<script>
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function play(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})}
+// Every game registers itself here with a reset.
+const GAMES={};
+const checkLost=()=>{const e=$('#lose'),was=e.hidden;e.hidden=!GAMES[current].lost?.();if(was&&!e.hidden)letter(e,'YOU LOSE','#ff2e00')};
+// Our own hand lettering, inside anything that holds a canvas and the same words for screen readers.
+const letter=(e,text,ink)=>Ink.render(e.querySelector('canvas'),{w:1060,h:240,k:1,draw:p=>p.write(text,530,50,1)},{ink:{hex:ink},weight:22,wobble:.5,bleed:.35,feather:0,grain:0});
+// The results modal opens a beat after a win, and again when a won board is opened or refreshed. Every board calls checkWon() when it's won.
+// A board's settle() is how many ms its own winning animation still needs.
+const BEAT=1000,RESULTS={
+  wordle:{name:'Not Wordle'}, // its picture is the player's real guesses, from the board's face()
+  connections:{name:'Not Connections',face:'🟨🟨🟨🟨\n🟩🟩🟩🟩\n🟦🟦🟦🟦\n🟪🟪🟪🟪'},
+  tictactoe:{name:'Not Tic-Tac-Toe',face:'❌⭕⬜\n⭕❌⬜\n⬜⬜❌'},
+  sapling:{name:'The Tree Game',face:'⬜🟩🟩🟩⬜\n🟩🟩🟩🟩🟩\n⬜🟩🟩🟩⬜\n⬜⬜🟫⬜⬜'},
+  shapes:{name:'The Shapes Game',face:'🟥 🟡 🟡 📐 🏁'},
+};
+// How long each game takes to win: time with the game on screen, carried on through refreshes and losses. Only the results show it.
+const TIMES='you-win-times';let times={},timing=null,since=0;
+try{times=JSON.parse(store.getItem(TIMES))||{}}catch{}
+function clock(){
+  const now=performance.now();
+  if(timing)times[timing]=(times[timing]||0)+Math.min(5000,now-since); // a computer that slept doesn't count
+  since=now;timing=current&&!document.hidden&&!GAMES[current].won?.()?current:null;
+  try{store.setItem(TIMES,JSON.stringify(times))}catch{}
+}
+setInterval(()=>{if(timing)clock()},1000);
+document.addEventListener('visibilitychange',clock);addEventListener('pagehide',clock);
+let results;
+function checkWon(){
+  clock();
+  clearTimeout(results);Archive.close();Share.close();
+  const g=GAMES[current];
+  if(g.won?.())results=setTimeout(()=>{if(g.won())Share.open({face:g.face?.(),time:times[current],...RESULTS[current]})},BEAT+(calm?0:g.settle?.()||0));
+}
+
+let current;
+
+// ---------- Title ----------
+// Blue ink straight on the board's own background: pure blue on light ones, the lifted blue on dark ones, where pure blue is too dim to read.
+let onDark;
+const drawTitle=()=>Ink.render($('h1 canvas'),{w:860,h:269,ref:480,k:2.3,draw:p=>p.write('YOU WIN',430,64,1)},{ink:{hex:onDark?'#3d5cff':'#0000ff'},weight:5.5,wobble:.5,bleed:.35,feather:0,grain:0});
+function dress(){ // an original level's background comes from its design
+  const g=GAMES[current].design?.style.ground,d=g?g.dark:current==='wordle';document.body.style.background=g?g.hex:'';
+  if(d!==onDark){onDark=d;drawTitle()}
+}
+matchMedia(`(resolution:${devicePixelRatio}dppx)`).addEventListener('change',drawTitle);
+
+
+// ---------- The day's game ----------
+// The archive marks the days that have been won.
+const wonDay=i=>{try{return localStorage.getItem(saves(i)+'won')==='1'}catch{return false}};
+const check=checkWon;
+checkWon=()=>{check();if(GAMES[current].won?.())try{store.setItem('won','1')}catch{}};
+// Every day that's out, newest first, apart from the one being played.
+const others=[];for(let i=NOW;i>=0;i--)if(i!==DAY)others.push(i);
+const visit=i=>{location.href=i===newest()?location.pathname:'?day='+keyOf(dayAt(i))};
+if(others.length)Share.onarchive=()=>Archive.open(others.map(i=>({i,date:dayAt(i),game:DAYS.games[i],name:RESULTS[DAYS.games[i]].name,won:wonDay(i)})),day=>visit(day.i));
+{const open=Share.open;Share.open=(result,...rest)=>open({...result,date:dayAt(DAY)},...rest)}
+// A page left open overnight moves on to the new day when the player comes back to it.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ASKED<0&&newest()!==NOW)location.reload()});
+const start=()=>{current=GAME;$('#'+GAME).hidden=false;dress();GAMES[GAME].show?.(true);checkLost();checkWon()};
+
+// Only the day's own game is loaded.
+{const s=document.createElement('script');s.src=({"wordle":"games/wordle.js?v=6abf11a8","sapling":"games/sapling.js?v=23aa39f8","connections":"games/connections.js?v=701f003f","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062"})[GAME];s.onload=start;document.body.append(s)}
+</script>
+</body>
+</html>
