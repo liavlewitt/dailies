@@ -20,11 +20,13 @@ h1 img{display:block;width:30px;height:30px}
 time{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:20px;white-space:nowrap;font-size:16px;font-weight:600;color:#00f}
 @media(color-gamut:p3){time{color:color(display-p3 0 0 1)}}time.dark{color:#f3f5f9}
 /* Wherever no game reaches the corners, the icon is bigger. --size is the icon's; the date and the refresh icon share its middle. */
-@media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){header{--size:72px;--mid:calc(10px + var(--size)/2);height:calc(var(--mid) + 18px)!important;pointer-events:none}h1 a{position:absolute;z-index:1;top:10px;left:10px;pointer-events:auto}h1 img{width:var(--size);height:var(--size)}time{top:var(--mid)}}
+#again{width:50px;height:50px;margin-right:-10px;display:grid;place-items:center;cursor:pointer;z-index:1}#again canvas{display:block;width:25px;height:25px}
+@media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){header{--size:72px;--mid:calc(10px + var(--size)/2);height:calc(var(--mid) + 18px)!important;pointer-events:none}h1 a{position:absolute;z-index:1;top:10px;left:10px;pointer-events:auto}h1 img{width:var(--size);height:var(--size)}time{top:var(--mid)}#again{position:absolute;top:calc(var(--mid) - 32px);right:2px;margin:0;width:64px;height:64px;pointer-events:auto}#again canvas{width:32px;height:32px}}
 @media(min-width:850px) and (min-aspect-ratio:3/2) and (max-height:560px){header{--size:44px}}
 /* Both corners stay usable over "You lose". */
 body:has(>#lose:not([hidden])) h1 a{position:relative;z-index:21}
 @media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){body:has(>#lose:not([hidden])) h1 a{position:absolute}}
+body:has(>#lose:not([hidden])) #again{z-index:21}#again:focus-visible{outline:3px solid #85c0f9;outline-offset:-5px;border-radius:12px}
 main{flex:1;display:grid;place-items:center;min-height:0;padding:10px;container-type:size}
 #wrap{position:relative}
 #board{--t:min(62px,calc((100cqw - 20px)/5),calc((100cqh - 25px)/6));display:grid;grid-template-columns:repeat(5,var(--t));gap:5px}
@@ -170,7 +172,7 @@ const saves=i=>`you-win/${keyOf(dayAt(i))}/${DAYS.games[i]}/`;
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
 document.body.classList.toggle('light',GAME!=='wordle');
 </script>
-<header><h1><a href="./"><img src="favicon.png" alt="You Win" draggable="false"></a></h1><time></time></header>
+<header><h1><a href="./"><img src="favicon.png" alt="You Win" draggable="false"></a></h1><time></time><button type="button" id="again" aria-label="Refresh"><canvas aria-hidden="true"></canvas></button></header>
 <div id="wordle" class="game" hidden>
 <main><div id="wrap"><div id="toasts" role="status"></div><div id="board" aria-label="Board"></div></div></main>
 <div id="keys" aria-label="Keyboard"></div>
@@ -664,7 +666,22 @@ const drawDate=()=>{$('time').textContent=(from||new Date()).toLocaleDateString(
 function dress(){ // an original level's background comes from its design
   const g=GAMES[current].design?.style.ground;document.body.style.background=g?g.hex:'';
   $('time').classList.toggle('dark',g?!!g.dark:current==='wordle');drawDate();
+  drawAgain();
 }
+// The refresh icon in the corner: blue like the rest of our ink, lifted on dark backgrounds, off-white over "You lose".
+let inked;
+function drawAgain(){
+  if(!GAMES[current])return;
+  const g=GAMES[current].design?.style.ground,hex=!$('#lose').hidden?'#f3f5f9':(g?g.dark:current==='wordle')?'#3d5cff':'#0000ff',cv=$('#again canvas'),key=hex+cv.clientWidth+devicePixelRatio;
+  if(!cv.clientWidth||key===inked)return;inked=key;
+  Ink.render(cv,{w:100,h:100,k:1,draw:p=>{
+    // The line straightens out before the tip, so the inner side of the arrowhead stands clear of the circle.
+    p.curve([...Array.from({length:15},(_,i)=>{const a=.45+i/14*4.75;return[51+34*Math.cos(a),57+34*Math.sin(a)]}),[75.8,31.7],[84.6,36.4]],{amp:.4});p.shape([[75.8,8.8],[84.6,36.4],[57,45.4]],{open:1,amp:.3});
+  }},{ink:{hex},weight:8.5,wobble:.5,bleed:.25,feather:0,grain:0});
+}
+new MutationObserver(drawAgain).observe($('#lose'),{attributes:true,attributeFilter:['hidden']});
+addEventListener('resize',drawAgain);
+
 
 // ---------- The day's game ----------
 // The archive marks the days that have been won.
@@ -677,6 +694,7 @@ const visit=i=>{location.href=i===newest()?location.pathname:'?day='+keyOf(dayAt
 if(NOW>0)Share.onarchive=()=>Archive.open(out.map(i=>({i,date:dayAt(i),game:DAYS.games[i],name:RESULTS[DAYS.games[i]].name,won:wonDay(i)})),day=>{if(day.i!==DAY)visit(day.i)});
 // The icon opens today's game.
 const home=()=>{if(DAY!==newest())visit(newest())};
+$('#again').addEventListener('click',()=>location.reload());
 from=dayAt(DAY);drawDate();$('time').classList.toggle('dark',GAME==='wordle');
 Footer.paint(); // the footer may have drawn itself before there was an archive to link to
 {const open=Share.open;Share.open=(result,...rest)=>open({...result,date:dayAt(DAY)},...rest)}
