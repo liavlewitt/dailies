@@ -17,10 +17,11 @@ header{flex:none;position:relative;height:50px;display:flex;align-items:center;j
 h1{margin:0}
 h1 a{display:block;-webkit-user-drag:none}h1 a:focus-visible{outline:3px solid #85c0f9;outline-offset:3px}
 h1 img{display:block;width:30px;height:30px}
-time{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:16px;font-weight:600;color:#00f}
+time{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:20px;white-space:nowrap;font-size:16px;font-weight:600;color:#00f}
 @media(color-gamut:p3){time{color:color(display-p3 0 0 1)}}time.dark{color:#f3f5f9}
-/* Wherever no game reaches the corners, the icon is bigger and only the date is above the game. */
-@media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){header{height:40px!important;pointer-events:none}h1 a{position:absolute;z-index:1;top:10px;left:10px;pointer-events:auto}h1 img{width:72px;height:72px}}
+/* Wherever no game reaches the corners, the icon is bigger. --size is the icon's; the date and the refresh icon share its middle. */
+@media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){header{--size:72px;--mid:calc(10px + var(--size)/2);height:calc(var(--mid) + 18px)!important;pointer-events:none}h1 a{position:absolute;z-index:1;top:10px;left:10px;pointer-events:auto}h1 img{width:var(--size);height:var(--size)}time{top:var(--mid)}}
+@media(min-width:850px) and (min-aspect-ratio:3/2) and (max-height:560px){header{--size:44px}}
 /* Both corners stay usable over "You lose". */
 body:has(>#lose:not([hidden])) h1 a{position:relative;z-index:21}
 @media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){body:has(>#lose:not([hidden])) h1 a{position:absolute}}
