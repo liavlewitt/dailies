@@ -13,9 +13,11 @@
 html,body{height:100%}
 body{margin:0;background:#121213;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;touch-action:manipulation;cursor:default}
-header{flex:none;height:50px;display:grid;place-items:center}
+header{flex:none;position:relative;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
 h1{margin:0}
-h1 canvas{display:block;width:160px;height:50px}
+h1 img{display:block;width:30px;height:30px}
+/* Wherever no game reaches the corners, the icon is bigger and the game gets the full height. */
+@media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){header{height:0!important;pointer-events:none}h1 img{position:absolute;z-index:1;top:10px;left:10px;width:72px;height:72px}}
 main{flex:1;display:grid;place-items:center;min-height:0;padding:10px;container-type:size}
 #wrap{position:relative}
 #board{--t:min(62px,calc((100cqw - 20px)/5),calc((100cqh - 25px)/6));display:grid;grid-template-columns:repeat(5,var(--t));gap:5px}
@@ -39,7 +41,7 @@ main{flex:1;display:grid;place-items:center;min-height:0;padding:10px;container-
 .key:focus-visible{outline:3px solid #85c0f9;outline-offset:1px}
 @media(max-width:600px),(max-height:760px){#toasts{position:fixed;top:47px;bottom:auto}#toasts div{min-width:140px;text-align:center}}
 @media(max-width:420px){.row{gap:5px}}
-@media(max-height:560px){.key{height:42px}header{height:40px}h1{font-size:22px}#toasts{top:43px}#toasts div{padding:11px 12px}}
+@media(max-height:560px){.key{height:42px}header{height:40px}#toasts{top:43px}#toasts div{padding:11px 12px}}
 @media(prefers-reduced-motion:no-preference){
 .pop{animation:pop .1s}
 .shake{animation:shake .6s}
@@ -142,6 +144,7 @@ body.light{color-scheme:light;background:#fff;color:#121212}
 #lose{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(18,18,19,.78);color:#fff}
 @media(prefers-reduced-motion:no-preference){#lose{animation:lose .6s ease-out}}
 @keyframes lose{from{opacity:0}}
+@media(max-width:699px){header{justify-content:center}}
 /* Hidden until its own styles arrive with its script. */
 body>footer{visibility:hidden}
 </style>
@@ -161,7 +164,7 @@ const saves=i=>`you-win/${keyOf(dayAt(i))}/${DAYS.games[i]}/`;
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
 document.body.classList.toggle('light',GAME!=='wordle');
 </script>
-<header><h1><canvas role="img" aria-label="You Win"></canvas></h1></header>
+<header><h1><img src="favicon.png" alt="You Win"></h1></header>
 <div id="wordle" class="game" hidden>
 <main><div id="wrap"><div id="toasts" role="status"></div><div id="board" aria-label="Board"></div></div></main>
 <div id="keys" aria-label="Keyboard"></div>
@@ -381,8 +384,9 @@ html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;o
   // Four of The Blot Game's own one-piece blots, picked at random and turned the way they start: outlines from its cut(), 45 units across, x and y in turn.
   const BLOTS = [[[21.9, -13.1, 22.4, -5.7, 21.9, -3.8, 21, -3, 6.7, -2.2, 3.6, 0, 2.4, 2.9, 2.9, 6.4, 5.7, 9.4, 8.6, 10.1, 20, 10.4, 20.9, 11.4, 20.7, 13.3, 17.4, 18.1, 13.3, 21.3, 8.6, 22.1, 1, 22.4, -3.8, 21.6, -10.5, 22.2, -14.3, 22.3, -16.6, 21, -21.2, 16.2, -22.4, 13.3, -21.5, 4.8, -22.3, -13.3, -20.5, -17.2, -16.2, -20.9, -13.3, -21.8, 0, -21.8, 1.4, -21, 4.5, -16.2, 6.7, -15, 20, -14.5]], [[-1.8, 21, -4.8, 21.5, -14.3, 21.4, -17.2, 20.5, -19.1, 18.3, -20, 15.7, -20.4, 6.7, -21.5, 1.9, -21, -3.8, -21.6, -13.3, -21, -16.7, -18.7, -20, -14.3, -21.6, 9.5, -22.2, 15.1, -21.9, 19.1, -18.1, 20.2, -16.2, 22.3, -1, 22.1, 8.6, 21.5, 9.5, 20.5, 9.5, 17.6, 4.8, 15.3, 2.9, 12.4, 2.3, 9.5, 3.1, 6.7, 6.4, 1.1, 18.1]], [[21.9, -15.1, 22.4, -11.4, 21.7, -4.8, 22.4, 0, 21.4, 4.8, 22.4, 9.5, 21.8, 14.3, 20.2, 17.2, 17.2, 19.7, 6.7, 22.5, -3.8, 21.8, -8.6, 22.4, -15.3, 21.7, -17.2, 21, -20, 18.1, -20.5, 17.2, -19.8, 16.2, -8.6, 15.8, -4.5, 14.3, -2.4, 10.5, -2.9, 6.9, -4.5, 4.8, -8.6, 3.2, -20, 3.1, -21.9, 1.4, -22.4, -7.6, -21.4, -14.3, -19.9, -18.1, -16.1, -20, -6.7, -20.3, -1, -22.3, 5.7, -21.5, 12.4, -22.5, 15.4, -21.9, 16.8, -21]], [[-21.9, 14.1, -22.4, 6.7, -22.1, 4.8, -21, 2.8, -18.3, 1, -4.7, -5.7, -2.4, -9.5, -2.3, -11.4, -3.4, -14.3, -11.4, -19.5, -11.7, -21, -5.7, -22, 12.4, -21.8, 17.4, -21, 19.1, -19.1, 20.8, -16.2, 22.4, -8.6, 21.5, -3.8, 21.9, 14.1, 21, 17, 18.7, 20, 17.2, 21, 9.5, 22.5, 2.9, 21.3, -7.6, 22.3, -18.1, 19.6, -21, 17.1]]];
   const ART = {
-    wordle: p => { for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) p.rect(13 + x * 15.7, 4.5 + y * 15.7, 11.2, 11.2, { amp: .45 }) },
-    connections: p => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) p.rect(4 + x * 24.3, 14 + y * 19, 19, 14, { amp: .5 }) },
+    // Small squares get a thinner line, so they never run together. On the smallest phones they're also a little smaller.
+    wordle: p => { const s = p.w > 3.4 ? 9.4 : 11.2; for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) p.rect(18.6 + x * 15.7 - s / 2, 10.1 + y * 15.7 - s / 2, s, s, { amp: .45, w: .6 }) },
+    connections: p => { const d = p.w > 3.4 ? .8 : 0; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) p.rect(4 + d + x * 24.3, 14 + d + y * 19, 19 - d * 2, 14 - d * 2, { amp: .4, w: .65 }) },
     tictactoe: p => { p.line(34, 4, 33, 96); p.line(66, 4, 67, 96); p.line(4, 34, 96, 33); p.line(4, 66, 96, 67); p.line(9, 9, 25, 25); p.line(25, 9, 9, 25); p.circle(50, 50, 9.5, 9.5, { see: 1 }); p.line(75, 75, 91, 91); p.line(91, 75, 75, 91) },
     sapling: p => { p.curve([[50, 94], [48, 62], [51, 34]]); p.line(6, 94, 94, 94);
       for (const [x, y, a, z] of [[51, 36, -1.57, 1.35], [49.5, 62, -.6, 1.5], [48.5, 54, -2.6, 1.4], [49.5, 79, -2.75, 1.1], [50, 82, -.35, 1]]) { const c = Math.cos(a) * z, s = Math.sin(a) * z; p.shape([[0, 0], [8, 6], [17, 5], [24, 0], [17, -5], [8, -6]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), { curve: 1, see: 1 }) } },
@@ -647,15 +651,10 @@ function checkWon(){
 let current,from=null; // from: the day being played, when it was picked in the archive. The copied results carry its date.
 
 // ---------- Title ----------
-// Blue ink straight on the board's own background: pure blue on light ones, the lifted blue on dark ones, where pure blue is too dim to read.
-let onDark;
-const drawTitle=()=>Ink.render($('h1 canvas'),{w:860,h:269,ref:480,k:2.3,draw:p=>p.write('YOU WIN',430,64,1)},{ink:{hex:onDark?'#3d5cff':'#0000ff'},weight:5.5,wobble:.5,bleed:.35,feather:0,grain:0});
+// The title is the icon, the same on every background.
 function dress(){ // an original level's background comes from its design
-  const g=GAMES[current].design?.style.ground,d=g?g.dark:current==='wordle';document.body.style.background=g?g.hex:'';
-  if(d!==onDark){onDark=d;drawTitle()}
+  const g=GAMES[current].design?.style.ground;document.body.style.background=g?g.hex:'';
 }
-matchMedia(`(resolution:${devicePixelRatio}dppx)`).addEventListener('change',drawTitle);
-
 
 // ---------- The day's game ----------
 // The archive marks the days that have been won.
