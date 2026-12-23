@@ -102,9 +102,10 @@ const isTarget=(board,pair)=>!!(CFG&&CFG.board===board&&CFG.targets.some(t=>pk(t
 const defAs=g=>g.claim==='word'?'dict':isTarget(g.board,g.pair)?'variant':'blend';
 const AS=[['dict','Dictionary word'],['variant','Portmantoe (counts for the clued pair)'],['blend','Other blend (no miss, not on the list)']];
 const when=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
-function groups(){const m=new Map();for(const r of rows){const k=[r.board,r.word,pk(r.pair),tab==='decided'?r.status+(r.as||''):''].join('|');if(!m.has(k))m.set(k,{board:r.board,word:r.word,pair:r.pair,claim:r.claim,status:r.status,as:r.as,cases:[]});m.get(k).cases.push(r)}return [...m.values()]}
+function groups(){const m=new Map();for(const r of rows){const k=[r.board,r.word,pk(r.pair),tab==='decided'?r.status+(r.as||''):''].join('|');if(!m.has(k))m.set(k,{board:r.board,word:r.word,pair:r.pair,claim:r.claim,status:r.status,as:r.as,cases:[]});const g=m.get(k),same=r.device&&g.cases.find(c=>c.device===r.device);if(same){same.ids.push(r.id);if(r.text&&!same.texts.includes(r.text))same.texts.push(r.text)}else g.cases.push({...r,ids:[r.id],texts:[r.text]})}return [...m.values()]}
+// one player's repeat appeals for a word (e.g. both tap orders) show as one case; rulings still cover every row
 function render(){$('t-p').classList.toggle('p',tab==='pending');$('t-d').classList.toggle('p',tab==='decided');$('t-p').setAttribute('aria-selected',tab==='pending');$('t-d').setAttribute('aria-selected',tab==='decided');
-  const gs=groups();if(tab==='pending')$('np').textContent=rows.length;
+  const gs=groups();if(tab==='pending')$('np').textContent=gs.reduce((n,g)=>n+g.cases.length,0);
   if(!gs.length){$('list').innerHTML=`<p class="empty">${tab==='pending'?'No appeals waiting.':'No rulings yet.'}</p>`;return}
   $('list').innerHTML=gs.map((g,gi)=>{const [a,b]=g.pair.split('>'),n=g.cases.length,claims=[...new Set(g.cases.map(c=>c.claim))];
     const sel=`<select data-as="${gi}" aria-label="Allow as">${AS.filter(([v])=>v!=='variant'||isTarget(g.board,g.pair)||!CFG||CFG.board!==g.board).map(([v,l])=>`<option value="${v}"${v===(g.as||defAs(g))?' selected':''}>${l}</option>`).join('')}</select>`;
@@ -113,14 +114,14 @@ function render(){$('t-p').classList.toggle('p',tab==='pending');$('t-d').classL
       :`<div class="ctl"><span class="st ${g.status}">${g.status==='allowed'?'Allowed as '+(AS.find(x=>x[0]===g.as)||['',g.as])[1].replace(/ \(.*/,''):'Denied'}</span>${g.status==='allowed'?`<button class="no" data-rule="denied" data-g="${gi}">Change to deny</button>`:`<label>Allow as</label>${sel}<button class="ok" data-rule="allowed" data-g="${gi}">Change to allow</button>`}<button data-rule="pending" data-g="${gi}">Back to pending</button></div>`;
     return `<div class="grp"><div class="gh">${svg(a)}${svg(b)}<span class="wd">${esc(g.word)}</span>${claims.map(c=>`<span class="claim">${c==='word'?'Dictionary word':'Portmantoe'}</span>`).join('')}</div>
       <div class="meta">Board ${esc(g.board)}${CFG&&CFG.board===g.board?' · '+esc(CFG.title):''} · ${n} ${n>1?'cases':'case'}</div>${ctl}
-      ${g.cases.map(c=>`<div class="case"><p>${esc(c.text)}</p><div class="row"><span class="meta">${c.name?esc(c.name)+' · ':''}${when(c.created_at)}${tab==='decided'&&c.ruled_at?' · ruled '+when(c.ruled_at):''}</span>${n>1&&tab==='pending'?`<button class="lk" data-one="allowed" data-id="${c.id}" data-g="${gi}">Allow this one</button><button class="lk" data-one="denied" data-id="${c.id}" data-g="${gi}">Deny this one</button>`:''}</div></div>`).join('')}</div>`}).join('');
+      ${g.cases.map(c=>`<div class="case">${c.texts.map(t=>`<p>${esc(t)}</p>`).join('')}<div class="row"><span class="meta">${c.name?esc(c.name)+' · ':''}${when(c.created_at)}${tab==='decided'&&c.ruled_at?' · ruled '+when(c.ruled_at):''}</span>${n>1&&tab==='pending'?`<button class="lk" data-one="allowed" data-id="${c.ids.join(',')}" data-g="${gi}">Allow this one</button><button class="lk" data-one="denied" data-id="${c.ids.join(',')}" data-g="${gi}">Deny this one</button>`:''}</div></div>`).join('')}</div>`}).join('');
   $('list').onclick=async e=>{const b=e.target.closest('[data-rule],[data-one]');if(!b)return;const g=gs[+b.dataset.g],st=b.dataset.rule||b.dataset.one;
-    const ids=b.dataset.one?[+b.dataset.id]:g.cases.map(c=>c.id),as=st==='allowed'?$('list').querySelector(`[data-as="${b.dataset.g}"]`).value:null;
+    const ids=b.dataset.one?b.dataset.id.split(',').map(Number):g.cases.flatMap(c=>c.ids),as=st==='allowed'?$('list').querySelector(`[data-as="${b.dataset.g}"]`).value:null;
     $('list').querySelectorAll('button').forEach(x=>x.disabled=true);
-    try{await api('/editor/rule',{ids,status:st,as});say(`${g.word}: ${st==='allowed'?'allowed':st==='denied'?'denied':'back to pending'}${ids.length>1?' ('+ids.length+' cases)':''}.`,'good');await load(true)}
+    try{await api('/editor/rule',{ids,status:st,as});say(`${g.word}: ${st==='allowed'?'allowed':st==='denied'?'denied':'back to pending'}${(b.dataset.one?1:g.cases.length)>1?' ('+g.cases.length+' cases)':''}.`,'good');await load(true)}
     catch(err){if(err.message!=='key'){say('Could not save: '+err.message,'bad');render()}}}}
 async function load(keepMsg){if(!keepMsg)say('');$('list').innerHTML='<p class="empty">Loading…</p>';
-  try{rows=await api('/editor/appeals?status='+tab);if(tab==='decided'){const p=await api('/editor/appeals?status=pending');$('np').textContent=p.length}render()}
+  try{rows=await api('/editor/appeals?status='+tab);if(tab==='decided'){const p=await api('/editor/appeals?status=pending');$('np').textContent=new Set(p.map(r=>[r.board,r.word,r.device||r.id].join('|'))).size}render()}
   catch(e){if(e.message!=='key'){$('list').innerHTML='';say('Could not load appeals: '+e.message,'bad')}}}
 async function start(){if(!key())return gate();$('gate').hidden=true;$('app').hidden=false;await load()}
 loadGame().then(start);
