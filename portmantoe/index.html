@@ -93,7 +93,7 @@ input:focus,input:focus-visible{outline:none;border-color:var(--redd)}
 button.b{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:6px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 button.b.p{background:var(--ink);color:var(--bg)}
 button.b{display:inline-flex;align-items:center;gap:8px}.bi{width:18px;height:18px;flex:none}
-button.b:disabled{opacity:.35;cursor:not-allowed}
+button.b:disabled{opacity:.35;cursor:not-allowed}.dfw{display:inline-flex}.dfw.no{cursor:not-allowed}.dfw.no>button{pointer-events:none}.dfw:focus-visible{outline:2px solid var(--redd);outline-offset:2px}.dfw .tip{display:none;position:fixed;left:0;top:0;width:max-content;max-width:min(250px,75vw);background:var(--ink);color:var(--bg);font-size:14px;font-weight:400;line-height:1.4;padding:8px 12px;z-index:6;text-align:left}.dfw.no:hover .tip,.dfw.no:focus .tip{display:block}
 button.b:focus-visible{outline:3px solid var(--redd);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #msg{min-height:26px;font-weight:500;margin:12px 0 0}
@@ -195,7 +195,7 @@ ul{padding-left:20px;margin:8px 0}
   <div id="hrow"><button class="b" id="hint"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg><span>Hints</span><span class="hn" id="hn">3</span></button><div id="hlist" aria-live="polite"></div></div>
   <div id="lex"><div class="sec" id="bsec"><h2><span class="hw" tabindex="0">Dictionary<span class="tip" role="tooltip">Real words made by combining icons.</span></span> <span class="muted" id="bn" style="font-weight:500;font-size:16px"></span></h2><div id="bonus"></div></div><div class="sec" id="psec"><h2><span class="hw" tabindex="0">Poormantoes<span class="tip" role="tooltip">Portmantoes that don't solve the board title.</span></span> <span class="muted" id="pn" style="font-weight:500;font-size:16px"></span></h2><div id="poor"></div></div></div>
   <div class="row sec" id="drow">
-    <button class="b" id="trans"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><span id="tl">Define</span></button>
+    <span class="dfw" id="dfw"><button class="b" id="trans"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><span id="tl">Define</span></button><span class="tip" role="tooltip"></span></span>
   </div>
   <p class="edp" hidden><button class="lk" id="edit">Edit board</button></p>
 </section>
@@ -309,6 +309,7 @@ function draw(){if(ARCH)return;saveS();advPR();
   {const hl=HMAX-(S.hu||0);$('hn').textContent=hl;$('hint').hidden=!!PR;$('hint').disabled=S.won||!!PR||hl<=0||!nextHint();$('hint').setAttribute('aria-label',`Hints, ${hl} left`);$('hlist').innerHTML=PR?'':(S.hk||[]).filter(k=>!S.found.includes(k)).map(k=>{const t=TARGETS.find(x=>x.k===k);return t?`<p><b class="rd" aria-hidden="true">${esc(t.w)}</b>: ${esc(t.d)}</p>`:''}).join('')}
   $('trans').setAttribute('aria-label',`Define, ${S.free} left`);
   $('trans').classList.toggle('p',trMode);$('tl').textContent=trMode?'Tap an icon…':'Define';$('trans').disabled=S.won||(!trMode&&!S.free&&!(sel.length===1&&S.tr.includes(START[sel[0]])));
+  {const w=$('dfw'),no=!S.won&&$('trans').disabled;w.classList.toggle('no',no);if(no)w.tabIndex=0;else w.removeAttribute('tabindex');w.querySelector('.tip').textContent=no?'First find a Dictionary word'+(NPB?' or Poormantoe':'')+'.':''}
   act();
   if(S.won&&!flyK&&!PR){$('win').classList.add('on');$('share').textContent=share()}else $('win').classList.remove('on');coach();argDraw();
   fitSlots();
@@ -449,7 +450,7 @@ function pBrackets(){sqFit();const w=document.querySelector('#coach .ptl');if(!w
   const lb=w.querySelector('.bl');if(lb){const cs=getComputedStyle(lb),cv=document.createElement('canvas').getContext('2d');cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     w.querySelectorAll('.bl span').forEach(sp=>{const m=cv.measureText(sp.textContent),dy=(m.fontBoundingBoxDescent-m.fontBoundingBoxAscent)/2-(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;sp.style.transform=`translateY(${dy.toFixed(2)}px)`})}}
 function placeTip(w){const tp=w.querySelector('.tip');if(!tp)return;tp.style.display='block';const r=w.getBoundingClientRect(),tw=tp.offsetWidth,th=tp.offsetHeight;let top=r.top-th-8;if(top<8)top=Math.min(r.bottom+8,innerHeight-th-8);tp.style.top=top+'px';tp.style.left=Math.max(8,Math.min(r.left+r.width/2-tw/2,document.documentElement.clientWidth-tw-8))+'px';tp.style.display=''}
-['mouseover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const w=e.target.closest&&e.target.closest('#coach .why, .gvw');if(w)placeTip(w)}));
+['mouseover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const w=e.target.closest&&e.target.closest('#coach .why, .gvw, .dfw.no');if(w)placeTip(w)}));
 addEventListener('resize',()=>pBrackets());
 function placeExit(){const b=$('cexit');b.classList.remove('side');b.style.left=b.style.top='';if(b.hidden||innerWidth<=760)return;const g=$('grid').getBoundingClientRect();b.classList.add('side');const w=b.offsetWidth;if(g.left-w-24<8){b.classList.remove('side');return}b.style.left=(g.left+scrollX-w-24)+'px';b.style.top=(g.top+scrollY)+'px'}
 addEventListener('resize',()=>placeExit());
