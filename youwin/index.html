@@ -160,7 +160,7 @@ body:not(.on)>:is(header,footer){visibility:hidden}
 <body>
 <script>
 // Which day this is, and its game. Runs before the page is drawn. Days turn over at midnight where the player is.
-const DAYS={"start":"2026-12-16","games":["tictactoe","pattern","shapes","wordle","squiggle","sapling","connections","blot"]},pad=n=>String(n).padStart(2,'0');
+const DAYS={"start":"2026-12-16","games":["pattern","shapes","tictactoe","squiggle","sapling","wordle","blot","connections"]},pad=n=>String(n).padStart(2,'0');
 const dayAt=i=>{const[y,m,d]=DAYS.start.split('-').map(Number);return new Date(y,m-1,d+i)};
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // The newest day that's out. Before the first day it's the first, and after the last one it stays on the last.
@@ -174,7 +174,7 @@ const wonDay=i=>{try{return localStorage.getItem(saves(i)+'won')==='1'}catch{ret
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
 document.body.classList.toggle('light',GAME!=='wordle');
 // Only the day's own game is loaded, and it starts loading right away.
-const FILE=({"tictactoe":"games/tictactoe.js?v=fa729062","pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","wordle":"games/wordle.js?v=b1b2701a","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","connections":"games/connections.js?v=701f003f","blot":"games/blot.js?v=dbf7ba80"})[GAME];
+const FILE=({"pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=dbf7ba80","connections":"games/connections.js?v=701f003f"})[GAME];
 {const l=document.createElement('link');l.rel='preload';l.as='script';l.href=FILE;document.head.append(l)}
 </script>
 <header><h1><a href="./"><img src="favicon.png" alt="You Win" draggable="false"></a></h1><time></time><button type="button" id="again" aria-label="Refresh"><canvas aria-hidden="true"></canvas></button></header>
@@ -455,7 +455,7 @@ const Share = (() => {
   function open(result, ms = 700) {
     close(); shown = result;
     const { face, time, date = new Date() } = result, name = result.name.toUpperCase();
-    const took = time && length(time);
+    const took = time != null && length(time);
     const text = `You Win 🟦 ${day(date)}\n\nI won ${name}${took ? '\n⏱️ ' + took : ''}\n\n${face}\n\n${LINK}`, cv = c => `<canvas class="${c}" aria-hidden="true"></canvas>`, born = performance.now(), into = api.onarchive ? archive : '';
     box = document.createElement('section'); box.id = 'share';
     box.innerHTML = `<div class="${into === 'E' ? 'stack' : ''}" role="dialog" aria-modal="true" aria-label="You Win" tabindex="-1">${cv('frame')}${into === 'C' ? `<button type="button" class="cal" aria-label="Archive" title="Archive">${cv('')}</button>` : ''}<button type="button" class="x" aria-label="Close">${cv('')}</button>${cv('title')}<p class="won">You won <span></span><span class="time"></span></p><p class="face"></p><button type="button" class="copy">${cv('')}<span aria-live="polite">Share</span></button>${into === 'E' ? `<button type="button" class="under">${cv('far')}${cv('near')}<span>Archive</span></button>` : ''}</div>`;
@@ -560,6 +560,7 @@ setInterval(clock,1000);
 document.addEventListener('visibilitychange',clock);addEventListener('pagehide',clock);
 let results;
 function checkWon(){
+  if(GAMES[current].won?.()&&GAMES[current].stopped?.())times[current]??=0; // stopped before it ever ran
   clock();
   clearTimeout(results);Archive.close();Share.close();
   const g=GAMES[current];

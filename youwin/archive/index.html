@@ -16,7 +16,7 @@ html{background:#f3f5f9}*{box-sizing:border-box;min-width:0}body{margin:0;min-he
 <footer><canvas aria-hidden="true"></canvas><div><button type="button">Archive</button><a href="https://www.domtads.net/games/">© 2026 domtads</a></div></footer>
 <script>
 // Which day this is, and its game. Runs before the page is drawn. Days turn over at midnight where the player is.
-const DAYS={"start":"2026-12-16","games":["tictactoe","pattern","shapes","wordle","squiggle","sapling","connections","blot"]},pad=n=>String(n).padStart(2,'0');
+const DAYS={"start":"2026-12-16","games":["pattern","shapes","tictactoe","squiggle","sapling","wordle","blot","connections"]},pad=n=>String(n).padStart(2,'0');
 const dayAt=i=>{const[y,m,d]=DAYS.start.split('-').map(Number);return new Date(y,m-1,d+i)};
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // The newest day that's out. Before the first day it's the first, and after the last one it stays on the last.
@@ -327,7 +327,7 @@ body>footer :focus-visible{outline:2px solid currentColor;outline-offset:-4px;bo
   new ResizeObserver(paint).observe(box);
   return { paint };
 })();
-const NAMES={"tictactoe": "Not Tic-Tac-Toe", "pattern": "The Pattern Game", "shapes": "The Shapes Game", "wordle": "Not Wordle", "squiggle": "The Squiggles Game", "sapling": "The Tree Game", "connections": "Not Connections", "blot": "The Blot Game"},FILES={"tictactoe":"games/tictactoe.js?v=fa729062","pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","wordle":"games/wordle.js?v=b1b2701a","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","connections":"games/connections.js?v=701f003f","blot":"games/blot.js?v=dbf7ba80"};
+const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "tictactoe": "Not Tic-Tac-Toe", "squiggle": "The Squiggles Game", "sapling": "The Tree Game", "wordle": "Not Wordle", "blot": "The Blot Game", "connections": "Not Connections"},FILES={"pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=dbf7ba80","connections":"games/connections.js?v=701f003f"};
 // The archive's own page. X goes back to the game the player came from, as they left it, or to today's game if they came from somewhere else.
 // So does picking the game they came from. Every other day is an ordinary link.
 const link=i=>i===newest()?'../':'../?day='+keyOf(dayAt(i));
