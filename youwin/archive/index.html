@@ -212,6 +212,23 @@ html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;o
 
   // Four of The Blot Game's own one-piece blots, picked at random and turned the way they start: outlines from its cut(), 45 units across, x and y in turn.
   const BLOTS = [[[21.9, -13.1, 22.4, -5.7, 21.9, -3.8, 21, -3, 6.7, -2.2, 3.6, 0, 2.4, 2.9, 2.9, 6.4, 5.7, 9.4, 8.6, 10.1, 20, 10.4, 20.9, 11.4, 20.7, 13.3, 17.4, 18.1, 13.3, 21.3, 8.6, 22.1, 1, 22.4, -3.8, 21.6, -10.5, 22.2, -14.3, 22.3, -16.6, 21, -21.2, 16.2, -22.4, 13.3, -21.5, 4.8, -22.3, -13.3, -20.5, -17.2, -16.2, -20.9, -13.3, -21.8, 0, -21.8, 1.4, -21, 4.5, -16.2, 6.7, -15, 20, -14.5]], [[-1.8, 21, -4.8, 21.5, -14.3, 21.4, -17.2, 20.5, -19.1, 18.3, -20, 15.7, -20.4, 6.7, -21.5, 1.9, -21, -3.8, -21.6, -13.3, -21, -16.7, -18.7, -20, -14.3, -21.6, 9.5, -22.2, 15.1, -21.9, 19.1, -18.1, 20.2, -16.2, 22.3, -1, 22.1, 8.6, 21.5, 9.5, 20.5, 9.5, 17.6, 4.8, 15.3, 2.9, 12.4, 2.3, 9.5, 3.1, 6.7, 6.4, 1.1, 18.1]], [[21.9, -15.1, 22.4, -11.4, 21.7, -4.8, 22.4, 0, 21.4, 4.8, 22.4, 9.5, 21.8, 14.3, 20.2, 17.2, 17.2, 19.7, 6.7, 22.5, -3.8, 21.8, -8.6, 22.4, -15.3, 21.7, -17.2, 21, -20, 18.1, -20.5, 17.2, -19.8, 16.2, -8.6, 15.8, -4.5, 14.3, -2.4, 10.5, -2.9, 6.9, -4.5, 4.8, -8.6, 3.2, -20, 3.1, -21.9, 1.4, -22.4, -7.6, -21.4, -14.3, -19.9, -18.1, -16.1, -20, -6.7, -20.3, -1, -22.3, 5.7, -21.5, 12.4, -22.5, 15.4, -21.9, 16.8, -21]], [[-21.9, 14.1, -22.4, 6.7, -22.1, 4.8, -21, 2.8, -18.3, 1, -4.7, -5.7, -2.4, -9.5, -2.3, -11.4, -3.4, -14.3, -11.4, -19.5, -11.7, -21, -5.7, -22, 12.4, -21.8, 17.4, -21, 19.1, -19.1, 20.8, -16.2, 22.4, -8.6, 21.5, -3.8, 21.9, 14.1, 21, 17, 18.7, 20, 17.2, 21, 9.5, 22.5, 2.9, 21.3, -7.6, 22.3, -18.1, 19.6, -21, 17.1]]];
+  // Numbers, as pen strokes 6 wide and 10 high; a stroke starting with 1 is a curve. digits() centers them on x, y.
+  const DIGIT = {
+    0: [[1, [3, 0], [.4, 3], [.4, 7], [3, 10], [5.6, 7], [5.6, 3], [3, 0]]],
+    1: [[0, [1.4, 2], [3.4, 0], [3.4, 10]]],
+    2: [[1, [.4, 2.4], [3, 0], [5.5, 2.6], [3.4, 6.2], [.2, 9.8]], [0, [.2, 9.8], [6, 9.8]]],
+    3: [[1, [.6, 1.2], [3.2, 0], [5.3, 2.3], [2.6, 4.6]], [1, [2.6, 4.6], [5.8, 7], [3, 10], [.2, 8.6]]],
+    4: [[0, [4.4, 10], [4.4, 0], [0, 6.8], [6, 6.8]]],
+    5: [[0, [5.4, 0], [1, 0], [.7, 4.4]], [1, [.7, 4.4], [3.4, 3.7], [5.8, 6.6], [3.3, 10], [.2, 8.8]]],
+    6: [[1, [4.8, .2], [1.4, 3.6], [.4, 7.2], [3, 10], [5.7, 7], [3.2, 4.4], [.7, 6.4]]],
+    7: [[0, [.2, 0], [5.8, 0], [2.2, 10]]],
+    8: [[1, [3, 4.7], [.7, 2.4], [3, 0], [5.3, 2.4], [3, 4.7], [.1, 7.4], [3, 10], [5.9, 7.4], [3, 4.7]]],
+    9: [[1, [5.4, 3.6], [3, 5.6], [.4, 3], [3, 0], [5.4, 3], [5, 7], [3.2, 10]]],
+  };
+  const digits = (p, text, x, y, h, w) => {
+    const z = h / 10, step = 8.6, wide = text.length * step - 2.6;
+    [...text].forEach((d, i) => { for (const [curve, ...q] of DIGIT[d]) p.shape(q.map(([a, b]) => [x + (a - wide / 2 + i * step) * z, y + (b - 5) * z]), { open: 1, curve, see: 1, w, amp: .25 }) });
+  };
   const ART = {
     // Small squares get a thinner line, so they never run together. On the smallest phones they're also a little smaller.
     wordle: p => { const s = p.w > 3.4 ? 9.4 : 11.2; for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) p.rect(18.6 + x * 15.7 - s / 2, 10.1 + y * 15.7 - s / 2, s, s, { amp: .45, w: .6 }) },
@@ -326,7 +343,7 @@ body>footer :focus-visible{outline:2px solid currentColor;outline-offset:-4px;bo
   new ResizeObserver(paint).observe(box);
   return { paint };
 })();
-const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "tictactoe": "Not Tic-Tac-Toe", "squiggle": "The Squiggles Game", "sapling": "The Tree Game", "wordle": "Not Wordle", "blot": "The Blot Game"},FILES={"pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=dbf7ba80"};
+const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "tictactoe": "Not Tic-Tac-Toe", "squiggle": "The Squiggles Game", "sapling": "The Tree Game", "wordle": "Not Wordle", "blot": "The Blot Game"},FILES={"pattern":"games/pattern.js?v=790436a3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=32e6eeb9","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=1980ff6f"};
 // The archive's own page. X goes back to the game the player came from, as they left it, or to today's game if they came from somewhere else.
 // So does picking the game they came from. Every other day is an ordinary link.
 const link=i=>i===newest()?'../':'../?day='+keyOf(dayAt(i));

@@ -122,7 +122,7 @@ const wonDay=i=>{try{return localStorage.getItem(saves(i)+'won')==='1'}catch{ret
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
 document.body.classList.toggle('light',GAME!=='wordle');
 // Only the day's own game is loaded, and it starts loading right away.
-const FILE=({"pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=dbf7ba80"})[GAME];
+const FILE=({"pattern":"games/pattern.js?v=790436a3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=32e6eeb9","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=1980ff6f"})[GAME];
 {const l=document.createElement('link');l.rel='preload';l.as='script';l.href=FILE;document.head.append(l)}
 </script>
 <header><h1><a href="./"><img src="favicon.png" alt="You Win" draggable="false"></a></h1><time></time><button type="button" id="again" aria-label="Refresh"><canvas aria-hidden="true"></canvas></button></header>
@@ -330,6 +330,7 @@ const Share = (() => {
 /* The name in small capitals: smaller letters, thickened to match the strokes of the words around them. */
 #share .won span:not(.time){font-size:.82em;letter-spacing:.035em;-webkit-text-stroke:.03em}
 #share .face{margin-top:12px;font:400 30px/1.22 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:pre}
+#share .face.rows{text-align:left;font-size:min(30px,calc((min(100vw - 32px,360px) - 48px)/(var(--wide)*1.25 + .4)))}
 #share button{cursor:pointer;color:inherit}
 #share .x,#share .cal{position:absolute;right:6px;top:6px;width:44px;height:44px}#share .cal{right:auto;left:6px}
 #share .stack{isolation:isolate;margin-bottom:64px}#share .under{position:absolute;z-index:-1;left:16px;right:16px;top:100%;height:52px;padding-top:6px}
@@ -393,7 +394,7 @@ const Share = (() => {
   const day = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   function close() { if (!box) return; box.remove(); box = null; if (back?.isConnected) back.focus({ preventScroll: true }) }
   const length = ms => { const s = Math.floor(ms / 1000), two = n => String(n).padStart(2, '0'), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + two(m) : m) + ':' + two(s % 60) };
-  // time: how long the win took, in ms. Left out if it isn't known. date: the day the game belongs to, for the copied text. Today if left out.
+  // time: how long the win took, in ms. Left out if it isn't known. rows: the picture's rows start at the same left edge, and shrink to fit. date: the day the game belongs to, for the copied text. Today if left out.
   function open(result, ms = 700) {
     close(); shown = result;
     const { face, time, date = new Date() } = result, name = result.name.toUpperCase();
@@ -401,7 +402,7 @@ const Share = (() => {
     const text = `You Win 🟦 ${day(date)}\n\nI won ${name}${took ? '\n⏱️ ' + took : ''}\n\n${face}\n\n${LINK}`, cv = c => `<canvas class="${c}" aria-hidden="true"></canvas>`, born = performance.now(), into = api.onarchive ? archive : '';
     box = document.createElement('section'); box.id = 'share';
     box.innerHTML = `<div class="${into === 'E' ? 'stack' : ''}" role="dialog" aria-modal="true" aria-label="You Win" tabindex="-1">${cv('frame')}${into === 'C' ? `<button type="button" class="cal" aria-label="Archive" title="Archive">${cv('')}</button>` : ''}<button type="button" class="x" aria-label="Close">${cv('')}</button>${cv('title')}<p class="won">You won <span></span><span class="time"></span></p><p class="face"></p><button type="button" class="copy">${cv('')}<span aria-live="polite">Share</span></button>${into === 'E' ? `<button type="button" class="under">${cv('far')}${cv('near')}<span>Archive</span></button>` : ''}</div>`;
-    $('.won span').textContent = name; $('.time').textContent = took ? '⏱️ ' + took : ''; $('.face').textContent = face;
+    $('.won span').textContent = name; $('.time').textContent = took ? '⏱️ ' + took : ''; $('.face').textContent = face; if (result.rows) { $('.face').classList.add('rows'); $('.face').style.setProperty('--wide', Math.max(...face.split('\n').map(l => [...l.replace(/\s/g, '')].length))) }
     back = document.activeElement; document.body.append(box); if (!ms) box.style.animation = 'none'; paint(ms); box.firstChild.focus({ preventScroll: true });
     $('.x').onclick = close;
     const way = $('.cal') || $('.under'); if (way) way.onclick = () => api.onarchive();
@@ -473,7 +474,7 @@ const $=s=>document.querySelector(s);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function play(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})}
 // Every game registers itself here with a reset.
-const GAMES={};
+const GAMES={},DARK=['wordle']; // DARK: the parodies on a dark page
 const checkLost=()=>{const e=$('#lose'),was=e.hidden;e.hidden=!GAMES[current].lost?.();if(was&&!e.hidden)letter(e,'YOU LOSE','#ff2e00')};
 // Our own hand lettering, inside anything that holds a canvas and the same words for screen readers.
 const letter=(e,text,ink)=>Ink.render(e.querySelector('canvas'),{w:1060,h:240,k:1,draw:p=>p.write(text,530,50,1)},{ink:{hex:ink},weight:22,wobble:.5,bleed:.35,feather:0,grain:0});
@@ -519,14 +520,14 @@ $('h1 a').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)retur
 const drawDate=()=>{$('time').textContent=(from||new Date()).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
 function dress(){ // an original level's background comes from its design
   const g=GAMES[current].design?.style.ground;document.body.style.background=g?g.hex:'';
-  $('time').classList.toggle('dark',g?!!g.dark:current==='wordle');drawDate();
+  $('time').classList.toggle('dark',g?!!g.dark:DARK.includes(current));drawDate();
   drawAgain();
 }
 // The refresh icon in the corner: blue like the rest of our ink, lifted on dark backgrounds, off-white over "You lose".
 let inked;
 function drawAgain(){
   if(!GAMES[current])return;
-  const g=GAMES[current].design?.style.ground,hex=!$('#lose').hidden?'#f3f5f9':(g?g.dark:current==='wordle')?'#3d5cff':'#0000ff',cv=$('#again canvas'),key=hex+cv.clientWidth+devicePixelRatio;
+  const g=GAMES[current].design?.style.ground,hex=!$('#lose').hidden?'#f3f5f9':(g?g.dark:DARK.includes(current))?'#3d5cff':'#0000ff',cv=$('#again canvas'),key=hex+cv.clientWidth+devicePixelRatio;
   if(!cv.clientWidth||key===inked)return;inked=key;
   Ink.render(cv,{w:100,h:100,k:1,draw:p=>{
     // The line straightens out before the tip, so the inner side of the arrowhead stands clear of the circle.

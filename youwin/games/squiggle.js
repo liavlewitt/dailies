@@ -23,6 +23,9 @@ function TapLevel(page, level) {
     if (e.button) return; const r = cv.getBoundingClientRect(), i = level.hit((e.clientX - r.left) / r.width * field.w, (e.clientY - r.top) / r.height * field.h, field);
     if (i >= 0) tap(i, true, e.timeStamp);
   });
+  if (level.exact) hold.addEventListener('pointermove', e => { // the hand shows only where a click counts
+    const r = cv.getBoundingClientRect(); hold.style.cursor = level.hit((e.clientX - r.left) / r.width * field.w, (e.clientY - r.top) / r.height * field.h, field) < 0 ? 'default' : '';
+  });
   new ResizeObserver(() => {
     const W = page.box.clientWidth - 16, H = page.box.clientHeight - 16; if (W <= 0 || H <= 0) return;
     field = level.field(H / W); const z = Math.min(W / field.w, H / field.h, 640 / Math.min(field.w, field.h, 1000));
@@ -44,6 +47,16 @@ function TapLevel(page, level) {
     hide() { stop(); level.leave?.(); page.tools.hidden = true }
   };
 }
+// Is this point on the shape as it's drawn, its line included? edge: the drawn outline. line: how thick it is.
+const on = (edge, line, x, y) => {
+  let inside = false;
+  for (let i = 0, j = edge.length - 1; i < edge.length; j = i++) {
+    const [a, b] = edge[i], [c, d] = edge[j], u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
+    if (Math.hypot(a + t * u - x, b + t * v - y) <= line / 2) return true;
+    if (b > y !== d > y && x < a + u * (y - b) / v) inside = !inside;
+  }
+  return inside;
+};
 const near = (list, x, y, reach) => { let best = -1, least = reach; list.forEach(([a, b], i) => { const d = Math.hypot(a - x, b - y); if (d < least) { least = d; best = i } }); return best };
 const portrait = (r, lo, hi) => ({ w: 1000, h: Math.round(1000 * Math.min(hi, Math.max(lo, r))) });
 
@@ -54,6 +67,7 @@ function PatternGame(page) {
   const ring = (n, r, a = -Math.PI / 2) => Array.from({ length: n }, (_, i) => { const q = typeof r === 'function' ? r(i) : r; return [R * q * Math.cos(a + i * 2 * Math.PI / n), R * q * Math.sin(a + i * 2 * Math.PI / n)] });
   const FORMS = [[ring(12, .98), 1], [ring(10, i => i % 2 ? .62 : 1.2).map(([x, y]) => [x, y + 8])], [ring(9, i => [1.1, .86, 1.06, .9, 1.08, .84, 1.1, .9, .96][i]), 1], [[[0, -R * 1.02], [R * 1.12, R * .86], [-R * 1.12, R * .86]]],
     [[[-.38, -1.05], [.38, -1.05], [.38, -.38], [1.05, -.38], [1.05, .38], [.38, .38], [.38, 1.05], [-.38, 1.05], [-.38, .38], [-1.05, .38], [-1.05, -.38], [-.38, -.38]].map(([x, y]) => [x * R, y * R])], [[[-.9, -.9], [.9, -.9], [.9, .9], [-.9, .9]].map(([x, y]) => [x * R, y * R])], [ring(6, 1.06, 0)]];
+  const edges = []; let line = 0; // where each shape was last drawn, for telling what a tap is on
   function fill(p, k) {
     const E = R * 1.25, o = { amp: .35, w: .85 };
     if (k === 0) for (let d = -E * 2; d <= E * 2; d += 40) p.line(d - E, E, d + E, -E, o); // stripes
@@ -64,13 +78,13 @@ function PatternGame(page) {
   }
   return TapLevel(page, {
     id: 'pattern', name: 'The Pattern Game', count: 7, settle: 300, field: r => portrait(r, .93, 1.3),
-    place: (i, f) => [...spots(f)[i], R * 1.1], hit: (x, y, f) => near(spots(f), x, y, R * 1.3),
+    place: (i, f) => [...spots(f)[i], R * 1.1], exact: true, hit: (x, y) => edges.findIndex(e => on(e, line, x, y)),
     start: won => ({ k: won ? FIRST.map(() => 0) : [...FIRST] }),
     tap(s, i, g) { s.k = s.k.map((k, j) => j === i ? k : (k + 1) % KINDS); g.paint(); if (s.k.every(k => k === s.k[0])) g.won() },
     draw(p, s, f) {
       spots(f).forEach(([x, y], i) => {
         const [pts, curve] = FORMS[i]; p.n = 500 + i * 300; const at = { x, y, a: 0 };
-        const edge = p.shape(pts, { at, curve, spot: 1, amp: .6 });
+        const edge = edges[i] = p.shape(pts, { at, curve, spot: 1, amp: .6 }); line = p.w;
         p.clip(edge, () => { for (const c of [p.m, p.s]) c.translate(x, y); p.n = 600 + i * 300; fill(p, s.k[i]) });
       });
     },
