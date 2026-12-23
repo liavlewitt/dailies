@@ -67,58 +67,6 @@ main{flex:1;display:grid;place-items:center;min-height:0;padding:10px;container-
 .game{flex:1;min-height:0;display:flex;flex-direction:column}
 /* Every board but Wordle is in light mode, header included. */
 body.light{color-scheme:light;background:#fff;color:#121212}
-/* --w and --h are one tile; the height gives way first on short screens. */
-#connections{position:relative;container-type:size;overflow:hidden auto;text-align:center}
-#connections.broken{overflow:hidden}
-#pile{position:absolute;inset:0;pointer-events:none;z-index:3}
-.loose{position:absolute!important;left:0;top:0;pointer-events:auto;touch-action:none;cursor:grab!important;will-change:transform;box-shadow:inset 0 0 0 1px #fff}
-.loose.group{cursor:grab;transition:background-color 1s}
-.loose.lit{transition:background-color .25s}
-
-.loose.held{cursor:grabbing!important;z-index:2}
-.done .loose{cursor:default!important}
-.loose{transition:background-color .25s}
-@keyframes lit{0%{filter:brightness(1.35) saturate(1.3)}}
-#cx{--w:150px;--h:max(40px,min(80px,calc((100cqh - 234px)/4)));padding:20px 0 16px;margin:auto}
-#cx p{margin:0;font-size:18px;line-height:22px}
-#cxb{position:relative;margin:24px auto;display:grid;grid-template-columns:repeat(4,var(--w));grid-auto-rows:var(--h);height:calc(var(--h)*4 + 24px);gap:8px;justify-content:center}
-.card{border-radius:6px;background:#efefe6;color:#121212;font-size:20px;line-height:1.25;font-weight:700;text-transform:uppercase;display:grid;place-items:center;overflow:hidden;cursor:pointer;white-space:nowrap}
-.card[aria-pressed=true]{background:#5a594e;color:#f8f8f8;z-index:1}
-.card,.group{transition:translate .18s ease-out,rotate .18s ease-out}
-.card.press{transition:transform .3s ease-in-out;transform:scale(.9)}
-.group{grid-column:1/-1;border-radius:6px;color:#121212;display:flex;flex-direction:column;justify-content:center;font-size:20px;line-height:25px;text-transform:uppercase}
-.group b,.group span{display:block}
-#cxt{position:absolute;left:50%;top:-30px;transform:translateX(-50%);z-index:5;pointer-events:none;display:grid;gap:8px;justify-items:center}
-#cxt div{background:#121212;color:#f8f8f8;font-weight:700;font-size:14px;line-height:16px;padding:13px;border-radius:4px;white-space:nowrap}
-#cxm{display:flex;justify-content:center;align-items:center;font-size:18px;line-height:22px;margin-bottom:24px;color:#5a594e}
-#cxm span{display:flex;gap:10px;margin-left:10px;min-width:94px}
-#cxm i{width:16px;height:16px;border-radius:50%;background:#5a594e}
-#cxa{display:flex;justify-content:center;gap:10px}
-#cxa button{min-width:88px;height:48px;border:1px solid #121212;border-radius:32px;background:#fff;color:#121212;font-size:16px;font-weight:600;cursor:pointer}
-#cxa button:nth-child(2){min-width:120px}
-#cxa button:disabled{color:#8b8b8b;border-color:#979797;cursor:default}
-#cxa button.full{background:#121212;color:#f8f8f8;border-color:#121212}
-.broken #cxm,.broken #cxa{pointer-events:none}
-#cxw{position:absolute;left:0;right:0;top:0;font-size:32px;line-height:40px;font-weight:700;z-index:4;pointer-events:none}
-#connections :focus-visible{outline:2px solid #346eb7;outline-offset:1px}
-@media(max-width:639px){#cx{--w:22.5vw;--h:max(40px,min(22.5vw,calc((100cqh - 226px)/4)))}#cxb{margin:20px auto}.card{font-size:16px}}
-@media(max-width:499px){.group{font-size:16px;line-height:19px}}
-@media(max-height:560px){#cx{padding:12px 0 8px;--h:max(40px,min(22.5vw,80px,calc((100cqh - 194px)/4)))}#cxb{margin:14px auto}#cxm{margin-bottom:14px}#cxa button{height:44px}}
-@media(prefers-reduced-motion:no-preference){
-.card.hop{animation:hop .3s ease-in}
-.wrong{animation:wrong var(--ms) linear}
-.card.mix{animation:mix 1s}
-#cxm i.lost{animation:lost .4s ease-in forwards}
-.lit{animation:lit .7s ease-out}
-.group.new{animation:grow .3s linear}
-.group.new>*{animation:mixin .5s}
-}
-@keyframes hop{50%{transform:translateY(-10px)}}
-/* --s is how far it shakes and --t how much it twists. Both grow with every mistake. */
-@keyframes wrong{12%,58%{transform:translateX(calc(var(--s)*-1)) rotate(calc(var(--t)*-1))}35%,81%{transform:translateX(var(--s)) rotate(var(--t))}}
-@keyframes mix{0%{color:transparent}}
-@keyframes mixin{0%{opacity:0}}
-@keyframes lost{25%{transform:scale(1.2)}75%{transform:scale(.4)}to{transform:scale(0)}}
 @keyframes grow{40%,70%{transform:scale(1.2)}}
 /* Tic-tac-toe */
 #tictactoe{container-type:size;color:#121212}
@@ -160,7 +108,7 @@ body:not(.on)>:is(header,footer){visibility:hidden}
 <body>
 <script>
 // Which day this is, and its game. Runs before the page is drawn. Days turn over at midnight where the player is.
-const DAYS={"start":"2026-12-16","games":["pattern","shapes","tictactoe","squiggle","sapling","wordle","blot","connections"]},pad=n=>String(n).padStart(2,'0');
+const DAYS={"start":"2026-12-16","games":["pattern","shapes","tictactoe","squiggle","sapling","wordle","blot"]},pad=n=>String(n).padStart(2,'0');
 const dayAt=i=>{const[y,m,d]=DAYS.start.split('-').map(Number);return new Date(y,m-1,d+i)};
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // The newest day that's out. Before the first day it's the first, and after the last one it stays on the last.
@@ -174,7 +122,7 @@ const wonDay=i=>{try{return localStorage.getItem(saves(i)+'won')==='1'}catch{ret
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
 document.body.classList.toggle('light',GAME!=='wordle');
 // Only the day's own game is loaded, and it starts loading right away.
-const FILE=({"pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=dbf7ba80","connections":"games/connections.js?v=701f003f"})[GAME];
+const FILE=({"pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=dbf7ba80"})[GAME];
 {const l=document.createElement('link');l.rel='preload';l.as='script';l.href=FILE;document.head.append(l)}
 </script>
 <header><h1><a href="./"><img src="favicon.png" alt="You Win" draggable="false"></a></h1><time></time><button type="button" id="again" aria-label="Refresh"><canvas aria-hidden="true"></canvas></button></header>
@@ -182,12 +130,6 @@ const FILE=({"pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v
 <main><div id="wrap"><div id="toasts" role="status"></div><div id="board" aria-label="Board"></div></div></main>
 <div id="keys" aria-label="Keyboard"></div>
 </div>
-<div id="connections" class="game" hidden><div id="cx">
-<p>Create four groups of four!</p>
-<div id="cxb"><div id="cxt" role="status"></div><div id="cxw" role="status"></div></div>
-<div id="cxm">Mistakes Remaining: <span></span></div>
-<div id="cxa"><button type="button">Shuffle</button><button type="button">Deselect All</button><button type="button">Submit</button></div>
-</div><div id="pile"></div></div>
 <div id="tictactoe" class="game" hidden><div id="tt">
 <div id="ttb"><svg viewBox="0 0 90 90" aria-hidden="true"><path class="grid" d="M30 1V89M60 1V89M1 30H89M1 60H89"/><g id="tti"></g></svg></div>
 <div id="ttr" role="status"></div>
@@ -539,10 +481,9 @@ const letter=(e,text,ink)=>Ink.render(e.querySelector('canvas'),{w:1060,h:240,k:
 // A board's settle() is how many ms its own winning animation still needs.
 const BEAT=650,RESULTS={
   wordle:{name:'Not Wordle'}, // its picture is the player's real guesses, from the board's face()
-  connections:{name:'Not Connections',face:'🟨🟨🟨🟨\n🟩🟩🟩🟩\n🟦🟦🟦🟦\n🟪🟪🟪🟪'},
   tictactoe:{name:'Not Tic-Tac-Toe',face:'❌⬜⬜\n⬜⭕⬜\n⬜⬜❌'},
   sapling:{name:'The Tree Game',face:'⬜🟩🟩🟩⬜\n🟩🟩🟩🟩🟩\n⬜🟩🟩🟩⬜\n⬜⬜🟫⬜⬜'},
-  shapes:{name:'The Shapes Game',face:'🟥 🟡 🟡 📐 🏁'},
+  shapes:{name:'The Shapes Game',face:'🟡 📐 🟡 🟥 🏁'},
   pattern:{name:'The Pattern Game',face:'\u2060\u2002\u2005🔵 ⭐\u2002\u2005\n💧 🔺 ➕\n\u2060\u2002\u2005🟦 🔷\u2002\u2005'}, // the short rows are indented; \u2060 is invisible and keeps apps from trimming the indent
   squiggle:{name:'The Squiggles Game',face:'🌀 ➿ 〰️\n⚡ ➰ 🌀'},
   blot:{name:'The Blot Game',face:'🔵 🔵 🔵 🔵\n🔵 🔵 🔵 🔵\n🔵 🔵 🔵 🔵'},

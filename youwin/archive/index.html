@@ -16,7 +16,7 @@ html{background:#f3f5f9}*{box-sizing:border-box;min-width:0}body{margin:0;min-he
 <footer><canvas aria-hidden="true"></canvas><div><button type="button">Archive</button><a href="https://www.domtads.net/games/">© 2026 domtads</a></div></footer>
 <script>
 // Which day this is, and its game. Runs before the page is drawn. Days turn over at midnight where the player is.
-const DAYS={"start":"2026-12-16","games":["pattern","shapes","tictactoe","squiggle","sapling","wordle","blot","connections"]},pad=n=>String(n).padStart(2,'0');
+const DAYS={"start":"2026-12-16","games":["pattern","shapes","tictactoe","squiggle","sapling","wordle","blot"]},pad=n=>String(n).padStart(2,'0');
 const dayAt=i=>{const[y,m,d]=DAYS.start.split('-').map(Number);return new Date(y,m-1,d+i)};
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // The newest day that's out. Before the first day it's the first, and after the last one it stays on the last.
@@ -215,7 +215,6 @@ html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;o
   const ART = {
     // Small squares get a thinner line, so they never run together. On the smallest phones they're also a little smaller.
     wordle: p => { const s = p.w > 3.4 ? 9.4 : 11.2; for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) p.rect(18.6 + x * 15.7 - s / 2, 10.1 + y * 15.7 - s / 2, s, s, { amp: .45, w: .6 }) },
-    connections: p => { const d = p.w > 3.4 ? .8 : 0; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) p.rect(4 + d + x * 24.3, 14 + d + y * 19, 19 - d * 2, 14 - d * 2, { amp: .4, w: .65 }) },
     tictactoe: p => { p.line(34, 4, 33, 96); p.line(66, 4, 67, 96); p.line(4, 34, 96, 33); p.line(4, 66, 96, 67); p.line(9, 9, 25, 25); p.line(25, 9, 9, 25); p.circle(50, 50, 9.5, 9.5, { see: 1 }); p.line(75, 75, 91, 91); p.line(91, 75, 75, 91) },
     sapling: p => { p.curve([[50, 94], [48, 62], [51, 34]]); p.line(6, 94, 94, 94);
       for (const [x, y, a, z] of [[51, 36, -1.57, 1.35], [49.5, 62, -.6, 1.5], [48.5, 54, -2.6, 1.4], [49.5, 79, -2.75, 1.1], [50, 82, -.35, 1]]) { const c = Math.cos(a) * z, s = Math.sin(a) * z; p.shape([[0, 0], [8, 6], [17, 5], [24, 0], [17, -5], [8, -6]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), { curve: 1, see: 1 }) } },
@@ -327,7 +326,7 @@ body>footer :focus-visible{outline:2px solid currentColor;outline-offset:-4px;bo
   new ResizeObserver(paint).observe(box);
   return { paint };
 })();
-const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "tictactoe": "Not Tic-Tac-Toe", "squiggle": "The Squiggles Game", "sapling": "The Tree Game", "wordle": "Not Wordle", "blot": "The Blot Game", "connections": "Not Connections"},FILES={"pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=dbf7ba80","connections":"games/connections.js?v=701f003f"};
+const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "tictactoe": "Not Tic-Tac-Toe", "squiggle": "The Squiggles Game", "sapling": "The Tree Game", "wordle": "Not Wordle", "blot": "The Blot Game"},FILES={"pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=dbf7ba80"};
 // The archive's own page. X goes back to the game the player came from, as they left it, or to today's game if they came from somewhere else.
 // So does picking the game they came from. Every other day is an ordinary link.
 const link=i=>i===newest()?'../':'../?day='+keyOf(dayAt(i));
