@@ -34,7 +34,7 @@ main{max-width:calc(1000px + 2 * max(5vw,16px));margin:auto;padding:24px max(5vw
 #act{max-width:460px;margin:14px auto 0}
 #act:empty{display:none}
 #irow{max-width:460px;margin:14px auto 0;display:flex;gap:8px;align-items:stretch}#irow:has(#wslot:empty){display:none}#wslot{flex:1;min-width:0}#play.fit #trans,#play.fit #hint{min-height:49.5px}#wi{line-height:25.5px;box-sizing:border-box;height:49.5px}body.arch #irow,body.editing #irow{display:none}
-#play{position:relative}#def{margin:0 0 12px;line-height:1.4}#def:empty{display:none}#play.fit #def{position:absolute;left:0;right:0;margin:0}#play.fit #drow,#play.fit .edp{position:absolute;left:0;margin:0}
+#play{position:relative}#def{margin:-14px 0 24px;line-height:1.4}#def:empty{display:none}#play.fit #def{position:absolute;left:0;right:0;margin:0}#play.fit #drow,#play.fit .edp{position:absolute;left:0;margin:0}
 #play h2#pt{font-size:22px;line-height:1.15;margin-top:-.22em}#bsec h2{line-height:1.15}
 .ib{width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;padding:9px}
 .ib svg{width:100%;height:100%}
@@ -570,14 +570,18 @@ $('esave').onclick=async()=>{const c=edOut();const m=$('emsg');
 let gvNew=false;
 const GAVEL='<svg class="gv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="gh"><path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3L11 9.999"/><path d="M15.973 4.027 9.997 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></g><path class="gb" d="M14.5 22.5h8"/></svg>';
 const gavelHTML=()=>{const h=gvNew;gvNew=false;return `<span class="gvw${h?' hit':''}" tabindex="0" aria-label="Made your case and won. Convinced the editor you were right.">${GAVEL}<span class="tip" role="tooltip">Made your case and won. Convinced the editor you were right.</span></span>`};
-const APMAX=3,APS=()=>{if(!S.appeals){S.appeals=S.appeal?[S.appeal]:[];delete S.appeal}return S.appeals};
-function argBtn(i){if(PR)return;const b=document.createElement('button');b.className='lk ab';b.textContent='File an appeal';b.onclick=()=>openArg(i);$('msg').appendChild(b)}
-function openArg(i,host){const a=$('arg'),m=(S.missed||[])[i];if(!m)return;(host||$('msg')).after(a);a.hidden=false;const done=APS().length>=APMAX,[x,y]=m.k.split('>');let claim='word';
+const APMAX=3,APS=()=>{if(!S.appeals){S.appeals=S.appeal?[S.appeal]:[];delete S.appeal}
+  // one appeal per word per board (Liav 2026-12-23): fold repeats of a word (any capitals, spaces or tap order) into one, keeping a ruled one
+  const aps=S.appeals,keep=[];for(const a of aps){const o=keep.find(b=>clean(b.w)===clean(a.w));if(!o)keep.push(a);else if((a.applied&&!o.applied)||(a.st!=='pending'&&o.st==='pending'))keep[keep.indexOf(o)]=a}
+  if(keep.length!==aps.length)S.appeals=keep;return S.appeals};
+const apFor=w=>APS().find(a=>clean(a.w)===clean(w)),missN=w=>(S.missed||[]).filter(m=>clean(m.w)===clean(w)).length||1;
+function argBtn(i){if(PR)return;const mm=(S.missed||[])[i];if(mm&&apFor(mm.w))return;const b=document.createElement('button');b.className='lk ab';b.textContent='File an appeal';b.onclick=()=>openArg(i);$('msg').appendChild(b)}
+function openArg(i,host){const a=$('arg'),m=(S.missed||[])[i];if(!m||apFor(m.w))return;(host||$('msg')).after(a);a.hidden=false;const done=APS().length>=APMAX,[x,y]=m.k.split('>');let claim='word';
   a.innerHTML=`<div class="ap"><span class="tt">${svg(x)}</span><span class="tt">${svg(y)}</span><b>${esc(m.w)}</b></div>${done?`<p class="am">You've already submitted ${APMAX} appeals for this board. Maybe go for a walk or make a cup of tea.</p>`:''}<div class="seg" role="radiogroup" aria-label="Your claim"><button type="button" role="radio" aria-checked="true" data-c="word"${done?' disabled':''}>Dictionary word</button><button type="button" role="radio" aria-checked="false" data-c="pmt"${done?' disabled':''}>Portmantoe</button></div><textarea id="at" maxlength="300" rows="3" placeholder="Make your case." aria-label="Your case"${done?' disabled':''}></textarea><div class="row">${done?'':'<button class="b p" id="asend" disabled>Send to the editor</button>'}<button class="b" id="acancel">${done?'Close':'Cancel'}</button></div>`;
   a.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{claim=b.dataset.c;a.querySelectorAll('.seg button').forEach(o=>o.setAttribute('aria-checked',String(o===b)))});
   $('acancel').onclick=closeArg;
   if(!done){$('at').oninput=()=>{$('asend').disabled=!$('at').value.trim()};$('at').focus();
-    $('asend').onclick=()=>{const ap={w:m.w,k:m.k,claim,text:$('at').value.trim().slice(0,300),st:'pending'};const sent=()=>{APS().push(ap);closeArg();say('Appeal submitted. The editor will review your case and quite probably disagree, at which point he will be right and you will be wrong. Should your appeal be approved, your results will be adjusted, and you shall be awarded a mark of recognition. Thank you for taking part in our beautiful legal system.');draw()};
+    $('asend').onclick=()=>{if(apFor(m.w)){closeArg();draw();return}const ap={w:m.w,k:m.k,claim,text:$('at').value.trim().slice(0,300),st:'pending'};const sent=()=>{if(!apFor(ap.w))APS().push(ap);closeArg();say('Appeal submitted. The editor will review your case and quite probably disagree, at which point he will be right and you will be wrong. Should your appeal be approved, your results will be adjusted, and you shall be awarded a mark of recognition. Thank you for taking part in our beautiful legal system.');draw()};
       if(!APL){sent();return}
       $('asend').disabled=true;$('acancel').disabled=true;$('asend').textContent='Sending…';
       fetch(`${LB}/appeal`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({board:CFG.board,device:DEV,word:ap.w,pair:ap.k,claim:ap.claim,text:ap.text})})
@@ -596,7 +600,7 @@ function argDraw(){const mr=$('mockr');if(mr){const has=!PR&&APS().length>0,p=ha
   const en=$('enote');if(en){const t=!PR&&(CFG.note||'').trim();en.innerHTML=t?`<h3>Editor's note</h3><p>${esc(t)}</p>`:''}
   const el=$('wmiss');if(!el)return;if($('arg').parentNode===$('win'))return;const ms=S.missed||[],aps=APS(),apOk=aps.some(a=>a.st==='allowed');
   if(PR||(!ms.length&&!S.miss)){el.innerHTML='';return}
-  el.innerHTML=`<p class="wl">Misses ${S.miss}${apOk?gavelHTML():''}</p>${ms.length?`<ul>${ms.map((m,i)=>{const ap=aps.find(a=>a.w===m.w&&a.k===m.k),mine=!!ap;return `<li>${mine&&ap.st==='allowed'?`<s>${esc(m.w)}</s>`:`<b>${esc(m.w)}</b>`}${mine?`<span class="ms">${ap.st==='pending'?'Appeal submitted':ap.st==='allowed'?'Allowed':'Not convinced'}</span>`:`<button class="lk" data-arg="${i}">File an appeal</button>`}</li>`}).join('')}</ul>`:''}`}
+  el.innerHTML=`<p class="wl">Misses ${S.miss}${apOk?gavelHTML():''}</p>${ms.length?`<ul>${ms.map((m,i)=>{if(ms.findIndex(x=>clean(x.w)===clean(m.w))!==i)return '';const ap=aps.find(a=>clean(a.w)===clean(m.w)),mine=!!ap;return `<li>${mine&&ap.st==='allowed'?`<s>${esc(m.w)}</s>`:`<b>${esc(m.w)}</b>`}${mine?`<span class="ms">${ap.st==='pending'?'Appeal submitted':ap.st==='allowed'?'Allowed':'Not convinced'}</span>`:`<button class="lk" data-arg="${i}">File an appeal</button>`}</li>`}).join('')}</ul>`:''}`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#wmiss [data-arg]');if(b)openArg(+b.dataset.arg,$('wmiss'))});
 window.claude?.hot?.snapshot?.(()=>PR?PR.real:S);
 // ---------- appeals: live (talks to the Worker; the prototype-only mock above stays unused here) ----------
@@ -608,14 +612,16 @@ function mergeAccepted(list){let ch=false;for(const a of list||[]){const w=a.wor
     else if(!(CFG.blends=CFG.blends||[]).some(b=>pk(b.k)===p&&clean(b.w)===w)){CFG.blends.push({w,k:a.pair});ch=true}}}
   if(ch)load(CFG);return ch}
 if(APL)try{mergeAccepted(JSON.parse(localStorage.getItem(AKEY)||'[]'))}catch(e){}
-function appealApply(list){if(PR||!S||!list)return;const aps=APS();
-  for(const mine of list){let ap=aps.find(a=>a.w===mine.word&&a.k===mine.pair);
+function appealApply(list){if(PR||!S||!list)return;
+  {const by=new Map();for(const r of list){const k=clean(r.word),o=by.get(k);if(!o||(r.status==='allowed'&&o.status!=='allowed'))by.set(k,r)}list=[...by.values()]}
+  const aps=APS();
+  for(const mine of list){let ap=aps.find(a=>clean(a.w)===clean(mine.word));
     if(!ap){aps.push({w:mine.word,k:mine.pair,claim:mine.claim,st:mine.status,as:mine.as,applied:mine.status==='allowed',told:true});continue}
     const was=ap.st;ap.st=mine.status;ap.as=mine.as;
-    if(mine.status==='allowed'&&!ap.applied){ap.applied=true;ap.dictAdded=false;S.miss=Math.max(0,S.miss-1);ap.missTaken=true;
+    if(mine.status==='allowed'&&!ap.applied){ap.applied=true;ap.dictAdded=false;ap.missTaken=Math.min(S.miss,missN(mine.word));S.miss-=ap.missTaken;
       if(mine.as==='dict'&&!S.bonus.includes(mine.word)){S.bonus.push(mine.word);(S.ord=S.ord||[]).push(mine.word);S.free++;ap.dictAdded=true}
       gvNew=true;ap.told=true;say(`The editor agreed: ${mine.word}.`,'good');$('msg').insertAdjacentHTML('beforeend',gavelHTML());gvNew=true}
-    else if(mine.status!=='allowed'&&ap.applied){ap.applied=false;if(ap.missTaken){S.miss++;ap.missTaken=false}
+    else if(mine.status!=='allowed'&&ap.applied){ap.applied=false;if(ap.missTaken){S.miss+=ap.missTaken===true?1:ap.missTaken;ap.missTaken=0}
       if(ap.dictAdded){const i=S.bonus.indexOf(mine.word);if(i>=0)S.bonus.splice(i,1);S.free=Math.max(0,S.free-1);ap.dictAdded=false}}
     if(mine.status==='denied'&&(!ap.told||was!=='denied')){ap.told=true;say(`The editor wasn't convinced: ${mine.word}.`)}}
   draw()}
