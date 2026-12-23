@@ -409,8 +409,11 @@ $('info').onclick=showRules;$('mclose').onclick=closeModal;
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!tutLock)closeModal()});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').hidden){if(!tutLock)closeModal()}else if(!document.body.classList.contains('editing')&&(sel.length||trShown!==null||trMode)){sel=[];trShown=null;trMode=false;draw()}});
 let seen=ARCH;try{if(!ARCH){seen=localStorage.getItem('pmt-welcome-2')==='1';localStorage.setItem('pmt-welcome-2','1')}}catch(e){}
-function showWelcome(){tutI=null;tutLock=true;const mb=$('mbody');mb.classList.remove('tutm');mb.style.minHeight='';mb.innerHTML=`<h2 style="margin-right:0">Welcome to Port Man Toe</h2><p>You're gonna want to play through the tutorial.</p><div class="row" style="margin-top:14px"><button class="b p" id="wplay">Play tutorial</button></div><button class="lk tquit" id="wquit">I am an insane person who thinks I do not need to read the instructions. I accept all responsibility for the confusion that I am about to experience by exiting this tutorial.</button>`;$('mclose').style.display='none';$('wplay').onclick=()=>{closeModal();startPractice()};$('wquit').onclick=closeModal;openModal();$('wplay').focus()}
-if(!seen)setTimeout(showWelcome,300);
+function showWelcome(){tutI=null;tutLock=true;const mb=$('mbody');mb.classList.remove('tutm');mb.style.minHeight='';mb.innerHTML=`<h2 style="margin-right:0">Welcome to Port Man Toe</h2><p>You're gonna want to play through the tutorial.</p><div class="row" style="margin-top:14px"><button class="b p" id="wplay">Play tutorial</button></div><button class="lk tquit" id="wquit">I am an insane person who thinks I do not need to read the instructions. I accept all responsibility for the confusion that I am about to experience by exiting this tutorial.</button>`;$('mclose').style.display='none';$('wplay').onclick=()=>{closeModal();startPractice()};$('wquit').onclick=()=>{closeModal();showPre()};openModal();$('wplay').focus()}
+// alpha and beta boards: a note on every visit, after the welcome or tutorial when that comes first
+let preN=!ARCH&&/^#[αβ]/.test(CFG.board);
+function showPre(){if(!preN)return;preN=false;tutI=null;const mb=$('mbody');mb.classList.remove('tutm');mb.style.minHeight='';mb.innerHTML='<p style="margin:0 40px 4px 0">Note: these boards do not always follow the version of the rules that were eventually finalized for Port Man Toe.</p>';openModal();const d=mb.parentNode;d.tabIndex=-1;d.style.outline='none';d.focus()}
+if(!seen)setTimeout(showWelcome,300);else if(preN)setTimeout(showPre,300);
 
 
 // ---------- practice board (end of tutorial) ----------
@@ -460,7 +463,7 @@ function coach(){const el=$('coach'),cx=$('cexit');cx.hidden=!PR||S.won;cx.oncli
   el.hidden=false;el.innerHTML=`<p>${t}</p>`;{const nv=[];if(vi>0)nv.push('<button class="b" id="cbk">Back</button>');if(rev||st.next)nv.push('<button class="b p" id="cnx">Next</button>');if(nv.length){el.insertAdjacentHTML('beforeend',`<div class="row">${nv.join('')}</div>`);if($('cbk'))$('cbk').onclick=()=>{PR.v=vi-1;sel=[];trMode=false;draw()};if($('cnx'))$('cnx').onclick=()=>{if(rev)PR.v=vi+1<PR.step?vi+1:null;else PR.go=true;draw()}}}if(!rev&&st.hl&&sel.length===2&&st.cue.every(n=>on.includes(n)))document.querySelectorAll('#act .chip').forEach(c=>{const h=st.hl[c.textContent];if(h){c.classList.add('hl');c.innerHTML=h}});pBrackets();if(document.fonts)document.fonts.ready.then(pBrackets)}
 function resetUI(){sel=[];trMode=false;trShown=null;say('');$('def').innerHTML=''}
 function startPractice(){if(ARCH){try{sessionStorage.setItem('pmt-tut','1')}catch(e){}location.hash=CUR.board.slice(1);return}if(!PR)PR={real:S};PR.step=0;PR.v=null;PR.go=false;load(PCFG);S=fresh();S.cv=-1;resetUI();draw();scrollTo({top:0})}
-function endPractice(){if(!PR)return;S=PR.real;PR=null;load(CFG);resetUI();draw();scrollTo({top:0})}
+function endPractice(){if(!PR)return;S=PR.real;PR=null;load(CFG);resetUI();draw();scrollTo({top:0});showPre()}
 
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(share());$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked: select the text above'}};
 
