@@ -238,7 +238,7 @@ function frame(now){
 }
 function refreshed(){
   if(s.won)return;
-  rake();if(s.dead){s={...fresh(),down:s.down};air=[];held=null;seen=0;left=1;save();return} // a new sapling grows among the old leaves
+  rake();if(s.dead){air.forEach(land);s={...fresh(),down:s.down};air=[];held=null;seen=0;left=1;save();return} // a new sapling grows among the old leaves
   seen=0;left=1;from={g:s.g,w:s.w,at:performance.now()};
   if(s.w<HEALTHY)s.g++;
   s.w=0;s.won=s.g===STAGES;save();

@@ -153,8 +153,8 @@ body.light{color-scheme:light;background:#fff;color:#121212}
 #lose{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(18,18,19,.78);color:#fff}
 @media(prefers-reduced-motion:no-preference){#lose{animation:lose .6s ease-out}}
 @keyframes lose{from{opacity:0}}
-/* Hidden until its own styles arrive with its script. */
-body>footer{visibility:hidden}
+/* The page shows all at once, when its game is ready. */
+body:not(.on)>:is(header,footer){visibility:hidden}
 </style>
 </head>
 <body>
@@ -169,8 +169,13 @@ const NOW=newest(),ASKED=DAYS.games.findIndex((_,i)=>keyOf(dayAt(i))===new URLSe
 const DAY=ASKED>=0&&ASKED<=NOW?ASKED:NOW,GAME=DAYS.games[DAY];
 // Each day keeps its own saves, so a win never carries over to another day, nor to another game if the order changes.
 const saves=i=>`you-win/${keyOf(dayAt(i))}/${DAYS.games[i]}/`;
+// The archive marks the days that have been won.
+const wonDay=i=>{try{return localStorage.getItem(saves(i)+'won')==='1'}catch{return false}};
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
 document.body.classList.toggle('light',GAME!=='wordle');
+// Only the day's own game is loaded, and it starts loading right away.
+const FILE=({"tictactoe":"games/tictactoe.js?v=fa729062","pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","wordle":"games/wordle.js?v=b1b2701a","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","connections":"games/connections.js?v=701f003f","blot":"games/blot.js?v=dbf7ba80"})[GAME];
+{const l=document.createElement('link');l.rel='preload';l.as='script';l.href=FILE;document.head.append(l)}
 </script>
 <header><h1><a href="./"><img src="favicon.png" alt="You Win" draggable="false"></a></h1><time></time><button type="button" id="again" aria-label="Refresh"><canvas aria-hidden="true"></canvas></button></header>
 <div id="wordle" class="game" hidden>
@@ -364,102 +369,7 @@ const Design = (() => {
 })();
 </script>
 <script>
-// The archive page: every past day as a hand-drawn sheet with its game. Loads before modal.js, so its keys come first.
-// Archive.open(days, pick) covers the game with it. days is newest first, [{date, game, name, won}]; pick(day) gets the one that was chosen.
-// The page itself scrolls, not a box on top of it: iPhone Safari cuts a fixed box off above its toolbar, and leaves a line of it behind.
-// A day that's been won is inked in. Every game needs a drawing in ART, on a field 100 by 100.
-const Archive = (() => {
-  const css = document.createElement('style');
-  css.textContent = `
-#archive{--ink:#00f;position:absolute;top:0;left:0;right:0;z-index:20;min-height:100vh;background:#f3f5f9;color:var(--ink);font:600 17px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;font-kerning:normal;color-scheme:light;outline:0}
-@media(color-gamut:p3){#archive{--ink:color(display-p3 0 0 1)}}
-html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;overflow:visible}
-.archiving :is(#share,#lose,.game,body>header,body>footer){visibility:hidden}
-#archive canvas{display:block;width:0;height:0;pointer-events:none}
-#archive button{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;cursor:pointer;text-align:left;touch-action:manipulation}
-#archive .head{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:24px 16px 46px}
-#archive h2{margin:0 0 0 -9px}#archive .x{width:44px;height:44px;margin-right:-8px}
-#archive .days{display:grid;align-items:start;grid-template-columns:repeat(4,1fr);gap:32px 20px;max-width:1040px;margin:0 auto;padding:0 16px 72px}
-#archive .day{display:block;min-width:0}
-#archive .sheet{display:block;position:relative;aspect-ratio:1;margin-bottom:10px}#archive .sheet canvas{position:absolute;left:-6px;top:-6px}
-#archive .name,#archive .date{display:block}#archive .date{margin-top:3px;font-size:13px;font-weight:500}
-@media(hover:hover){#archive .day:hover{opacity:.65}}
-#archive :focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
-@media(max-width:699px){#archive .head{padding-bottom:36px}#archive .days{grid-template-columns:1fr 1fr;gap:26px 16px}}
-@media(prefers-reduced-motion:no-preference){#archive{animation:share .25s}}`;
-  document.head.append(css);
-
-  // Four of The Blot Game's own one-piece blots, picked at random and turned the way they start: outlines from its cut(), 45 units across, x and y in turn.
-  const BLOTS = [[[21.9, -13.1, 22.4, -5.7, 21.9, -3.8, 21, -3, 6.7, -2.2, 3.6, 0, 2.4, 2.9, 2.9, 6.4, 5.7, 9.4, 8.6, 10.1, 20, 10.4, 20.9, 11.4, 20.7, 13.3, 17.4, 18.1, 13.3, 21.3, 8.6, 22.1, 1, 22.4, -3.8, 21.6, -10.5, 22.2, -14.3, 22.3, -16.6, 21, -21.2, 16.2, -22.4, 13.3, -21.5, 4.8, -22.3, -13.3, -20.5, -17.2, -16.2, -20.9, -13.3, -21.8, 0, -21.8, 1.4, -21, 4.5, -16.2, 6.7, -15, 20, -14.5]], [[-1.8, 21, -4.8, 21.5, -14.3, 21.4, -17.2, 20.5, -19.1, 18.3, -20, 15.7, -20.4, 6.7, -21.5, 1.9, -21, -3.8, -21.6, -13.3, -21, -16.7, -18.7, -20, -14.3, -21.6, 9.5, -22.2, 15.1, -21.9, 19.1, -18.1, 20.2, -16.2, 22.3, -1, 22.1, 8.6, 21.5, 9.5, 20.5, 9.5, 17.6, 4.8, 15.3, 2.9, 12.4, 2.3, 9.5, 3.1, 6.7, 6.4, 1.1, 18.1]], [[21.9, -15.1, 22.4, -11.4, 21.7, -4.8, 22.4, 0, 21.4, 4.8, 22.4, 9.5, 21.8, 14.3, 20.2, 17.2, 17.2, 19.7, 6.7, 22.5, -3.8, 21.8, -8.6, 22.4, -15.3, 21.7, -17.2, 21, -20, 18.1, -20.5, 17.2, -19.8, 16.2, -8.6, 15.8, -4.5, 14.3, -2.4, 10.5, -2.9, 6.9, -4.5, 4.8, -8.6, 3.2, -20, 3.1, -21.9, 1.4, -22.4, -7.6, -21.4, -14.3, -19.9, -18.1, -16.1, -20, -6.7, -20.3, -1, -22.3, 5.7, -21.5, 12.4, -22.5, 15.4, -21.9, 16.8, -21]], [[-21.9, 14.1, -22.4, 6.7, -22.1, 4.8, -21, 2.8, -18.3, 1, -4.7, -5.7, -2.4, -9.5, -2.3, -11.4, -3.4, -14.3, -11.4, -19.5, -11.7, -21, -5.7, -22, 12.4, -21.8, 17.4, -21, 19.1, -19.1, 20.8, -16.2, 22.4, -8.6, 21.5, -3.8, 21.9, 14.1, 21, 17, 18.7, 20, 17.2, 21, 9.5, 22.5, 2.9, 21.3, -7.6, 22.3, -18.1, 19.6, -21, 17.1]]];
-  const ART = {
-    // Small squares get a thinner line, so they never run together. On the smallest phones they're also a little smaller.
-    wordle: p => { const s = p.w > 3.4 ? 9.4 : 11.2; for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) p.rect(18.6 + x * 15.7 - s / 2, 10.1 + y * 15.7 - s / 2, s, s, { amp: .45, w: .6 }) },
-    connections: p => { const d = p.w > 3.4 ? .8 : 0; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) p.rect(4 + d + x * 24.3, 14 + d + y * 19, 19 - d * 2, 14 - d * 2, { amp: .4, w: .65 }) },
-    tictactoe: p => { p.line(34, 4, 33, 96); p.line(66, 4, 67, 96); p.line(4, 34, 96, 33); p.line(4, 66, 96, 67); p.line(9, 9, 25, 25); p.line(25, 9, 9, 25); p.circle(50, 50, 9.5, 9.5, { see: 1 }); p.line(75, 75, 91, 91); p.line(91, 75, 75, 91) },
-    sapling: p => { p.curve([[50, 94], [48, 62], [51, 34]]); p.line(6, 94, 94, 94);
-      for (const [x, y, a, z] of [[51, 36, -1.57, 1.35], [49.5, 62, -.6, 1.5], [48.5, 54, -2.6, 1.4], [49.5, 79, -2.75, 1.1], [50, 82, -.35, 1]]) { const c = Math.cos(a) * z, s = Math.sin(a) * z; p.shape([[0, 0], [8, 6], [17, 5], [24, 0], [17, -5], [8, -6]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), { curve: 1, see: 1 }) } },
-    pattern: p => { const c = p.circle(27, 30, 22, 22, { see: 1 }); p.clip(c, () => { for (let d = 35; d < 80; d += 11) p.line(d - 65, 65, d + 5, -5, { w: .7, amp: .3 }) }); const q = p.rect(55, 9, 38, 40, { see: 1 }); p.clip(q, () => { for (let x = 64; x < 95; x += 10) p.line(x, 5, x, 55, { w: .7, amp: .3 }); for (let y = 19; y < 50; y += 10) p.line(50, y, 98, y, { w: .7, amp: .3 }) }); const t = p.shape([[50, 55], [77, 95], [23, 95]], { see: 1 }); p.clip(t, () => { for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) p.circle(50 + (i - r / 2) * 10, 66 + r * 7.9, 1.2, 1.2, { see: 1, w: .7 }) }) },
-    squiggle: p => { p.curve(Array.from({ length: 28 }, (_, i) => [28 + i * .85 * Math.cos(i * .55), 30 + i * .85 * Math.sin(i * .55)])); p.line(60, 44, 66, 12, 74, 42, 82, 10, 92, 40); p.curve(Array.from({ length: 34 }, (_, i) => { const t = i / 33, a = t * 22; return [14 + t * 72 + 9 * Math.sin(a), 78 - 13 * Math.cos(a)] })) },
-    blot: p => BLOTS.forEach((b, i) => b.forEach(l => p.shape(Array.from({ length: l.length / 2 }, (_, k) => [24 + i % 2 * 52 + l[k * 2], 24 + (i >> 1) * 52 + l[k * 2 + 1]]), { see: 1, amp: 1 }))),
-    shapes: p => { p.rect(6, 53, 40, 40); p.circle(75, 73, 20, 20, { see: 1 }); p.shape([[50, 6], [73, 45], [27, 45]], { see: 1 }) },
-  };
-  // ARCHIVE on a field 140 units high: [width, kerning to the next letter, ...strokes]. A stroke starting with 1 is a curve.
-  const WORD = [
-    [94, -3, [0, [0, 140], [46, 0], [94, 140]], [0, [17, 94], [77, 93]]],
-    [86, -9, [0, [6, 0], [6, 140]], [1, [6, 2], [58, 6], [80, 38], [56, 72], [8, 76]], [0, [40, 76], [86, 140]]],
-    [94, -3, [1, [92, 24], [56, -2], [14, 28], [2, 72], [18, 118], [58, 142], [94, 118]]],
-    [92, 0, [0, [6, 0], [6, 140]], [0, [88, 0], [87, 140]], [0, [6, 70], [88, 68]]],
-    [12, -4, [0, [6, 0], [6, 140]]],
-    [96, -4, [0, [0, 0], [48, 142], [96, 0]]],
-    [84, 0, [0, [84, 2], [6, 0], [6, 140], [86, 138]], [0, [6, 68], [70, 66]]],
-  ];
-  function ink(cv, w, h, weight, draw) {
-    w = Math.ceil(w); h = Math.ceil(h); cv.style.width = w + 'px'; cv.style.height = h + 'px';
-    Ink.render(cv, { w, h, k: 1, draw }, { ground: { hex: 'transparent', plain: 1 }, ink: { hex: '#0000ff' }, ink2: null, weight, wobble: .5, bleed: .35, feather: 0, grain: 0, shift: 0 });
-  }
-  function title(cv, cap, weight) {
-    const z = cap / 140, gap = weight / z + 20, m = 8 + Math.ceil(weight * .7), wide = WORD.reduce((n, l) => n + l[0] + l[1] + gap, -gap);
-    ink(cv, wide * z + m * 2, cap + m * 2, weight, p => { let x = m;
-      for (const [w, kern, ...strokes] of WORD) { for (const [curve, ...q] of strokes) p.shape(q.map(([a, b]) => [x + a * z, m + b * z]), { open: 1, curve, amp: Math.min(1, cap / 65) }); x += (w + kern + gap) * z } });
-  }
-  function sheet(el, day, seed) { // blue with the drawing left in paper when won, an outline when not
-    const w = el.offsetWidth, z = (w - 10) * .72 / 100, m = (w - 100 * z) / 2;
-    ink(el.firstChild, w + 12, w + 12, 4, p => {
-      p.m.translate(6, 6); p.n = seed; const edge = p.rect(5, 5, w - 10, w - 10);
-      if (day.won) { p.fill(edge); p.erase = () => { }; p.m.globalCompositeOperation = 'destination-out' }
-      p.m.save(); p.m.translate(m, m); p.m.scale(z, z); p.w = (w < 200 ? 3.4 : 4) / z; ART[day.game]?.(p); p.m.restore(); p.m.globalCompositeOperation = 'source-over';
-    });
-  }
-
-  let box, list, back, width, seen;
-  function paint() {
-    width = box.clientWidth; const small = width < 600;
-    title(box.querySelector('h2 canvas'), small ? 34 : 46, small ? 5 : 6);
-    ink(box.querySelector('.x canvas'), 44, 44, 3.6, p => { p.line(14, 14, 30, 30); p.line(30, 14, 14, 30) });
-    seen?.disconnect(); // sheets are drawn as they come near the screen
-    seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { seen.unobserve(e.target); const i = [...box.querySelectorAll('.sheet')].indexOf(e.target); sheet(e.target, list[i], (list.length - i) * 40 + 1) } }, { root: document, rootMargin: '600px' });
-    box.querySelectorAll('.sheet').forEach(e => seen.observe(e));
-  }
-  function close() { if (!box) return; seen.disconnect(); box.remove(); box = null; scrollTo(0, 0); document.documentElement.classList.remove('archiving'); if (back?.isConnected) back.focus({ preventScroll: true }) }
-  function open(days, pick) {
-    close(); list = days; back = document.activeElement;
-    const say = (d, o) => d.toLocaleDateString('en-US', o);
-    box = document.createElement('section'); box.id = 'archive'; box.tabIndex = -1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Archive');
-    box.innerHTML = `<div class="head"><h2 aria-label="Archive"><canvas aria-hidden="true"></canvas></h2><button type="button" class="x" aria-label="Close"><canvas aria-hidden="true"></canvas></button></div><div class="days">${days.map(d => `<button type="button" class="day" aria-label="${say(d.date, { weekday: 'long', month: 'long', day: 'numeric' })}, ${d.name}${d.won ? ', won' : ''}"><span class="sheet"><canvas aria-hidden="true"></canvas></span><span class="name">${d.name}</span><span class="date">${say(d.date, { weekday: 'short', month: 'short', day: 'numeric' })}</span></button>`).join('')}</div>`;
-    document.body.append(box); document.documentElement.classList.add('archiving'); scrollTo(0, 0); paint(); box.focus({ preventScroll: true });
-    box.querySelector('.x').onclick = close;
-    box.querySelectorAll('.day').forEach((b, i) => b.onclick = () => { close(); pick(days[i]) });
-  }
-  addEventListener('resize', () => { if (box && box.clientWidth !== width) paint() });
-  addEventListener('keydown', e => { // keys belong to the archive while it's open
-    if (!box) return;
-    const inside = box.contains(document.activeElement);
-    if (e.key === 'Escape') { e.stopImmediatePropagation(); return close() }
-    if (inside) e.stopImmediatePropagation();
-    if (e.key === 'Tab' && inside) { const b = [...box.querySelectorAll('button')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + b.length) % b.length].focus() }
-  }, true);
-  return { open, close, get shown() { return !!box } };
-})();
+const Archive={shown:false,close(){}}; // the archive is another page here
 </script>
 <script>
 // The results modal, the same after every win. Share.open({name, face}) shows it, Share.close() takes it away.
@@ -656,6 +566,8 @@ function checkWon(){
   if(g.won?.())results=setTimeout(()=>{if(g.won())Share.open({date:from||undefined,face:g.face?.(),time:times[current],...RESULTS[current]})},BEAT+(calm?0:g.settle?.()||0));
 }
 
+const keepOpen=v=>{try{store.setItem('you-win-archiving',v)}catch{}}; // refreshing the page stays on the archive
+Footer.paint(); // it may have been drawn before there was an archive to link to
 let current,from=null; // from: the day being played, when it was picked in the archive. The copied results carry its date.
 
 // ---------- Title ----------
@@ -682,28 +594,31 @@ function drawAgain(){
 new MutationObserver(drawAgain).observe($('#lose'),{attributes:true,attributeFilter:['hidden']});
 addEventListener('resize',drawAgain);
 
+// Does what refreshing the page does for the game on screen, without leaving it: an unfinished board empties, a win stays, and the sapling has its turn.
+function again(){const g=GAMES[current];if(g.refresh)g.refresh();else if(!g.won())g.reset();checkLost();checkWon()}
+function spin(b,e){if(e.detail)b.blur();if(!calm)b.firstChild.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:450,easing:'ease-in-out'})}
+
 
 // ---------- The day's game ----------
-// The archive marks the days that have been won.
-const wonDay=i=>{try{return localStorage.getItem(saves(i)+'won')==='1'}catch{return false}};
 const check=checkWon;
 checkWon=()=>{check();if(GAMES[current].won?.())try{store.setItem('won','1')}catch{}};
-// Every day that's out, newest first, today included. On the first day there's nothing else to list, so there's no way into the archive.
-const out=[];for(let i=NOW;i>=0;i--)out.push(i);
+// The archive is a page of its own. On the first day there's nothing else to list, so there's no way into it.
+if(NOW>0)Share.onarchive=()=>{location.href='archive/'};
 const visit=i=>{location.href=i===newest()?location.pathname:'?day='+keyOf(dayAt(i))};
-if(NOW>0)Share.onarchive=()=>Archive.open(out.map(i=>({i,date:dayAt(i),game:DAYS.games[i],name:RESULTS[DAYS.games[i]].name,won:wonDay(i)})),day=>{if(day.i!==DAY)visit(day.i)});
 // The icon opens today's game.
 const home=()=>{if(DAY!==newest())visit(newest())};
-$('#again').addEventListener('click',()=>location.reload());
+// The refresh icon starts the game over in place. Only a page left open since another day has to load the new one.
+$('#again').addEventListener('click',e=>{if(ASKED<0&&newest()!==NOW)return location.reload();spin(e.currentTarget,e);again()});
+// Coming back from the archive brings the page back as it was left. The time away doesn't count.
+addEventListener('pageshow',e=>{if(e.persisted){since=performance.now();clock()}});
 from=dayAt(DAY);drawDate();$('time').classList.toggle('dark',GAME==='wordle');
 Footer.paint(); // the footer may have drawn itself before there was an archive to link to
 {const open=Share.open;Share.open=(result,...rest)=>open({...result,date:dayAt(DAY)},...rest)}
 // A page left open overnight moves on to the new day when the player comes back to it.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ASKED<0&&newest()!==NOW)location.reload()});
-const start=()=>{current=GAME;$('#'+GAME).hidden=false;dress();GAMES[GAME].show?.(true);checkLost();checkWon()};
+const start=()=>{current=GAME;$('#'+GAME).hidden=false;dress();GAMES[GAME].show?.(true);document.body.classList.add('on');checkLost();checkWon()};
 
-// Only the day's own game is loaded.
-{const s=document.createElement('script');s.src=({"tictactoe":"games/tictactoe.js?v=fa729062","pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","wordle":"games/wordle.js?v=b1b2701a","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=7b2a8130","connections":"games/connections.js?v=701f003f","blot":"games/blot.js?v=dbf7ba80"})[GAME];s.onload=start;document.body.append(s)}
+{const s=document.createElement('script');s.src=FILE;s.onload=start;document.body.append(s)}
 </script>
 </body>
 </html>
