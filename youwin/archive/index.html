@@ -8,10 +8,12 @@
 <link rel="icon" href="../favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
-html{background:#f3f5f9}*{box-sizing:border-box;min-width:0}body{margin:0;-webkit-tap-highlight-color:transparent}
+html{background:#f3f5f9}*{box-sizing:border-box;min-width:0}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}body>#archive{position:relative;flex:1 0 auto;min-height:0}body:not(.on)>footer{visibility:hidden}
 </style>
 </head>
 <body>
+<footer><canvas aria-hidden="true"></canvas><div><button type="button">Archive</button><a href="https://www.domtads.net/games/">© 2026 domtads</a></div></footer>
 <script>
 // Which day this is, and its game. Runs before the page is drawn. Days turn over at midnight where the player is.
 const DAYS={"start":"2026-12-16","games":["tictactoe","pattern","shapes","wordle","squiggle","sapling","connections","blot"]},pad=n=>String(n).padStart(2,'0');
@@ -193,7 +195,7 @@ const Archive = (() => {
 #archive{--ink:#00f;position:absolute;top:0;left:0;right:0;z-index:20;min-height:100vh;background:#f3f5f9;color:var(--ink);font:600 17px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;font-kerning:normal;color-scheme:light;outline:0}
 @media(color-gamut:p3){#archive{--ink:color(display-p3 0 0 1)}}
 html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;overflow:visible}
-.archiving :is(#share,#lose,.game,body>header,body>footer){visibility:hidden}
+.archiving :is(#share,#lose,.game,body>header){visibility:hidden}
 #archive canvas{display:block;width:0;height:0;pointer-events:none}
 #archive :is(button,a){font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;cursor:pointer;text-align:left;text-decoration:none;touch-action:manipulation}
 #archive .head{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:24px 16px 46px}
@@ -265,7 +267,7 @@ html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;o
     const say = (d, o) => d.toLocaleDateString('en-US', o);
     box = document.createElement('section'); box.id = 'archive'; const tag = page ? 'a' : 'button', to = h => page ? `a href="${h}"` : 'button type="button"';
     box.innerHTML = `<div class="head"><h2 aria-label="Archive"><canvas aria-hidden="true"></canvas></h2><${to(out)} class="x" aria-label="Close"><canvas aria-hidden="true"></canvas></${tag}></div><div class="days">${days.map(d => `<${to(d.href)} class="day" aria-label="${say(d.date, { weekday: 'long', month: 'long', day: 'numeric' })}, ${d.name}${d.won ? ', won' : ''}"><span class="sheet"><canvas aria-hidden="true"></canvas></span><span class="name">${d.name}</span><span class="date">${say(d.date, { weekday: 'short', month: 'short', day: 'numeric' })}</span></${tag}>`).join('')}</div>`;
-    document.body.append(box); document.documentElement.classList.add('archiving'); paint();
+    document.body[page ? 'prepend' : 'append'](box); document.documentElement.classList.add('archiving'); paint(); // as a page, it comes before the footer
   }
   function open(days, pick, closed) {
     close(); back = document.activeElement; done = closed; build(days);
@@ -287,6 +289,44 @@ html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;o
   return { open, close, page(days, out) { page = true; box?.remove(); build(days, out) }, get shown() { return !!box } };
 })();
 
+const Share={}; // no way to the archive from the archive
+// The footer: the archive and the way back to the other games, on a solid blue band with a hand-drawn top edge.
+// iPhone Safari's floating toolbar shows what's under it, below the page's own box, and only real content gets painted there. So a block of the
+// same blue hangs off the footer, past the end of the page. body hides its overflow, so that part can't be scrolled to.
+// Safari also fills that strip with the background of any fixed box touching the bottom, so the results modal and "You lose" have none of their own
+// here: the veil behind them is part of the page and covers the strip too. The prototype bar and the design panel stay above it.
+// Footer.paint() draws it. Without Share.onarchive (the first day) there's no archive link.
+const Footer = (() => {
+  const css = document.createElement('style');
+  css.textContent = `
+body>footer{visibility:visible;flex:none;margin-top:auto;position:relative;width:100%;height:48px;color:#f3f5f9;font:600 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif}
+body>footer canvas{position:absolute;left:0;top:0;pointer-events:none}
+body>footer{box-shadow:0 160px #00f}@media(color-gamut:p3){body>footer{box-shadow:0 160px color(display-p3 0 0 1)}}
+#share,#lose{background:none}
+body::before{position:absolute;inset:0 0 -160px;z-index:20;pointer-events:none}
+body:has(>#lose:not([hidden]))::before{content:'';background:rgba(18,18,19,.78)}
+body:has(>#share)::before{content:'';background:rgb(243 245 249/.92)}
+@media(prefers-reduced-motion:no-preference){body:has(>#lose:not([hidden]))::before{animation:lose .6s ease-out}body:has(>#share:not([style*=animation]))::before{animation:share .25s}}
+html.archiving body::before{content:none}
+body>footer>div{position:relative;display:flex;justify-content:space-between;align-items:stretch;height:100%;max-width:1040px;margin:auto;padding:0 16px}
+body>footer :is(a,button){display:flex;align-items:center;color:inherit;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+body>footer button[hidden]+a{margin:auto}
+@media(hover:hover){body>footer :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}}
+body>footer :focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:4px}
+@media(max-height:560px){body>footer{height:36px}}
+`;
+  document.head.append(css);
+  const box = document.querySelector('body>footer'), cv = box.querySelector('canvas'), archive = box.querySelector('button');
+  function paint() {
+    archive.hidden = !Share.onarchive;
+    const w = box.clientWidth, h = box.clientHeight; if (!w) return;
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    Ink.render(cv, { w, h, k: 1, draw: p => p.fill(p.rect(-12, 6, w + 24, h + 20)) }, { ground: { hex: 'transparent', plain: 1 }, ink: { hex: '#0000ff' }, ink2: null, weight: 3.6, wobble: .5, bleed: .35, feather: 0, grain: 0, shift: 0 });
+  }
+  archive.onclick = () => Share.onarchive?.();
+  new ResizeObserver(paint).observe(box);
+  return { paint };
+})();
 const NAMES={"tictactoe": "Not Tic-Tac-Toe", "pattern": "The Pattern Game", "shapes": "The Shapes Game", "wordle": "Not Wordle", "squiggle": "The Squiggles Game", "sapling": "The Tree Game", "connections": "Not Connections", "blot": "The Blot Game"},FILES={"tictactoe":"games/tictactoe.js?v=fa729062","pattern":"games/pattern.js?v=818f3cf3","shapes":"games/shapes.js?v=a91d6115","wordle":"games/wordle.js?v=b1b2701a","squiggle":"games/squiggle.js?v=e26132ba","sapling":"games/sapling.js?v=282d8ba1","connections":"games/connections.js?v=701f003f","blot":"games/blot.js?v=dbf7ba80"};
 // The archive's own page. X goes back to the game the player came from, as they left it, or to today's game if they came from somewhere else.
 // So does picking the game they came from. Every other day is an ordinary link.
@@ -308,7 +348,7 @@ function render(){ // again when the player comes back to it with another win, o
     for(const type of['pointerenter','touchstart'])a.addEventListener(type,()=>{const l=document.createElement('link');l.rel='prefetch';l.href='../'+FILES[days[k].game];document.head.append(l)},{once:true,passive:true});
   });
 }
-render();
+render();document.body.classList.add('on');
 addEventListener('pageshow',e=>{if(e.persisted)render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 </script>
