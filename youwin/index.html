@@ -15,9 +15,15 @@ body{margin:0;background:#121213;color:#fff;font-family:"Helvetica Neue",Helveti
 button{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;touch-action:manipulation;cursor:default}
 header{flex:none;position:relative;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
 h1{margin:0}
+h1 a{display:block;-webkit-user-drag:none}h1 a:focus-visible{outline:3px solid #85c0f9;outline-offset:3px}
 h1 img{display:block;width:30px;height:30px}
-/* Wherever no game reaches the corners, the icon is bigger and the game gets the full height. */
-@media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){header{height:0!important;pointer-events:none}h1 img{position:absolute;z-index:1;top:10px;left:10px;width:72px;height:72px}}
+time{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:16px;font-weight:600;color:#00f}
+@media(color-gamut:p3){time{color:color(display-p3 0 0 1)}}time.dark{color:#f3f5f9}
+/* Wherever no game reaches the corners, the icon is bigger and only the date is above the game. */
+@media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){header{height:40px!important;pointer-events:none}h1 a{position:absolute;z-index:1;top:10px;left:10px;pointer-events:auto}h1 img{width:72px;height:72px}}
+/* Both corners stay usable over "You lose". */
+body:has(>#lose:not([hidden])) h1 a{position:relative;z-index:21}
+@media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){body:has(>#lose:not([hidden])) h1 a{position:absolute}}
 main{flex:1;display:grid;place-items:center;min-height:0;padding:10px;container-type:size}
 #wrap{position:relative}
 #board{--t:min(62px,calc((100cqw - 20px)/5),calc((100cqh - 25px)/6));display:grid;grid-template-columns:repeat(5,var(--t));gap:5px}
@@ -144,7 +150,6 @@ body.light{color-scheme:light;background:#fff;color:#121212}
 #lose{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(18,18,19,.78);color:#fff}
 @media(prefers-reduced-motion:no-preference){#lose{animation:lose .6s ease-out}}
 @keyframes lose{from{opacity:0}}
-@media(max-width:699px){header{justify-content:center}}
 /* Hidden until its own styles arrive with its script. */
 body>footer{visibility:hidden}
 </style>
@@ -164,7 +169,7 @@ const saves=i=>`you-win/${keyOf(dayAt(i))}/${DAYS.games[i]}/`;
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
 document.body.classList.toggle('light',GAME!=='wordle');
 </script>
-<header><h1><img src="favicon.png" alt="You Win"></h1></header>
+<header><h1><a href="./"><img src="favicon.png" alt="You Win" draggable="false"></a></h1><time></time></header>
 <div id="wordle" class="game" hidden>
 <main><div id="wrap"><div id="toasts" role="status"></div><div id="board" aria-label="Board"></div></div></main>
 <div id="keys" aria-label="Keyboard"></div>
@@ -651,9 +656,13 @@ function checkWon(){
 let current,from=null; // from: the day being played, when it was picked in the archive. The copied results carry its date.
 
 // ---------- Title ----------
-// The title is the icon, the same on every background.
+// The title is the icon, the same on every background. It opens today's game, and does nothing if that's the one on screen.
+$('h1 a').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();home()});
+// The day being played, written the way the copied results write it.
+const drawDate=()=>{$('time').textContent=(from||new Date()).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
 function dress(){ // an original level's background comes from its design
   const g=GAMES[current].design?.style.ground;document.body.style.background=g?g.hex:'';
+  $('time').classList.toggle('dark',g?!!g.dark:current==='wordle');drawDate();
 }
 
 // ---------- The day's game ----------
@@ -665,6 +674,9 @@ checkWon=()=>{check();if(GAMES[current].won?.())try{store.setItem('won','1')}cat
 const out=[];for(let i=NOW;i>=0;i--)out.push(i);
 const visit=i=>{location.href=i===newest()?location.pathname:'?day='+keyOf(dayAt(i))};
 if(NOW>0)Share.onarchive=()=>Archive.open(out.map(i=>({i,date:dayAt(i),game:DAYS.games[i],name:RESULTS[DAYS.games[i]].name,won:wonDay(i)})),day=>{if(day.i!==DAY)visit(day.i)});
+// The icon opens today's game.
+const home=()=>{if(DAY!==newest())visit(newest())};
+from=dayAt(DAY);drawDate();$('time').classList.toggle('dark',GAME==='wordle');
 Footer.paint(); // the footer may have drawn itself before there was an archive to link to
 {const open=Share.open;Share.open=(result,...rest)=>open({...result,date:dayAt(DAY)},...rest)}
 // A page left open overnight moves on to the new day when the player comes back to it.
