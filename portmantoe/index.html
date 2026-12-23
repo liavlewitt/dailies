@@ -363,10 +363,8 @@ function guess(raw){
   const t=TARGETS.find(t=>pk(t.k)===p&&(t.w===w||t.alt.includes(w)));
   if(t){if(S.found.includes(t.k))say(`Already found: ${TW(t)}.`);else{S.found.push(t.k);(S.typed=S.typed||{})[t.k]=w;shine={icons:t.k.split('>'),k:t.k,start:Date.now(),until:Date.now()+1300};flyK=t.k;setTimeout(()=>{if(Date.now()>=shine.until)draw()},1350);queueMicrotask(()=>fly(t));
       if(S.found.length===N)S.won=true;if(t.d){say('');$('def').innerHTML=`<b>${esc(TW(t))}</b>: ${esc(DF(t))}`;fitSlots()}else say(S.won?`${TW(t)}. Board solved.`:`${TW(t)}. ${N-S.found.length} to go.`,'good')}sel=[];draw();return}
-  const nm=TARGETS.find(t=>pk(t.k)===p&&(t.near||[]).map(x=>x.replace(/[^a-z]/g,'')).includes(w));
-  if(nm){say(S.found.includes(nm.k)?'Nice one, but not on today\'s list.':'Right pair, the title wants a different word.');tie();return}
-  const rm=TARGETS.find(t=>pk(t.k)===p&&(t.nr||[]).map(x=>x.replace(/[^a-z]/g,'')).includes(w));
-  if(rm){say(S.found.includes(rm.k)?'Nice one, but not on today\'s list.':'Right pair, but each icon keeps one reading in all of today\'s Portmantoes.');tie();return}
+  const nm=TARGETS.find(t=>pk(t.k)===p&&[...(t.near||[]),...(t.nr||[])].map(x=>x.replace(/[^a-z]/g,'')).includes(w));
+  if(nm){say(S.found.includes(nm.k)?'Nice one, but not on today\'s list.':'Right pair, wrong words.');tie();return}
   {const pw=BALT[p+':'+w]||w;if((BLENDS[p]||[]).includes(pw)){S.poor=S.poor||[];if(S.poor.includes(pw))say('Already in your Poormantoes.');else{S.poor.push(pw);(S.ord=S.ord||[]).push(pw);S.free++;say('');flyP=pw;const ab=sel.slice();queueMicrotask(()=>flyBonus(pw,ab,'poor'))}sel=[];draw();return}}
   const near=TARGETS.find(t=>pk(t.k)===p&&!S.found.includes(t.k)&&[t.w,...t.alt].some(x=>lev1(x,w)));
   if(near){say('So close. One letter off.','bad');tie();return}
