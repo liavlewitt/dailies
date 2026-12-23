@@ -537,7 +537,7 @@ const checkLost=()=>{const e=$('#lose'),was=e.hidden;e.hidden=!GAMES[current].lo
 const letter=(e,text,ink)=>Ink.render(e.querySelector('canvas'),{w:1060,h:240,k:1,draw:p=>p.write(text,530,50,1)},{ink:{hex:ink},weight:22,wobble:.5,bleed:.35,feather:0,grain:0});
 // The results modal opens a beat after a win, and again when a won board is opened or refreshed. Every board calls checkWon() when it's won.
 // A board's settle() is how many ms its own winning animation still needs.
-const BEAT=1000,RESULTS={
+const BEAT=650,RESULTS={
   wordle:{name:'Not Wordle'}, // its picture is the player's real guesses, from the board's face()
   connections:{name:'Not Connections',face:'🟨🟨🟨🟨\n🟩🟩🟩🟩\n🟦🟦🟦🟦\n🟪🟪🟪🟪'},
   tictactoe:{name:'Not Tic-Tac-Toe',face:'❌⬜⬜\n⬜⭕⬜\n⬜⬜❌'},
@@ -547,13 +547,13 @@ const BEAT=1000,RESULTS={
   squiggle:{name:'The Squiggles Game',face:'🌀 ➿ 〰️\n⚡ ➰ 🌀'},
   blot:{name:'The Blot Game',face:'🔵 🔵 🔵 🔵\n🔵 🔵 🔵 🔵\n🔵 🔵 🔵 🔵'},
 };
-// How long each game takes to win: time with the game on screen, carried on through refreshes and losses. Only the results show it.
+// How long each game takes to win: time with the game on screen, carried on through refreshes and losses. Only the results show it, unless a game shows it too. A game can also stop it.
 const TIMES='you-win-times';let times={},timing=null,since=0;
 try{times=JSON.parse(store.getItem(TIMES))||{}}catch{}
 function clock(){
   const now=performance.now();
   if(timing)times[timing]=(times[timing]||0)+Math.min(5000,now-since); // a computer that slept doesn't count
-  since=now;timing=current&&!document.hidden&&!Archive.shown&&!GAMES[current].won?.()?current:null;
+  since=now;timing=current&&!document.hidden&&!Archive.shown&&!GAMES[current].won?.()&&!GAMES[current].stopped?.()?current:null;
   try{store.setItem(TIMES,JSON.stringify(times))}catch{}
 }
 setInterval(clock,1000);
