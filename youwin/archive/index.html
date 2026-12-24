@@ -343,7 +343,7 @@ body>footer :focus-visible{outline:2px solid currentColor;outline-offset:-4px;bo
   new ResizeObserver(paint).observe(box);
   return { paint };
 })();
-const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "tictactoe": "Not Tic-Tac-Toe", "squiggle": "The Squiggles Game", "sapling": "The Tree Game", "wordle": "Not Wordle", "blot": "The Blot Game"},FILES={"pattern":"games/pattern.js?v=790436a3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=32e6eeb9","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=1980ff6f"};
+const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "tictactoe": "Not Tic-Tac-Toe", "squiggle": "The Scribbles Game", "sapling": "The Tree Game", "wordle": "Not Wordle", "blot": "The Blot Game"},FILES={"pattern":"games/pattern.js?v=ea3b053b","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=822d64e2","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=f96342dd"};
 // The archive's own page. X goes back to the game the player came from, as they left it, or to today's game if they came from somewhere else.
 // So does picking the game they came from. Every other day is an ordinary link.
 const link=i=>i===newest()?'../':'../?day='+keyOf(dayAt(i));

@@ -1,4 +1,4 @@
-// Three original levels that are only ever tapped: The Pattern Game, The Squiggles Game and The Blot Game.
+// Three original levels that are only ever tapped: The Pattern Game, The Scribbles Game and The Blot Game.
 // What they share comes first. Each level gives it a field to draw on, a drawing, and what a tap does.
 // page: box (the level), tools (the row under the prototype bar), calm, active(), dress(), won() (tells the page something changed).
 function TapLevel(page, level) {
@@ -95,7 +95,7 @@ function PatternGame(page) {
   });
 }
 
-// ---- The Squiggles Game: every squiggle changes by itself, all at the same speed but out of step. A tap changes one right away and restarts its clock.
+// ---- The Scribbles Game: every squiggle changes by itself, all at the same speed but out of step. A tap changes one right away and restarts its clock.
 // Squiggles that change at the same moment as another one are drawn thicker, and thicker again for each one that joins. It's won when they all do.
 function SquiggleGame(page) {
   const THICK = [1, 2, 2.25, 2.5, 2.75, 3]; // line thickness by how many squiggles are in step: 1, 2, 3... The first match has to be obvious
@@ -119,7 +119,7 @@ function SquiggleGame(page) {
     raf = requestAnimationFrame(() => tick(g));
   }
   return TapLevel(page, {
-    id: 'squiggle', name: 'The Squiggles Game', count: N, settle: 1400, look: { weight: 7 }, field: r => r < .95 ? { w: 1200, h: 760 } : portrait(r, .95, 1.3),
+    id: 'squiggle', name: 'The Scribbles Game', count: N, settle: 1400, look: { weight: 7 }, field: r => r < .95 ? { w: 1200, h: 760 } : portrait(r, .95, 1.3),
     place: (i, f) => [...spots(f)[i], SIZE * 1.15], hit: (x, y, f) => near(spots(f), x, y, SIZE * 1.5),
     start: won => ({ t: 0, k: ORDER.map(() => 0), due: LATE.map(d => won ? BEAT : d + 300) }),
     enter(g) { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(() => tick(g)) }, leave() { cancelAnimationFrame(raf) },

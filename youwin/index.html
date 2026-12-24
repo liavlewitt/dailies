@@ -122,7 +122,7 @@ const wonDay=i=>{try{return localStorage.getItem(saves(i)+'won')==='1'}catch{ret
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
 document.body.classList.toggle('light',GAME!=='wordle');
 // Only the day's own game is loaded, and it starts loading right away.
-const FILE=({"pattern":"games/pattern.js?v=790436a3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=32e6eeb9","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=1980ff6f"})[GAME];
+const FILE=({"pattern":"games/pattern.js?v=ea3b053b","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=822d64e2","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=f96342dd"})[GAME];
 {const l=document.createElement('link');l.rel='preload';l.as='script';l.href=FILE;document.head.append(l)}
 </script>
 <header><h1><a href="./"><img src="favicon.png" alt="You Win" draggable="false"></a></h1><time></time><button type="button" id="again" aria-label="Refresh"><canvas aria-hidden="true"></canvas></button></header>
@@ -137,7 +137,7 @@ const FILE=({"pattern":"games/pattern.js?v=790436a3","shapes":"games/shapes.js?v
 <div id="sapling" class="game" hidden><canvas role="img" aria-label="A sapling growing out of the ground"></canvas></div>
 <div id="shapes" class="game" hidden><canvas role="img" aria-label="A walled floor with a square, dots and triangles on it"></canvas></div>
 <div id="pattern" class="game tapped" hidden><canvas role="img" aria-label="Seven shapes, each filled with a pattern"></canvas></div>
-<div id="squiggle" class="game tapped" hidden><canvas role="img" aria-label="Six squiggles that keep changing"></canvas></div>
+<div id="squiggle" class="game tapped" hidden><canvas role="img" aria-label="Six scribbles that keep changing"></canvas></div>
 <div id="blot" class="game tapped" hidden><canvas role="img" aria-label="Three rows of blots"></canvas></div>
 <footer><canvas aria-hidden="true"></canvas><div><button type="button">Archive</button><a href="https://www.domtads.net/games/">© 2026 domtads</a></div></footer>
 <div id="lose" role="status" hidden><canvas aria-hidden="true"></canvas><span>You lose</span></div>
@@ -486,7 +486,7 @@ const BEAT=650,RESULTS={
   sapling:{name:'The Tree Game',face:'⬜🟩🟩🟩⬜\n🟩🟩🟩🟩🟩\n⬜🟩🟩🟩⬜\n⬜⬜🟫⬜⬜'},
   shapes:{name:'The Shapes Game',face:'🟡 📐 🟡 🟥 🏁'},
   pattern:{name:'The Pattern Game',face:'\u2060\u2002\u2005🔵 ⭐\u2002\u2005\n💧 🔺 ➕\n\u2060\u2002\u2005🟦 🔷\u2002\u2005'}, // the short rows are indented; \u2060 is invisible and keeps apps from trimming the indent
-  squiggle:{name:'The Squiggles Game',face:'🌀 ➿ 〰️\n⚡ ➰ 🌀'},
+  squiggle:{name:'The Scribbles Game',face:'🌀 ➿ 〰️\n⚡ ➰ 🌀'},
   blot:{name:'The Blot Game',face:'🔵 🔵 🔵 🔵\n🔵 🔵 🔵 🔵\n🔵 🔵 🔵 🔵'},
 };
 // How long each game takes to win: time with the game on screen, carried on through refreshes and losses. Only the results show it, unless a game shows it too. A game can also stop it.
