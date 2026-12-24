@@ -13,15 +13,16 @@
 html,body{height:100%}
 body{margin:0;background:#121213;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;touch-action:manipulation;cursor:default}
+/* The header is only what's in it. Games show behind it. */
 header{flex:none;position:relative;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
 h1{margin:0}
-h1 a{display:block;-webkit-user-drag:none}h1 a:focus-visible{outline:3px solid #85c0f9;outline-offset:3px}
+h1 a{display:block;position:relative;z-index:2;-webkit-user-drag:none}h1 a:focus-visible{outline:3px solid #85c0f9;outline-offset:3px}
 h1 img{display:block;width:30px;height:30px}
-time{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:20px;white-space:nowrap;font-size:16px;font-weight:600;color:#00f}
+time{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:20px;white-space:nowrap;font-size:16px;font-weight:600;color:#00f;z-index:1}
 @media(color-gamut:p3){time{color:color(display-p3 0 0 1)}}time.dark{color:#f3f5f9}
 /* Wherever no game reaches the corners, the icon is bigger. --size is the icon's; the date and the refresh icon share its middle. */
 #again{width:50px;height:50px;margin-right:-10px;display:grid;place-items:center;cursor:pointer;z-index:1}#again canvas{display:block;width:25px;height:25px}
-@media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){header{--size:72px;--mid:calc(10px + var(--size)/2);height:calc(var(--mid) + 18px)!important;pointer-events:none}h1 a{position:absolute;z-index:1;top:10px;left:10px;pointer-events:auto}h1 img{width:var(--size);height:var(--size)}time{top:var(--mid)}#again{position:absolute;top:calc(var(--mid) - 32px);right:2px;margin:0;width:64px;height:64px;pointer-events:auto}#again canvas{width:32px;height:32px}}
+@media(min-width:1000px),(min-width:850px) and (min-aspect-ratio:3/2){header{--size:72px;--mid:calc(10px + var(--size)/2);height:calc(var(--mid) + 18px)!important;pointer-events:none}h1 a{position:absolute;z-index:2;top:10px;left:10px;pointer-events:auto}h1 img{width:var(--size);height:var(--size)}time{top:var(--mid)}#again{position:absolute;top:calc(var(--mid) - 32px);right:2px;margin:0;width:64px;height:64px;pointer-events:auto}#again canvas{width:32px;height:32px}}
 @media(min-width:850px) and (min-aspect-ratio:3/2) and (max-height:560px){header{--size:44px}}
 /* Both corners stay usable over "You lose". */
 body:has(>#lose:not([hidden])) h1 a{position:relative;z-index:21}
@@ -87,7 +88,7 @@ body.light{color-scheme:light;background:#fff;color:#121212}
 }
 @keyframes ink{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
 /* Sapling */
-#sapling{position:relative;overflow:hidden}
+#sapling{position:relative}
 #sapling canvas{position:absolute;inset:0;width:100%;height:100%}
 #lose canvas{width:300px;height:68px}
 #lose span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -122,7 +123,7 @@ const wonDay=i=>{try{return localStorage.getItem(saves(i)+'won')==='1'}catch{ret
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
 document.body.classList.toggle('light',GAME!=='wordle');
 // Only the day's own game is loaded, and it starts loading right away.
-const FILE=({"pattern":"games/pattern.js?v=790436a3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=32e6eeb9","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=1980ff6f"})[GAME];
+const FILE=({"pattern":"games/pattern.js?v=ea3b053b","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=822d64e2","sapling":"games/sapling.js?v=9e6d26f2","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=f96342dd"})[GAME];
 {const l=document.createElement('link');l.rel='preload';l.as='script';l.href=FILE;document.head.append(l)}
 </script>
 <header><h1><a href="./"><img src="favicon.png" alt="You Win" draggable="false"></a></h1><time></time><button type="button" id="again" aria-label="Refresh"><canvas aria-hidden="true"></canvas></button></header>
@@ -137,7 +138,7 @@ const FILE=({"pattern":"games/pattern.js?v=790436a3","shapes":"games/shapes.js?v
 <div id="sapling" class="game" hidden><canvas role="img" aria-label="A sapling growing out of the ground"></canvas></div>
 <div id="shapes" class="game" hidden><canvas role="img" aria-label="A walled floor with a square, dots and triangles on it"></canvas></div>
 <div id="pattern" class="game tapped" hidden><canvas role="img" aria-label="Seven shapes, each filled with a pattern"></canvas></div>
-<div id="squiggle" class="game tapped" hidden><canvas role="img" aria-label="Six squiggles that keep changing"></canvas></div>
+<div id="squiggle" class="game tapped" hidden><canvas role="img" aria-label="Six scribbles that keep changing"></canvas></div>
 <div id="blot" class="game tapped" hidden><canvas role="img" aria-label="Three rows of blots"></canvas></div>
 <footer><canvas aria-hidden="true"></canvas><div><button type="button">Archive</button><a href="https://www.domtads.net/games/">© 2026 domtads</a></div></footer>
 <div id="lose" role="status" hidden><canvas aria-hidden="true"></canvas><span>You lose</span></div>
@@ -296,7 +297,24 @@ ink*=1.-speck*.92;}gl_FragColor=vec4(0,0,0,ink);}`;
     lay(masks[0], st.ink, 0, 0, 3);
     if (fine > 1) { const c = wide(cv); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.imageSmoothingQuality = 'high'; c.drawImage(page, 0, 0, w, h) }
   }
-  return { render, noise, hash, tone };
+
+  // The page has nothing behind its header, and only the blue of its footer. So a picture can run on past its canvas, under both of them and out to the sides.
+  // reach: how far the page goes in each direction, in the picture's own units. w: how wide the picture is in them.
+  function reach(cv, w) {
+    const r = cv.getBoundingClientRect(), z = r.width / w || 1, h = document.querySelector('body>header').getBoundingClientRect(), f = document.querySelector('body>footer').getBoundingClientRect();
+    return { l: (h.left - r.left) / z, r: (h.right - r.left) / z, t: (h.top - r.top) / z, b: ((f.height ? f.bottom : r.bottom) - r.top) / z };
+  }
+  // Like render, but the picture is inked on a see-through sheet as big as the page, behind the header and footer. cv stays where it is, for its place and its label. ends: which ends of the page it runs to
+  const sheets = new WeakMap();
+  function spread(cv, scene, st, ends = 'tblr') {
+    let c = sheets.get(cv);
+    if (!c) { c = document.createElement('canvas'); sheets.set(cv, c); c.setAttribute('aria-hidden', 'true'); cv.after(c); cv.width = cv.height = 1 }
+    const cw = cv.clientWidth; if (!cw) return;
+    const z = cw / scene.w, e = reach(cv, scene.w), far = (k, v) => ends.includes(k) ? Math.max(0, Math.round(v * z)) : 0, l = far('l', -e.l), t = far('t', -e.t), w = cw + l + far('r', e.r - scene.w), h = Math.round(scene.h * z) + t + far('b', e.b - scene.h);
+    c.style.cssText = `position:absolute;left:${cv.offsetLeft - l}px;top:${cv.offsetTop - t}px;width:${w}px;height:${h}px;pointer-events:none`;
+    Ink.render(c, { ...scene, w: w / z, h: h / z, ref: scene.ref || cw, draw(p) { for (const m of [p.m, p.s]) m.translate(l / z, t / z); scene.draw(p) } }, { ...st, ground: null });
+  }
+  return { render, spread, reach, noise, hash, tone };
 })();
 </script>
 <script>
@@ -433,11 +451,12 @@ const Share = (() => {
 // same blue hangs off the footer, past the end of the page. body hides its overflow, so that part can't be scrolled to.
 // Safari also fills that strip with the background of any fixed box touching the bottom, so the results modal and "You lose" have none of their own
 // here: the veil behind them is part of the page and covers the strip too. The prototype bar and the design panel stay above it.
+// The footer is only its blue: above the drawn edge there's nothing, so games show and can be touched right up to it, and what goes lower is behind it.
 // Footer.paint() draws it. Without Share.onarchive (the first day) there's no archive link.
 const Footer = (() => {
   const css = document.createElement('style');
   css.textContent = `
-body>footer{visibility:visible;flex:none;margin-top:auto;position:relative;width:100%;height:48px;color:#f3f5f9;font:600 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif}
+body>footer{visibility:visible;flex:none;margin-top:auto;position:relative;z-index:1;pointer-events:none;width:100%;height:48px;color:#f3f5f9;font:600 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif}
 body>footer canvas{position:absolute;left:0;top:0;pointer-events:none}
 body>footer::after{content:'';position:absolute;top:100%;left:0;right:0;height:160px;background:#00f;pointer-events:none}
 @media(color-gamut:p3){body>footer::after{background:color(display-p3 0 0 1)}}
@@ -448,8 +467,8 @@ body:has(>#share)::before{content:'';background:rgb(243 245 249/.92)}
 @media(prefers-reduced-motion:no-preference){body:has(>#lose:not([hidden]))::before{animation:lose .6s ease-out}body:has(>#share:not([style*=animation]))::before{animation:share .25s}}
 html.archiving body::before{content:none}
 html.archiving body>footer{display:none}
-body>footer>div{position:relative;display:flex;justify-content:space-between;align-items:stretch;height:100%;padding:0 16px}
-body>footer :is(a,button){display:flex;align-items:center;color:inherit;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+body>footer>div{position:absolute;inset:8px 0 0;display:flex;justify-content:space-between;align-items:stretch;padding:0 16px}
+body>footer :is(a,button){pointer-events:auto;padding-bottom:8px;display:flex;align-items:center;color:inherit;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
 body>footer button[hidden]+a{margin:auto}
 @media(hover:hover){body>footer :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}}
 body>footer :focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:4px}
@@ -486,7 +505,7 @@ const BEAT=650,RESULTS={
   sapling:{name:'The Tree Game',face:'⬜🟩🟩🟩⬜\n🟩🟩🟩🟩🟩\n⬜🟩🟩🟩⬜\n⬜⬜🟫⬜⬜'},
   shapes:{name:'The Shapes Game',face:'🟡 📐 🟡 🟥 🏁'},
   pattern:{name:'The Pattern Game',face:'\u2060\u2002\u2005🔵 ⭐\u2002\u2005\n💧 🔺 ➕\n\u2060\u2002\u2005🟦 🔷\u2002\u2005'}, // the short rows are indented; \u2060 is invisible and keeps apps from trimming the indent
-  squiggle:{name:'The Squiggles Game',face:'🌀 ➿ 〰️\n⚡ ➰ 🌀'},
+  squiggle:{name:'The Scribbles Game',face:'🌀 ➿ 〰️\n⚡ ➰ 🌀'},
   blot:{name:'The Blot Game',face:'🔵 🔵 🔵 🔵\n🔵 🔵 🔵 🔵\n🔵 🔵 🔵 🔵'},
 };
 // How long each game takes to win: time with the game on screen, carried on through refreshes and losses. Only the results show it, unless a game shows it too. A game can also stop it.

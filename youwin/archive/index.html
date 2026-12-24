@@ -182,13 +182,31 @@ ink*=1.-speck*.92;}gl_FragColor=vec4(0,0,0,ink);}`;
     lay(masks[0], st.ink, 0, 0, 3);
     if (fine > 1) { const c = wide(cv); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.imageSmoothingQuality = 'high'; c.drawImage(page, 0, 0, w, h) }
   }
-  return { render, noise, hash, tone };
+
+  // The page has nothing behind its header, and only the blue of its footer. So a picture can run on past its canvas, under both of them and out to the sides.
+  // reach: how far the page goes in each direction, in the picture's own units. w: how wide the picture is in them.
+  function reach(cv, w) {
+    const r = cv.getBoundingClientRect(), z = r.width / w || 1, h = document.querySelector('body>header').getBoundingClientRect(), f = document.querySelector('body>footer').getBoundingClientRect();
+    return { l: (h.left - r.left) / z, r: (h.right - r.left) / z, t: (h.top - r.top) / z, b: ((f.height ? f.bottom : r.bottom) - r.top) / z };
+  }
+  // Like render, but the picture is inked on a see-through sheet as big as the page, behind the header and footer. cv stays where it is, for its place and its label. ends: which ends of the page it runs to
+  const sheets = new WeakMap();
+  function spread(cv, scene, st, ends = 'tblr') {
+    let c = sheets.get(cv);
+    if (!c) { c = document.createElement('canvas'); sheets.set(cv, c); c.setAttribute('aria-hidden', 'true'); cv.after(c); cv.width = cv.height = 1 }
+    const cw = cv.clientWidth; if (!cw) return;
+    const z = cw / scene.w, e = reach(cv, scene.w), far = (k, v) => ends.includes(k) ? Math.max(0, Math.round(v * z)) : 0, l = far('l', -e.l), t = far('t', -e.t), w = cw + l + far('r', e.r - scene.w), h = Math.round(scene.h * z) + t + far('b', e.b - scene.h);
+    c.style.cssText = `position:absolute;left:${cv.offsetLeft - l}px;top:${cv.offsetTop - t}px;width:${w}px;height:${h}px;pointer-events:none`;
+    Ink.render(c, { ...scene, w: w / z, h: h / z, ref: scene.ref || cw, draw(p) { for (const m of [p.m, p.s]) m.translate(l / z, t / z); scene.draw(p) } }, { ...st, ground: null });
+  }
+  return { render, spread, reach, noise, hash, tone };
 })();
 // The archive page: every past day as a hand-drawn sheet with its game. Loads before modal.js, so its keys come first.
 // Archive.open(days, pick, closed) covers the game with it. days is newest first, [{date, game, name, won}]; pick(day) gets the one that was chosen, closed() runs after the X.
 // Archive.page(days, back) makes it the whole page instead, where every day is a link to its own day.href and the X is a link to back.
 // The page itself scrolls, not a box on top of it: iPhone Safari cuts a fixed box off above its toolbar, and leaves a line of it behind.
 // A day that's been won is inked in. Every game needs a drawing in ART, on a field 100 by 100.
+// A drawing must look the same wherever it shows up; only the square's outline varies. So each one starts by setting p.n, the number its wobble comes from. Keep it when copying or changing a drawing.
 const Archive = (() => {
   const css = document.createElement('style');
   css.textContent = `
@@ -231,14 +249,14 @@ html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;o
   };
   const ART = {
     // Small squares get a thinner line, so they never run together. On the smallest phones they're also a little smaller.
-    wordle: p => { const s = p.w > 3.4 ? 9.4 : 11.2; for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) p.rect(18.6 + x * 15.7 - s / 2, 10.1 + y * 15.7 - s / 2, s, s, { amp: .45, w: .6 }) },
-    tictactoe: p => { p.line(34, 4, 33, 96); p.line(66, 4, 67, 96); p.line(4, 34, 96, 33); p.line(4, 66, 96, 67); p.line(9, 9, 25, 25); p.line(25, 9, 9, 25); p.circle(50, 50, 9.5, 9.5, { see: 1 }); p.line(75, 75, 91, 91); p.line(91, 75, 75, 91) },
-    sapling: p => { p.curve([[50, 94], [48, 62], [51, 34]]); p.line(6, 94, 94, 94);
+    wordle: p => { p.n = 242; const s = p.w > 3.4 ? 9.4 : 11.2; for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) p.rect(18.6 + x * 15.7 - s / 2, 10.1 + y * 15.7 - s / 2, s, s, { amp: .45, w: .6 }) },
+    tictactoe: p => { p.n = 122; p.line(34, 4, 33, 96); p.line(66, 4, 67, 96); p.line(4, 34, 96, 33); p.line(4, 66, 96, 67); p.line(9, 9, 25, 25); p.line(25, 9, 9, 25); p.circle(50, 50, 9.5, 9.5, { see: 1 }); p.line(75, 75, 91, 91); p.line(91, 75, 75, 91) },
+    sapling: p => { p.n = 202; p.curve([[50, 94], [48, 62], [51, 34]]); p.line(6, 94, 94, 94);
       for (const [x, y, a, z] of [[51, 36, -1.57, 1.35], [49.5, 62, -.6, 1.5], [48.5, 54, -2.6, 1.4], [49.5, 79, -2.75, 1.1], [50, 82, -.35, 1]]) { const c = Math.cos(a) * z, s = Math.sin(a) * z; p.shape([[0, 0], [8, 6], [17, 5], [24, 0], [17, -5], [8, -6]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), { curve: 1, see: 1 }) } },
-    pattern: p => { const c = p.circle(27, 30, 22, 22, { see: 1 }); p.clip(c, () => { for (let d = 35; d < 80; d += 11) p.line(d - 65, 65, d + 5, -5, { w: .7, amp: .3 }) }); const q = p.rect(55, 9, 38, 40, { see: 1 }); p.clip(q, () => { for (let x = 64; x < 95; x += 10) p.line(x, 5, x, 55, { w: .7, amp: .3 }); for (let y = 19; y < 50; y += 10) p.line(50, y, 98, y, { w: .7, amp: .3 }) }); const t = p.shape([[50, 55], [77, 95], [23, 95]], { see: 1 }); p.clip(t, () => { for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) p.circle(50 + (i - r / 2) * 10, 66 + r * 7.9, 1.2, 1.2, { see: 1, w: .7 }) }) },
-    squiggle: p => { p.curve(Array.from({ length: 28 }, (_, i) => [28 + i * .85 * Math.cos(i * .55), 30 + i * .85 * Math.sin(i * .55)])); p.line(60, 44, 66, 12, 74, 42, 82, 10, 92, 40); p.curve(Array.from({ length: 34 }, (_, i) => { const t = i / 33, a = t * 22; return [14 + t * 72 + 9 * Math.sin(a), 78 - 13 * Math.cos(a)] })) },
-    blot: p => BLOTS.forEach((b, i) => b.forEach(l => p.shape(Array.from({ length: l.length / 2 }, (_, k) => [24 + i % 2 * 52 + l[k * 2], 24 + (i >> 1) * 52 + l[k * 2 + 1]]), { see: 1, amp: 1 }))),
-    shapes: p => { p.rect(6, 53, 40, 40); p.circle(75, 73, 20, 20, { see: 1 }); p.shape([[50, 6], [73, 45], [27, 45]], { see: 1 }) },
+    pattern: p => { p.n = 42; const c = p.circle(27, 30, 22, 22, { see: 1 }); p.clip(c, () => { for (let d = 35; d < 80; d += 11) p.line(d - 65, 65, d + 5, -5, { w: .7, amp: .3 }) }); const q = p.rect(55, 9, 38, 40, { see: 1 }); p.clip(q, () => { for (let x = 64; x < 95; x += 10) p.line(x, 5, x, 55, { w: .7, amp: .3 }); for (let y = 19; y < 50; y += 10) p.line(50, y, 98, y, { w: .7, amp: .3 }) }); const t = p.shape([[50, 55], [77, 95], [23, 95]], { see: 1 }); p.clip(t, () => { for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) p.circle(50 + (i - r / 2) * 10, 66 + r * 7.9, 1.2, 1.2, { see: 1, w: .7 }) }) },
+    squiggle: p => { p.n = 162; p.curve(Array.from({ length: 28 }, (_, i) => [28 + i * .85 * Math.cos(i * .55), 30 + i * .85 * Math.sin(i * .55)])); p.line(60, 44, 66, 12, 74, 42, 82, 10, 92, 40); p.curve(Array.from({ length: 34 }, (_, i) => { const t = i / 33, a = t * 22; return [14 + t * 72 + 9 * Math.sin(a), 78 - 13 * Math.cos(a)] })) },
+    blot: p => { p.n = 282; BLOTS.forEach((b, i) => b.forEach(l => p.shape(Array.from({ length: l.length / 2 }, (_, k) => [24 + i % 2 * 52 + l[k * 2], 24 + (i >> 1) * 52 + l[k * 2 + 1]]), { see: 1, amp: 1 }))) },
+    shapes: p => { p.n = 82; p.rect(6, 53, 40, 40); p.circle(75, 73, 20, 20, { see: 1 }); p.shape([[50, 6], [73, 45], [27, 45]], { see: 1 }) },
   };
   // ARCHIVE on a field 140 units high: [width, kerning to the next letter, ...strokes]. A stroke starting with 1 is a curve.
   const WORD = [
@@ -264,7 +282,7 @@ html.archiving{background:#f3f5f9}.archiving body{background:#f3f5f9!important;o
     ink(el.firstChild, w + 12, w + 12, 4, p => {
       p.m.translate(6, 6); p.n = seed; const edge = p.rect(5, 5, w - 10, w - 10);
       if (day.won) { p.fill(edge); p.erase = () => { }; p.m.globalCompositeOperation = 'destination-out' }
-      p.m.save(); p.m.translate(m, m); p.m.scale(z, z); p.w = (w < 200 ? 3.4 : 4) / z; ART[day.game]?.(p); p.m.restore(); p.m.globalCompositeOperation = 'source-over';
+      p.m.save(); p.m.translate(m, m); p.m.scale(z, z); p.w = (w < 200 ? 3.4 : 4) / z; p.n = 42; ART[day.game]?.(p); p.m.restore(); p.m.globalCompositeOperation = 'source-over';
     });
   }
 
@@ -311,11 +329,12 @@ const Share={}; // no way to the archive from the archive
 // same blue hangs off the footer, past the end of the page. body hides its overflow, so that part can't be scrolled to.
 // Safari also fills that strip with the background of any fixed box touching the bottom, so the results modal and "You lose" have none of their own
 // here: the veil behind them is part of the page and covers the strip too. The prototype bar and the design panel stay above it.
+// The footer is only its blue: above the drawn edge there's nothing, so games show and can be touched right up to it, and what goes lower is behind it.
 // Footer.paint() draws it. Without Share.onarchive (the first day) there's no archive link.
 const Footer = (() => {
   const css = document.createElement('style');
   css.textContent = `
-body>footer{visibility:visible;flex:none;margin-top:auto;position:relative;width:100%;height:48px;color:#f3f5f9;font:600 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif}
+body>footer{visibility:visible;flex:none;margin-top:auto;position:relative;z-index:1;pointer-events:none;width:100%;height:48px;color:#f3f5f9;font:600 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif}
 body>footer canvas{position:absolute;left:0;top:0;pointer-events:none}
 body>footer{box-shadow:0 160px #00f}@media(color-gamut:p3){body>footer{box-shadow:0 160px color(display-p3 0 0 1)}}
 #share,#lose{background:none}
@@ -324,8 +343,8 @@ body:has(>#lose:not([hidden]))::before{content:'';background:rgba(18,18,19,.78)}
 body:has(>#share)::before{content:'';background:rgb(243 245 249/.92)}
 @media(prefers-reduced-motion:no-preference){body:has(>#lose:not([hidden]))::before{animation:lose .6s ease-out}body:has(>#share:not([style*=animation]))::before{animation:share .25s}}
 html.archiving body::before{content:none}
-body>footer>div{position:relative;display:flex;justify-content:space-between;align-items:stretch;height:100%;padding:0 16px}
-body>footer :is(a,button){display:flex;align-items:center;color:inherit;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+body>footer>div{position:absolute;inset:8px 0 0;display:flex;justify-content:space-between;align-items:stretch;padding:0 16px}
+body>footer :is(a,button){pointer-events:auto;padding-bottom:8px;display:flex;align-items:center;color:inherit;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
 body>footer button[hidden]+a{margin:auto}
 @media(hover:hover){body>footer :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}}
 body>footer :focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:4px}
@@ -343,7 +362,7 @@ body>footer :focus-visible{outline:2px solid currentColor;outline-offset:-4px;bo
   new ResizeObserver(paint).observe(box);
   return { paint };
 })();
-const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "tictactoe": "Not Tic-Tac-Toe", "squiggle": "The Squiggles Game", "sapling": "The Tree Game", "wordle": "Not Wordle", "blot": "The Blot Game"},FILES={"pattern":"games/pattern.js?v=790436a3","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=32e6eeb9","sapling":"games/sapling.js?v=282d8ba1","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=1980ff6f"};
+const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "tictactoe": "Not Tic-Tac-Toe", "squiggle": "The Scribbles Game", "sapling": "The Tree Game", "wordle": "Not Wordle", "blot": "The Blot Game"},FILES={"pattern":"games/pattern.js?v=ea3b053b","shapes":"games/shapes.js?v=a91d6115","tictactoe":"games/tictactoe.js?v=fa729062","squiggle":"games/squiggle.js?v=822d64e2","sapling":"games/sapling.js?v=9e6d26f2","wordle":"games/wordle.js?v=b1b2701a","blot":"games/blot.js?v=f96342dd"};
 // The archive's own page. X goes back to the game the player came from, as they left it, or to today's game if they came from somewhere else.
 // So does picking the game they came from. Every other day is an ordinary link.
 const link=i=>i===newest()?'../':'../?day='+keyOf(dayAt(i));

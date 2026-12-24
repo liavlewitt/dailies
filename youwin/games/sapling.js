@@ -125,7 +125,7 @@ const middle=(x,y,a,z)=>[x+Math.cos(a)*z/2,y+Math.sin(a)*z/2];
 function draw(g,w,back,time){
   if(!W||!H)return;
   const px=Math.min(H*.87-66,W*.9)/S*.95,sick=w*(1-back),base=W/2/px,ground=H*.87/px;
-  Ink.render(cv,{w:W/px,h:H/px,ref:1200*px,draw(p){
+  Ink.spread(cv,{w:W/px,h:H/px,ref:1200*px,draw(p){
     const big=p.coarse,T=PLANS[big]||(PLANS[big]=plan(big)),lo=Math.floor(g*STAGES+1e-6),hi=Math.min(STAGES,Math.ceil(g*STAGES-1e-6)),A=room(T,lo,big,p.w),B=room(T,hi,big,p.w),grown=clamp(g*STAGES-lo);
     view={base,ground,px,low:H/px-ground,pen:p.w};
     for(const c of[p.m,p.s])c.translate(base,ground);
@@ -156,7 +156,7 @@ function draw(g,w,back,time){
     for(const o of air){const q=fly(o);down.push([o.up?1e4+o.up:lie(o.to,o.deep,o.z)[1],o.id,q.x,q.y,q.a,o.z])}
     down.sort((a,b)=>a[0]-b[0]);if(held)down.push([0,held.id,held.x,held.y,held.rest+held.tilt,held.z]);
     for(const[,id,x,y,a,z]of down)leaf(p,id,x-Math.cos(a)*z/2,y-Math.sin(a)*z/2,a,z,1);
-  }},design.style);
+  }},design.style,'tb');
 }
 // The leaves on the ground as [nearness, id, x, y, angle, size, entry], farthest first. One that was moved by hand stays on top of the others.
 const pile=()=>s.down.map(e=>{const[id,x,deep,a,z,up]=e,[X,Y]=lie(x,deep,z);return[up?1e4+up:Y,id,X,Y,a,z,e]}).sort((a,b)=>a[0]-b[0]);
@@ -188,7 +188,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{
   if(!held){if(e.pointerType==='mouse')cv.style.cursor=under(e)?'grab':'';return}
   if(e.pointerId!==held.pointer)return;
-  const p=spot(e),m=held.z*.3;held.x=clamp(p.x+held.dx,m-view.base,view.base-m);held.y=clamp(p.y+held.dy,m-view.ground,view.low-m);
+  const p=spot(e),m=held.z*.3;held.x=clamp(p.x+held.dx,m-view.base,view.base-m);held.y=clamp(p.y+held.dy,m-view.ground+Ink.reach(cv,W/view.px).t,view.low);
 });
 for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(held?.pointer===e.pointerId)letGo()});
 // Only a touch that lands on a leaf is taken over, so pulling down to refresh still works everywhere else.
