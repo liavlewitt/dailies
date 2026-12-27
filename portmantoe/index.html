@@ -382,7 +382,7 @@ function guess(raw){
   S.miss++;(S.missed=S.missed||[]).push({w,k:START[sel[0]]+'>'+START[sel[1]]});say('Not on this board.','bad');tie();argBtn(S.missed.length-1);draw();
 }
 
-function share(){const EM=CFG.emoji||{};const g=[0,3,6].map(r=>{const row=START.slice(r,r+3);return row.map(n=>EM[n]||'⬜').join('')+'   '+row.map(n=>S.tr.includes(n)?'🟨':'🟩').join('')}).join('\n');const nb=new Set(CFG.bonus.filter(b=>!b.x&&!b.h).map(b=>b.w.replace(/[^a-z]/g,''))).size,np=new Set((CFG.blends||[]).map(b=>b.w.replace(/[^a-z]/g,''))).size,SPs=SPENT(),db=S.bonus.filter(w=>!SPs.has(w)).length,dp=(S.poor||[]).filter(w=>!SPs.has(w)).length;
+function share(){const EM=CFG.emoji||{};const g=[0,3,6].map(r=>{const row=START.slice(r,r+3);return row.map(n=>EM[n]||'⬜').join('')+'   '+row.map(n=>S.tr.includes(n)?'🟨':'🟩').join('')}).join('\n');const nb=new Set(CFG.bonus.filter(b=>!b.x&&!b.h).map(b=>b.w.replace(/[^a-z]/g,''))).size,np=new Set((CFG.blends||[]).map(b=>b.w.replace(/[^a-z]/g,''))).size,db=S.bonus.length,dp=(S.poor||[]).length;
   return `Port Man Toe · ${BN(CFG.board||'')}\n\n${CFG.title}\n\n${g}\n\n📖 Dictionary ${db}/${nb}\n${np?`🐫 Poormantoes ${dp}/${np}\n`:''}🤔 Hints ${S.hu||0}\n\ndomtads.net/portmantoe`}
 $('grid').addEventListener('click',e=>{
   if(ARCH||E||skip){skip=false;return}
