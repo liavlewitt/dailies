@@ -24,7 +24,8 @@ header{position:relative;display:flex;justify-content:center;width:100%;padding:
 footer{position:relative;width:100%;height:84px;margin-top:auto;flex:none;overflow-y:clip}
 footer .home{position:absolute;left:0;bottom:20px}
 /* DOMTADS mark, top right, mirrors the globe: 20px from the top and right edges, centered on the globe's height */
-.mark{position:absolute;right:0;bottom:20px;height:44px;display:flex;align-items:center;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* z-index: without its own layer, Safari does not paint the inked mark next to the spinning globe */
+.mark{z-index:3;position:absolute;right:0;bottom:20px;height:44px;display:flex;align-items:center;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* phones: the footer stacks, centered: DOMTADS mark, then the globe, then (c) 2026 */
 @media (max-width:599px){footer{height:auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0 20px}
  footer .home,footer .mark,footer .crw{position:relative;left:auto;right:auto;bottom:auto;margin:0}
