@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Playtest</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}html{height:100%;background:#f3f5f9;color-scheme:light}
+body{margin:0;min-height:100%;display:flex;justify-content:center;align-items:center;padding:16px 16px 22vh;font:600 17px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#00f}
+form{width:100%;max-width:320px;visibility:hidden}form.on{visibility:visible}
+label{display:block;margin-bottom:10px}
+input,button{width:100%;height:50px;border-radius:0;font:inherit;border:3px solid #00f;-webkit-appearance:none;appearance:none}
+input{padding:0 12px;background:none;color:#00f;outline-offset:3px}button{margin-top:12px;background:#00f;color:#f3f5f9;cursor:pointer}button:disabled{opacity:.5}
+p{margin:12px 0 0;min-height:21px}
+</style>
+</head>
+<body>
+<form><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button>Enter</button><p role="status"></p></form>
+<script>
+// games.bin is encrypted with the password (AES-256-GCM, key from PBKDF2). Nothing here can be read without it.
+// Unlocked, the games are kept on this device, and sw.js serves them under all/.
+const form=document.querySelector('form'),field=document.querySelector('input'),button=document.querySelector('button'),say=t=>{document.querySelector('p').textContent=t};
+const KEY='playtest/key',VER='playtest/version',b64=a=>btoa(String.fromCharCode(...a)),raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const get=async f=>{const r=await fetch(f,{cache:'no-store'});if(!r.ok)throw Error(f);return r};
+const derive=async word=>{
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(word.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')),'PBKDF2',false,['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:raw('EyAgDBlx0/fbl597KBkElA=='),iterations:1e6},base,256));
+};
+async function unlock(key,ver){ // false when the password is wrong
+  const data=new Uint8Array(await(await get('games.bin?'+ver)).arrayBuffer());let zip;
+  try{zip=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},await crypto.subtle.importKey('raw',key,'AES-GCM',false,['decrypt']),data.slice(12))}catch{return false}
+  const files=JSON.parse(await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  localStorage.removeItem(VER);await caches.delete('playtest');const c=await caches.open('playtest');
+  await Promise.all(Object.entries(files).map(([f,[type,body]])=>c.put('all/'+f,new Response(raw(body),{headers:{'content-type':type}}))));
+  localStorage.setItem(KEY,b64(key));localStorage.setItem(VER,ver);return true;
+}
+async function enter(){
+  const r=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}),w=r.active||r.waiting||r.installing;
+  if(w.state!=='activated')await new Promise(done=>w.addEventListener('statechange',()=>{if(w.state==='activated')done()}));
+  if(!await caches.match('all/archive/index.html'))throw Error('nothing kept'); // or it would come straight back here
+  location.replace('all/archive/');
+}
+const ask=()=>{form.classList.add('on')};
+form.onsubmit=async e=>{e.preventDefault();button.disabled=true;say('');
+  try{if(await unlock(await derive(field.value),(await(await get('version.txt')).text()).trim()))return await enter();say('Wrong password')}catch(e){console.error(e);say('Couldn’t load the games')}
+  button.disabled=false};
+(async()=>{
+  const key=localStorage.getItem(KEY),had=!!await caches.match('all/archive/index.html');let ver;
+  try{ver=(await(await get('version.txt')).text()).trim()}catch{}
+  if(key&&had&&(!ver||ver===localStorage.getItem(VER)))return enter();
+  if(key&&ver&&await unlock(raw(key),ver))return enter();
+  ask();
+})().catch(e=>{console.error(e);ask()});
+</script>
+</body>
+</html>
