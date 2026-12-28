@@ -367,7 +367,7 @@ const Share = (() => {
 #share canvas{display:block}#share p{margin:0;position:relative}
 #share .frame{position:absolute;left:-12px;top:-12px;pointer-events:none}
 #share .title{position:relative}
-#share .won{margin-top:20px;font-size:22px}#share .won span{display:inline-block}#share .won .time{display:block;margin-top:6px}#share .won .time:empty{display:none}
+#share .won,#share .line{margin-top:20px;font-size:22px}#share .line span{display:inline-block}#share .won span{display:inline-block}#share .won .time{display:block;margin-top:6px}#share .won .time:empty{display:none}
 /* The name in small capitals: smaller letters, thickened to match the strokes of the words around them. */
 #share .won span:not(.time){font-size:.82em;letter-spacing:.035em;-webkit-text-stroke:.03em}
 #share .face{margin-top:12px;font:400 30px/1.22 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:pre}
@@ -416,7 +416,7 @@ const Share = (() => {
   }
 
   let archive = 'C'; try { if (store.getItem('you-win-archive') === 'E') archive = 'E' } catch { }
-  let box, back, width, shown;
+  let box, back, width, shown, after;
   const $ = s => box.querySelector(s);
   function plate(solid) { ink($('.copy canvas'), 200, 50, 3.6, p => { const q = p.rect(5, 5, 190, 40); if (solid) p.fill(q) }) }
   function paint(ms) {
@@ -424,25 +424,33 @@ const Share = (() => {
     title($('.title'), Math.min(270, w - 60), ms);
     ink($('.x canvas'), 44, 44, 3.6, p => { p.line(14, 14, 30, 30); p.line(30, 14, 14, 30) });
     if ($('.cal')) ink($('.cal canvas'), 44, 44, 3, p => { p.rect(14, 14, 20, 18); p.line(14, 20, 34, 20); p.line(19, 10, 19, 14); p.line(29, 10, 29, 14) });
-    plate($('.copy').classList.contains('did'));
+    if ($('.copy')) plate($('.copy').classList.contains('did'));
     ink($('.frame'), w + 24, s.offsetHeight + 24, 5.5, p => p.rect(12, 12, w, s.offsetHeight), ms);
     if ($('.under')) { const u = w - 32; ink($('.near'), u + 24, 90, 5.5, p => p.rect(12, -30, u, 108), ms); ink($('.far'), u - 8, 90, 5.5, p => p.rect(12, -30, u - 32, 108), ms) }
   }
   const day = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  function close() { if (!box) return; box.remove(); box = null; if (back?.isConnected) back.focus({ preventScroll: true }) }
+  function close() { if (!box) return; box.remove(); box = null; if (back?.isConnected) back.focus({ preventScroll: true }); const then = after; after = null; then?.() }
   const length = ms => { const s = Math.floor(ms / 1000), two = n => String(n).padStart(2, '0'), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + two(m) : m) + ':' + two(s % 60) };
+  function lay(html, ms) {
+    const born = performance.now(); box = document.createElement('section'); box.id = 'share'; box.innerHTML = html;
+    back = document.activeElement; document.body.append(box); if (!ms) box.style.animation = 'none';
+    $('.x').onclick = close; box.onclick = e => { if (e.target === box && performance.now() - born > 700) close() };
+  }
+  const cv = c => `<canvas class="${c}" aria-hidden="true"></canvas>`, X = `<button type="button" class="x" aria-label="Close">${cv('')}</button>`;
+  const show = ms => { paint(ms); box.firstChild.focus({ preventScroll: true }) };
+  function welcome(then, ms = 700) { // then: what to do once it's closed
+    close(); after = then;
+    lay(`<div role="dialog" aria-modal="true" aria-label="You Win" tabindex="-1">${cv('frame')}${X}${cv('title')}<p class="line"><span>No instructions.</span> <span>No tutorial.</span> <span>Figure it out.</span></p></div>`, ms); show(ms);
+  }
   function open(result, ms = 700) {
     close(); shown = result;
     const { face, time, date = new Date() } = result, name = result.name.toUpperCase();
     const took = time != null && length(time);
-    const text = `You Win 🟦 ${day(date)}\n\nI won ${name}${took ? '\n⏱️ ' + took : ''}\n\n${face}\n\n${LINK}`, cv = c => `<canvas class="${c}" aria-hidden="true"></canvas>`, born = performance.now(), into = api.onarchive ? archive : '';
-    box = document.createElement('section'); box.id = 'share';
-    box.innerHTML = `<div class="${into === 'E' ? 'stack' : ''}" role="dialog" aria-modal="true" aria-label="You Win" tabindex="-1">${cv('frame')}${into === 'C' ? `<button type="button" class="cal" aria-label="Archive" title="Archive">${cv('')}</button>` : ''}<button type="button" class="x" aria-label="Close">${cv('')}</button>${cv('title')}<p class="won">You won <span></span><span class="time"></span></p><p class="face"></p><button type="button" class="copy">${cv('')}<span aria-live="polite">Share</span></button>${into === 'E' ? `<button type="button" class="under">${cv('far')}${cv('near')}<span>Archive</span></button>` : ''}</div>`;
+    const text = `You Win 🟦 ${day(date)}\n\nI won ${name}${took ? '\n⏱️ ' + took : ''}\n\n${face}\n\n${LINK}`, into = api.onarchive ? archive : '';
+    lay(`<div class="${into === 'E' ? 'stack' : ''}" role="dialog" aria-modal="true" aria-label="You Win" tabindex="-1">${cv('frame')}${into === 'C' ? `<button type="button" class="cal" aria-label="Archive" title="Archive">${cv('')}</button>` : ''}${X}${cv('title')}<p class="won">You won <span></span><span class="time"></span></p><p class="face"></p><button type="button" class="copy">${cv('')}<span aria-live="polite">Share</span></button>${into === 'E' ? `<button type="button" class="under">${cv('far')}${cv('near')}<span>Archive</span></button>` : ''}</div>`, ms);
     $('.won span').textContent = name; $('.time').textContent = took ? '⏱️ ' + took : ''; $('.face').textContent = face; if (result.rows) { $('.face').classList.add('rows'); $('.face').style.setProperty('--wide', Math.max(...face.split('\n').map(l => [...l.replace(/\s/g, '')].length))) }
-    back = document.activeElement; document.body.append(box); if (!ms) box.style.animation = 'none'; paint(ms); box.firstChild.focus({ preventScroll: true });
-    $('.x').onclick = close;
+    show(ms);
     const way = $('.cal') || $('.under'); if (way) way.onclick = () => api.onarchive();
-    box.onclick = e => { if (e.target === box && performance.now() - born > 700) close() }; // a tap meant for the game can't close it
     let timer;
     $('.copy').onclick = async () => {
       const mine = box, say = $('.copy span'); let ok = true;
@@ -459,7 +467,7 @@ const Share = (() => {
     if (e.key === 'Escape') { e.stopImmediatePropagation(); return close() }
     if (e.key === 'Tab') { const b = [$('.cal'), $('.x'), $('.copy'), $('.under')].filter(Boolean), i = b.indexOf(document.activeElement); if (box.contains(document.activeElement)) { e.preventDefault(); b[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + b.length) % b.length].focus() } }
   }, true);
-  const api = { open, close, get archive() { return archive }, set archive(v) { archive = v; try { store.setItem('you-win-archive', v) } catch { } if (box) open(shown, 0) }, get shown() { return !!box } };
+  const api = { open, close, welcome, get archive() { return archive }, set archive(v) { archive = v; try { store.setItem('you-win-archive', v) } catch { } if (box) open(shown, 0) }, get shown() { return !!box } };
   return api;
 })();
 </script>
@@ -590,7 +598,10 @@ Footer.paint(); // the footer may have drawn itself before there was an archive 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)moveOn()});
 // Browsers can hold on to a page for ten minutes, so one opened right after 9 may still be yesterday's. Once is enough: it never loops.
 try{const k='you-win/moved',n=String(NOW);if(sessionStorage.getItem(k)!==n)newer('').then(yes=>{if(yes&&ASKED<0){sessionStorage.setItem(k,n);location.reload()}})}catch{}
-const start=()=>{current=GAME;$('#'+GAME).hidden=false;dress();GAMES[GAME].show?.(true);document.body.classList.add('on');checkLost();checkWon()};
+const begin=()=>{current=GAME;$('#'+GAME).hidden=false;dress();GAMES[GAME].show?.(true);document.body.classList.add('on');checkLost();checkWon()};
+// The first visit opens with the description (Liav). The game starts once that's closed, so nothing moves and no time counts behind it.
+const MET=saves(0).split('/')[0]+'/met',met=()=>{try{return localStorage.getItem(MET)==='1'||wonDay(DAY)}catch{return true}};
+const start=()=>{if(met())return begin();document.body.classList.add('on');Share.welcome(()=>{try{localStorage.setItem(MET,'1')}catch{}begin()})};
 
 {const s=document.createElement('script');s.src=FILE;s.onload=start;document.body.append(s)}
 </script>
