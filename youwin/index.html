@@ -581,7 +581,7 @@ function spin(b,e){if(e.detail)b.blur();if(!calm)b.firstChild.animate([{rotate:'
 
 // ---------- The day's game ----------
 const check=checkWon;
-checkWon=()=>{check();if(GAMES[current].won?.())try{store.setItem('won','1')}catch{}};
+checkWon=()=>{check();if(GAMES[current].won?.()){try{store.setItem('won','1')}catch{}Tally.tell()}};
 // The archive is a page of its own. On the first day there's nothing else to list, so there's no way into it.
 if(NOW>0)Share.onarchive=()=>{location.href='archive/'};
 // The icon opens today's game.
@@ -589,7 +589,7 @@ const home=()=>{if(DAY!==NOW)location.href=location.pathname};
 // A page left open since another day moves on to the new one when the player comes back to it or refreshes the game.
 const moveOn=async()=>{if(ASKED<0&&await newer(''))location.reload()};
 // The refresh icon starts the game over in place.
-$('#again').addEventListener('click',e=>{spin(e.currentTarget,e);again();moveOn()});
+$('#again').addEventListener('click',e=>{spin(e.currentTarget,e);again();Tally.count();moveOn()});
 // Coming back from the archive brings the page back as it was left. The time away doesn't count.
 addEventListener('pageshow',e=>{if(e.persisted){since=performance.now();clock()}});
 from=dayAt(DAY);drawDate();$('time').classList.toggle('dark',DARK.includes(GAME));
@@ -598,10 +598,37 @@ Footer.paint(); // the footer may have drawn itself before there was an archive 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)moveOn()});
 // Browsers can hold on to a page for ten minutes, so one opened right after 9 may still be yesterday's. Once is enough: it never loops.
 try{const k='you-win/moved',n=String(NOW);if(sessionStorage.getItem(k)!==n)newer('').then(yes=>{if(yes&&ASKED<0){sessionStorage.setItem(k,n);location.reload()}})}catch{}
-const begin=()=>{current=GAME;$('#'+GAME).hidden=false;dress();GAMES[GAME].show?.(true);document.body.classList.add('on');checkLost();checkWon()};
+const begin=()=>{current=GAME;$('#'+GAME).hidden=false;dress();GAMES[GAME].show?.(true);document.body.classList.add('on');checkLost();checkWon();Tally.count()};
 // The first visit opens with the description (Liav). The game starts once that's closed, so nothing moves and no time counts behind it.
 const MET=saves(0).split('/')[0]+'/met',met=()=>{try{return localStorage.getItem(MET)==='1'||wonDay(DAY)}catch{return true}};
 const start=()=>{if(met())return begin();document.body.classList.add('on');Share.welcome(()=>{try{localStorage.setItem(MET,'1')}catch{}begin()})};
+
+// Counts plays, wins and times. Each browser gets a random number, and nothing about the player is sent.
+const Tally=(()=>{
+const COUNTS=location.hostname==='www.domtads.net'&&location.pathname.startsWith('/youwin'); // only on the real page
+let tally={},begun=false,sent;
+try{tally=JSON.parse(store.getItem('tally'))||{}}catch{}
+const me=()=>{try{const k='you-win/id';let id=localStorage.getItem(k);
+  if(!id){id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/,'$1-$2-$3-$4-');localStorage.setItem(k,id)}return id}catch{}};
+const tell=()=>{
+  if(!COUNTS||!begun)return;const id=me();if(!id)return;
+  try{store.setItem('tally',JSON.stringify(tally))}catch{}
+  const{touched,...rest}=tally,body=JSON.stringify({id,day:keyOf(dayAt(DAY)),game:GAME,ms:times[GAME]??null,won:wonDay(DAY),...rest});
+  if(body===sent)return;sent=body;
+  fetch('https://youwin.liavlewitt.workers.dev/play',{method:'POST',body,keepalive:true}).catch(()=>{sent=null});
+};
+// Starting over counts only once the last board has been touched.
+const count=()=>{begun=true;if(!wonDay(DAY)&&(!tally.starts||tally.touched)){tally.starts=(tally.starts||0)+1;tally.touched=false}tell()};
+const touch=e=>{
+  if(!begun||Share.shown||wonDay(DAY)||e.metaKey||e.ctrlKey||e.key==='Tab'||e.target.closest?.('#share,#again,body>footer'))return;
+  const first=!tally.played;tally.played=tally.touched=true;if(first)tell();
+};
+addEventListener('pointerdown',touch,true);addEventListener('keydown',touch,true);
+addEventListener('click',e=>{if(e.target.closest?.('#share .copy')){tally.shared=true;tell()}},true);
+{let was=false;new MutationObserver(()=>{const is=!$('#lose').hidden;if(is&&!was&&begun){tally.lost=(tally.lost||0)+1;tell()}was=is}).observe($('#lose'),{attributes:true,attributeFilter:['hidden']})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tell()});addEventListener('pagehide',tell);
+return{count,tell};
+})();
 
 {const s=document.createElement('script');s.src=FILE;s.onload=start;document.body.append(s)}
 </script>
