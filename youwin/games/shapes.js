@@ -4,33 +4,37 @@ function ShapesRules() {
   const parse = b => b.map.join('');
   const start = b => ({ p: b.shapes.map(g => [...g]), turn: b.shapes.findIndex(g => g.length), over: '' });
   function move(map, s, d) {
-    const t = { p: s.p.map(g => [...g]), turn: s.turn, over: '' }, g = s.turn, me = t.p[g], [dx, dy] = DIRS[d], front = c => (c % N) * dx + (c / N | 0) * dy;
-    for (const i of me.map((c, i) => i).sort((a, b) => front(me[b]) - front(me[a]))) {
-      const n = next(me[i], d); if (n < 0 || map[n] === '#') continue;
-      const under = t.p[1].includes(n) || t.p[2].includes(n), hole = map[n] === 'o';
-      if (g ? under || (!hole && t.p[0].includes(n)) : under && !hole) continue; // in the hole, the square goes on top of other shapes
-      me[i] = n;
-    }
+    const t = { p: s.p.map(g => [...g]), turn: s.turn, over: '' }, g = s.turn;
+    t.p[g] = t.p[g].map(c => { const n = next(c, d); return n < 0 || map[n] === '#' ? c : n });
     const [q] = t.p[0];
     if (q !== undefined) { if (map[q] === 'o' && !t.p[1].includes(q) && !t.p[2].includes(q)) t.over = 'lost'; else if (map[q] === 'z') t.over = 'won' }
     for (let k = 1; k <= 3; k++) if (t.p[(g + k) % 3].length) { t.turn = (g + k) % 3; break }
     return t;
   }
-  function solve(b, from, limit = 4000000) {
+  function solve(b, from, limit = 22000000) {
     if (from.over) return from.over === 'won' ? [] : null;
     if (from.turn < 0) return null;
-    const map = parse(b), sizes = from.p.map(g => g.length), SIZE = 1 << 23, keys = new Float64Array(SIZE).fill(-1), list = new Float64Array(limit + 1), prev = new Int32Array(limit + 1), via = new Uint8Array(limit + 1);
-    const pack = s => { let v = s.turn; for (const g of s.p) for (const c of g.length > 1 ? [...g].sort((x, y) => x - y) : g) v = v * 49 + c; return v };
-    const unpack = v => { const f = []; for (let i = sizes[0] + sizes[1] + sizes[2]; i--;) { f.unshift(v % 49); v = Math.floor(v / 49) } return { p: [f.splice(0, sizes[0]), f.splice(0, sizes[1]), f], turn: v, over: '' } };
-    let count = 0;
-    const add = (v, from, m) => { let h = (Math.floor(v * .6180339887 % 1 * SIZE) ^ (v % 1048573)) & SIZE - 1; while (keys[h] !== -1) { if (keys[h] === v) return; h = h + 1 & SIZE - 1 } keys[h] = v; list[count] = v; prev[count] = from; via[count++] = m };
-    add(pack(from), -1, 0);
+    const map = parse(b), open = [...map].flatMap((c, i) => c === '#' ? [] : i), O = open.length, id = new Map(open.map((c, i) => [c, i])), hole = open.map(c => map[c] === 'o'), end = open.map(c => map[c] === 'z');
+    const go = KEYS.map(k => Int32Array.from(open, c => id.get(next(c, k)) ?? -1)), kind = from.p.flatMap((g, k) => g.map(() => k)), n = kind.length, turns = [0, 1, 2].map(k => { for (let i = 1; i <= 3; i++) if (from.p[(k + i) % 3].length) return (k + i) % 3 });
+    if (3 * O ** n > 2 ** 31) return;
+    const seen = new Uint32Array(Math.ceil(3 * O ** n / 32)), p = new Int32Array(n), q = new Int32Array(n);
+    let size = 1 << 20, list = new Int32Array(size), prev = new Int32Array(size), count = 0;
+    const add = (a, turn, i, m) => {
+      for (let x = 1; x < n; x++) for (let y = x; y && kind[y] === kind[y - 1] && a[y] < a[y - 1]; y--) { const h = a[y]; a[y] = a[y - 1]; a[y - 1] = h }
+      let v = turn; for (let x = 0; x < n; x++) v = v * O + a[x]; if (seen[v >>> 5] >>> (v & 31) & 1) return; seen[v >>> 5] |= 1 << (v & 31);
+      if (count === size) { size *= 2; const l = new Int32Array(size), r = new Int32Array(size); l.set(list); r.set(prev); list = l; prev = r }
+      list[count] = v; prev[count++] = i * 4 + m;
+    };
+    add(Int32Array.from(from.p.flat(), c => id.get(c)), from.turn, 0, 0);
     for (let i = 0; i < count; i++) {
-      const s = unpack(list[i]);
+      let v = list[i]; for (let x = n; x--;) { p[x] = v % O; v = Math.floor(v / O) } const turn = v, main = kind[0] ? -1 : p[0];
       for (let m = 0; m < 4; m++) {
-        const r = move(map, s, KEYS[m]); if (r.over === 'lost') continue;
-        if (r.over === 'won') { const path = [KEYS[m]]; for (let k = i; prev[k] >= 0; k = prev[k]) path.unshift(KEYS[via[k]]); return path }
-        if (count >= limit) return; add(pack(r), i, m);
+        const to = go[m]; let over = 0;
+        for (let x = 0; x < n; x++) q[x] = kind[x] === turn && to[p[x]] >= 0 ? to[p[x]] : p[x];
+        if (main >= 0) { if (end[q[0]]) over = 1; else if (hole[q[0]]) { over = -1; for (let x = 1; x < n; x++) if (q[x] === q[0]) over = 0 } }
+        if (over < 0) continue;
+        if (over) { const path = [KEYS[m]]; for (let k = i; k; k = prev[k] >> 2) path.unshift(KEYS[prev[k] & 3]); return path }
+        if (count >= limit) return; add(q, turns[turn], i, m);
       }
     }
     return null;
@@ -40,9 +44,9 @@ function ShapesRules() {
 
 function ShapesGame(page) {
   const R = ShapesRules(), { N } = R, C = 100, PAD = 34, SIDE = N * C + PAD * 2; // drawing units
-  const FIRST = { map: ['....###', '....###', '....##z', '....ooz', '....##z', '....###', '....###'], shapes: [[24], [35, 23], [22]] };
-  const COLORS = ['#ff2e00', '#f0ff00', '#0000ff'], BRUSH = { S: 'Square', D: 'Dot', T: 'Triangle', '#': 'Wall', z: 'Finish', o: 'Hole', '.': 'Erase' };
-  const MOST = 8, STEP = page.calm ? 0 : 130, KEY = 'you-win-crossing';
+  const FIRST = { map: ['....###', '....###', '....##z', '....ooz', '....##z', '....###', '....###'], shapes: [[24], [35, 23], [22, 7]] };
+  const YELLOW = '#f0ff00', COLORS = [YELLOW, '#0000ff', '#ff2e00'], BRUSH = { C: 'Circle', T: 'Triangle', S: 'Square', '#': 'Wall', z: 'Finish', o: 'Hole', '.': 'Erase' };
+  const MOST = 8, STEP = page.calm ? 0 : 130, KEY = 'you-win-crossing-2';
   const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e };
   const cv = page.box.querySelector('canvas'), design = Design.level('The Shapes Game', { solid: true }, () => { page.dress(); paint() }, 'shapes');
 
@@ -55,10 +59,10 @@ function ShapesGame(page) {
   let board, map, s, anim, raf = 0, editing = false, brush = '#', plan = 0;
   const xy = c => [PAD + (c % N + .5) * C, PAD + ((c / N | 0) + .5) * C];
 
-  const form = (k, r) => k === 0 ? [[-r, -r], [r, -r], [r, r], [-r, r]] : k === 2 ? [[0, -r * 1.2], [r * 1.18, r * .95], [-r * 1.18, r * .95]] : Array.from({ length: 12 }, (_, i) => [r * 1.08 * Math.cos(i * Math.PI / 6), r * 1.08 * Math.sin(i * Math.PI / 6)]);
+  const form = (k, r) => k === 2 ? [[-r, -r], [r, -r], [r, r], [-r, r]] : k === 1 ? [[0, -r * 1.2], [r * 1.18, r * .95], [-r * 1.18, r * .95]] : Array.from({ length: 12 }, (_, i) => [r * 1.08 * Math.cos(i * Math.PI / 6), r * 1.08 * Math.sin(i * Math.PI / 6)]);
   function shape(p, k, i, x, y, size, o) {
     p.n = 1000 + k * 100 + i * 10; // a fixed seed, so its outline never flickers
-    p.shape(form(k, 29 * size), { at: { x, y, a: 0 }, curve: k === 1, amp: .8, solid: 1, spot: 1, tint: { hex: COLORS[k] }, ...o });
+    p.shape(form(k, 29 * size), { at: { x, y, a: 0 }, curve: k === 0, amp: .8, solid: 1, spot: 1, tint: { hex: COLORS[k] }, ...o });
   }
   function edges() {
     const open = c => c >= 0 && map[c] !== '#', at = (x, y) => x < 0 || y < 0 || x >= N || y >= N ? -1 : y * N + x, from = new Map();
@@ -84,6 +88,10 @@ function ShapesGame(page) {
     const cell = c => [PAD + c % N * C, PAD + (c / N | 0) * C];
     const outside = new Set(), spread = c => { if (c < 0 || map[c] !== '#' || outside.has(c)) return; outside.add(c); for (const d of R.KEYS) spread(R.next(c, d)) };
     for (let i = 0; i < N; i++) [i, i + N * (N - 1), i * N, i * N + N - 1].forEach(spread); // walls that reach the edge of the board are just the outside
+    for (let c = 0; c < N * N; c++) if (map[c] === 'z') { // yellow behind the finish, stretched a little under the next cell so there's no seam
+      const [x, y] = cell(c), w = C + (map[R.next(c, 'right')] === 'z') * 4, h = C + (map[R.next(c, 'down')] === 'z') * 4; p.n = 40;
+      p.shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], { only: 1, solid: 1, amp: 0, tint: { hex: YELLOW } });
+    }
     for (let c = 0; c < N * N; c++) {
       const [x, y] = cell(c); p.n = 100 + c * 8;
       if (map[c] === '#' && !outside.has(c)) for (const d of [30, 65, 100, 135, 170]) p.line(x + Math.max(0, d - C), y + Math.min(C, d), x + Math.min(C, d), y + Math.max(0, d - C), { w: .42, amp: .4 });
@@ -92,7 +100,8 @@ function ShapesGame(page) {
     }
     p.n = 60; for (const pts of edges()) p.shape(pts, { see: 1, amp: .45 });
     const e = t * (2 - t), mix = (a, b) => a + (b - a) * e, list = (anim || still()).map(q => { const b = q.bump ? Math.sin(t * Math.PI) * 9 : 0; return [q, mix(q.a[0], q.b[0]) + (q.bump ? q.bump[0] * b : 0), mix(q.a[1], q.b[1]) + (q.bump ? q.bump[1] * b : 0)] });
-    for (const [q, x, y] of list.reverse()) if (!q.falls || t < 1) shape(p, q.k, q.i, x, y, q.falls ? Math.max(.1, 1 - t) : 1, q.clear ? { gap: .9 } : {}); // the square comes last, on top
+    const atop = (q, x, y) => q.k && list.some(([r, u, v]) => r !== q && Math.abs(u - x) < 80 && Math.abs(v - y) < 80); // so does a shape over another one, but around the circle it would leave only specks of the one below
+    for (const [q, x, y] of list.reverse()) if (!q.falls || t < 1) shape(p, q.k, q.i, x, y, q.falls ? Math.max(.1, 1 - t) : 1, q.clear || atop(q, x, y) ? { gap: .9 } : {}); // the circle comes last, on top
   }
   const clear = c => 'zo'.includes(map[c]); // clear: needs blank paper around it to stand out
   const still = () => s.p.flatMap((g, k) => g.map((c, i) => ({ k, i, a: xy(c), b: xy(c), clear: clear(c), falls: !k && s.over === 'lost' })));
@@ -160,7 +169,7 @@ function ShapesGame(page) {
     const copy = el('button', { type: 'button', textContent: 'Copy board' }), undo = el('button', { type: 'button', textContent: 'Original board', disabled: !mine });
     copy.onclick = async () => { const t = 'The Shapes Game: ' + JSON.stringify({ map: board.map, shapes: board.shapes }); try { await navigator.clipboard.writeText(t); copy.textContent = 'Copied' } catch { copy.textContent = 'Couldn’t copy' } setTimeout(() => copy.textContent = 'Copy board', 2000) };
     undo.onclick = () => { mine = null; restart(); palette(); check() };
-    kit.replaceChildren(...['S', 'D', 'T', '#', 'o', 'z', '.'].map(k => { const b = el('button', { type: 'button', textContent: BRUSH[k] }); b.setAttribute('aria-pressed', k === brush); b.onclick = () => { brush = k; for (const o of kit.children) if (o.hasAttribute('aria-pressed')) o.setAttribute('aria-pressed', o === b) }; return b }), copy, undo);
+    kit.replaceChildren(...['C', 'T', 'S', '#', 'o', 'z', '.'].map(k => { const b = el('button', { type: 'button', textContent: BRUSH[k] }); b.setAttribute('aria-pressed', k === brush); b.onclick = () => { brush = k; for (const o of kit.children) if (o.hasAttribute('aria-pressed')) o.setAttribute('aria-pressed', o === b) }; return b }), copy, undo);
   }
   function check() {
     if (!board.shapes.flat().length) return stop(), say('');
@@ -169,7 +178,7 @@ function ShapesGame(page) {
   function put(e) {
     const r = cv.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width * SIDE - PAD) / C), y = Math.floor(((e.clientY - r.top) / r.height * SIDE - PAD) / C); if (x < 0 || y < 0 || x >= N || y >= N) return;
     const c = y * N + x; if (grip.last === c) return; grip.last = c;
-    const b = { map: [...board.map], shapes: board.shapes.map(g => g.filter(q => q !== c)) }, had = board.shapes.flat().includes(c), k = 'SDT'.indexOf(brush), set = v => b.map[y] = b.map[y].slice(0, x) + v + b.map[y].slice(x + 1);
+    const b = { map: [...board.map], shapes: board.shapes.map(g => g.filter(q => q !== c)) }, had = board.shapes.flat().includes(c), k = 'CTS'.indexOf(brush), set = v => b.map[y] = b.map[y].slice(0, x) + v + b.map[y].slice(x + 1);
     if (k >= 0) { if (k === 0) b.shapes[0] = []; if (b.shapes.flat().length >= MOST) return say(`${MOST} shapes at most`); if (b.map[y][x] === '#' || (k === 0 && b.map[y][x] === 'o')) set('.'); b.shapes[k].push(c) }
     else if (brush === '.' && had); // erasing takes the shape first, then what's under it
     else { if (brush === 'o') b.shapes = board.shapes.map((g, i) => i ? [...g] : g.filter(q => q !== c)); else if (brush !== '#') b.shapes = board.shapes.map(g => [...g]); set(brush) }
