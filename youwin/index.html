@@ -368,7 +368,7 @@ const Share = (() => {
 #share canvas{display:block}#share p{margin:0;position:relative}
 #share .frame{position:absolute;left:-12px;top:-12px;pointer-events:none}
 #share .title{position:relative}
-#share .won,#share .line{margin-top:20px;font-size:22px}#share .line span{display:inline-block}#share .won span{display:inline-block}#share .won .time{display:block;margin-top:6px}#share .won .time:empty{display:none}
+#share .won{margin-top:20px}#share .won,#share .line{font-size:22px}#share .line span{display:inline-block}#share div:has(.line){padding-bottom:52px}#share .won span{display:inline-block}#share .won .time{display:block;margin-top:6px}#share .won .time:empty{display:none}
 /* The name in small capitals: smaller letters, thickened to match the strokes of the words around them. */
 #share .won span:not(.time){font-size:.82em;letter-spacing:.035em;-webkit-text-stroke:.03em}
 #share .face{margin-top:12px;font:400 30px/1.22 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:pre}
@@ -422,7 +422,7 @@ const Share = (() => {
   function plate(solid) { ink($('.copy canvas'), 200, 50, 3.6, p => { const q = p.rect(5, 5, 190, 40); if (solid) p.fill(q) }) }
   function paint(ms) {
     const s = box.firstChild, w = width = s.offsetWidth;
-    title($('.title'), Math.min(270, w - 60), ms);
+    if ($('.title')) title($('.title'), Math.min(270, w - 60), ms);
     ink($('.x canvas'), 44, 44, 3.6, p => { p.line(14, 14, 30, 30); p.line(30, 14, 14, 30) });
     if ($('.cal')) ink($('.cal canvas'), 44, 44, 3, p => { p.rect(14, 14, 20, 18); p.line(14, 20, 34, 20); p.line(19, 10, 19, 14); p.line(29, 10, 29, 14) });
     if ($('.copy')) plate($('.copy').classList.contains('did'));
@@ -441,7 +441,7 @@ const Share = (() => {
   const show = ms => { paint(ms); box.firstChild.focus({ preventScroll: true }) };
   function welcome(then, ms = 700) { // then: what to do once it's closed
     close(); after = then;
-    lay(`<div role="dialog" aria-modal="true" aria-label="You Win" tabindex="-1">${cv('frame')}${X}${cv('title')}<p class="line"><span>No instructions.</span> <span>No tutorial.</span> <span>Figure it out.</span></p></div>`, ms); show(ms);
+    lay(`<div role="dialog" aria-modal="true" aria-label="You Win" tabindex="-1">${cv('frame')}${X}<p class="line"><span>No instructions.</span> <span>No tutorial.</span> <span>Figure it out.</span></p></div>`, ms); show(ms);
   }
   function open(result, ms = 700) {
     close(); shown = result;
