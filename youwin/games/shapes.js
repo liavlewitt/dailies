@@ -8,14 +8,14 @@ function ShapesRules() {
     t.p[g] = t.p[g].map(c => { const n = next(c, d); return n < 0 || map[n] === '#' ? c : n });
     const [q] = t.p[0];
     if (q !== undefined) { if (map[q] === 'o' && !t.p[1].includes(q) && !t.p[2].includes(q)) t.over = 'lost'; else if (map[q] === 'z') t.over = 'won' }
-    for (let k = 1; k <= 3; k++) if (t.p[(g + k) % 3].length) { t.turn = (g + k) % 3; break }
+    for (let k = 1; k <= 3; k++) if (t.p[(g + 3 - k) % 3].length) { t.turn = (g + 3 - k) % 3; break } // circle, squares, triangles
     return t;
   }
   function solve(b, from, limit = 22000000) {
     if (from.over) return from.over === 'won' ? [] : null;
     if (from.turn < 0) return null;
     const map = parse(b), open = [...map].flatMap((c, i) => c === '#' ? [] : i), O = open.length, id = new Map(open.map((c, i) => [c, i])), hole = open.map(c => map[c] === 'o'), end = open.map(c => map[c] === 'z');
-    const go = KEYS.map(k => Int32Array.from(open, c => id.get(next(c, k)) ?? -1)), kind = from.p.flatMap((g, k) => g.map(() => k)), n = kind.length, turns = [0, 1, 2].map(k => { for (let i = 1; i <= 3; i++) if (from.p[(k + i) % 3].length) return (k + i) % 3 });
+    const go = KEYS.map(k => Int32Array.from(open, c => id.get(next(c, k)) ?? -1)), kind = from.p.flatMap((g, k) => g.map(() => k)), n = kind.length, turns = [0, 1, 2].map(k => { for (let i = 1; i <= 3; i++) if (from.p[(k + 3 - i) % 3].length) return (k + 3 - i) % 3 });
     if (3 * O ** n > 2 ** 31) return;
     const seen = new Uint32Array(Math.ceil(3 * O ** n / 32)), p = new Int32Array(n), q = new Int32Array(n);
     let size = 1 << 20, list = new Int32Array(size), prev = new Int32Array(size), count = 0;
