@@ -111,7 +111,7 @@ body:not(.on)>:is(header,footer){visibility:hidden}
 <body>
 <script>
 // Which day this is, and its game. Runs before the page is drawn. The newest game here is today's, wherever the player is: a day starts when its game is published, at 9 in the morning in Israel.
-const DAYS={"start":"2026-12-28","games":["pattern","shapes"]},pad=n=>String(n).padStart(2,'0');
+const DAYS={"start":"2026-12-28","games":["pattern","shapes","wordle"]},pad=n=>String(n).padStart(2,'0');
 const dayAt=i=>{const[y,m,d]=DAYS.start.split('-').map(Number);return new Date(y,m-1,d+i)};
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const NOW=DAYS.games.length-1,ASKED=DAYS.games.findIndex((_,i)=>keyOf(dayAt(i))===new URLSearchParams(location.search).get('day'));
@@ -123,12 +123,16 @@ const saves=i=>`you-win/${keyOf(dayAt(i))}/${DAYS.games[i]}/`;
 // The archive marks the days that have been won.
 const wonDay=i=>{try{return localStorage.getItem(saves(i)+'won')==='1'}catch{return false}};
 const store={getItem:k=>localStorage.getItem(saves(DAY)+k),setItem:(k,v)=>localStorage.setItem(saves(DAY)+k,v),removeItem:k=>localStorage.removeItem(saves(DAY)+k)};
-document.body.classList.toggle('light',![].includes(GAME));
+document.body.classList.toggle('light',!["wordle"].includes(GAME));
 // Only the day's own game is loaded, and it starts loading right away.
-const FILE=({"pattern":"games/pattern.js?v=6dd38a29","shapes":"games/shapes.js?v=70cda760"})[GAME];
+const FILE=({"pattern":"games/pattern.js?v=6dd38a29","shapes":"games/shapes.js?v=70cda760","wordle":"games/wordle.js?v=46f85c05"})[GAME];
 {const l=document.createElement('link');l.rel='preload';l.as='script';l.href=FILE;document.head.append(l)}
 </script>
 <header><h1><a href="./"><img src="favicon.png" alt="You Win" draggable="false"></a></h1><time></time><button type="button" id="again" aria-label="Refresh"><canvas aria-hidden="true"></canvas></button></header>
+<div id="wordle" class="game parody" hidden>
+<main><div id="wrap"><div id="toasts" role="status"></div><div id="board" aria-label="Board"></div></div></main>
+<div id="keys" aria-label="Keyboard"></div>
+</div>
 <div id="shapes" class="game" hidden><canvas role="img" aria-label="A walled floor with a circle, triangles and squares on it"></canvas></div>
 <div id="pattern" class="game tapped" hidden><canvas role="img" aria-label="Seven shapes, each filled with a pattern"></canvas></div>
 <footer><canvas aria-hidden="true"></canvas><div><button type="button">Archive</button><a href="https://www.domtads.net/games/">© 2026 domtads</a></div></footer>
@@ -527,10 +531,11 @@ document.addEventListener('touchend',e=>{
   e.preventDefault();if(e.target.isConnected)e.target.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:t.clientX,clientY:t.clientY}));
 },{passive:false})}
 function play(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})}
-const GAMES={},DARK=[]; // DARK: the parodies on a dark page
+const GAMES={},DARK=['wordle']; // DARK: the parodies on a dark page
 const checkLost=()=>{const e=$('#lose'),was=e.hidden;e.hidden=!GAMES[current].lost?.();if(was&&!e.hidden)letter(e,'YOU LOSE','#ff2e00')};
 const letter=(e,text,ink)=>Ink.render(e.querySelector('canvas'),{w:1060,h:240,k:1,draw:p=>p.write(text,530,50,1)},{ink:{hex:ink},weight:22,wobble:.5,bleed:.35,feather:0,grain:0});
 const BEAT=650,RESULTS={
+  wordle:{name:'Not Wordle'}, // its picture is the player's real guesses, from the board's face()
   shapes:{name:'The Shapes Game',face:'🟥 📐 🟥 📐 🟡 🏁'},
   pattern:{name:'The Pattern Game',face:'\u2060\u2002\u2005🔵 ⭐\u2002\u2005\n💧 🔺 ➕\n\u2060\u2002\u2005🟦 🔷\u2002\u2005'}, // the short rows are indented; \u2060 is invisible and keeps apps from trimming the indent
 };
