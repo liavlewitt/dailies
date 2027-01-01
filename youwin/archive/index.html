@@ -13,10 +13,10 @@ html{background:#f3f5f9}*{box-sizing:border-box;min-width:0}body{margin:0;min-he
 </style>
 </head>
 <body>
-<footer><canvas aria-hidden="true"></canvas><div><button type="button">Archive</button><a href="https://www.domtads.net/games/">© 2026 domtads</a></div></footer>
+<footer><canvas aria-hidden="true"></canvas><div><button type="button">Archive</button><a href="https://www.domtads.net/games/">© 2027 domtads</a></div></footer>
 <script>
 // Which day this is, and its game. Runs before the page is drawn. The newest game here is today's, wherever the player is: a day starts when its game is published, at 9 in the morning in Israel.
-const DAYS={"start":"2026-12-28","games":["pattern","shapes","wordle","squiggle"]},pad=n=>String(n).padStart(2,'0');
+const DAYS={"start":"2026-12-28","games":["pattern","shapes","wordle","squiggle","sapling"]},pad=n=>String(n).padStart(2,'0');
 const dayAt=i=>{const[y,m,d]=DAYS.start.split('-').map(Number);return new Date(y,m-1,d+i)};
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const NOW=DAYS.games.length-1,ASKED=DAYS.games.findIndex((_,i)=>keyOf(dayAt(i))===new URLSearchParams(location.search).get('day'));
@@ -382,7 +382,7 @@ body>footer :focus-visible{outline:2px solid currentColor;outline-offset:-4px;bo
   new ResizeObserver(paint).observe(box);
   return { paint };
 })();
-const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "wordle": "Not Wordle", "squiggle": "The Scribbles Game"},FILES={"pattern":"games/pattern.js?v=6dd38a29","shapes":"games/shapes.js?v=70cda760","wordle":"games/wordle.js?v=46f85c05","squiggle":"games/squiggle.js?v=9247000a"};
+const NAMES={"pattern": "The Pattern Game", "shapes": "The Shapes Game", "wordle": "Not Wordle", "squiggle": "The Scribbles Game", "sapling": "The Tree Game"},FILES={"pattern":"games/pattern.js?v=6dd38a29","shapes":"games/shapes.js?v=70cda760","wordle":"games/wordle.js?v=46f85c05","squiggle":"games/squiggle.js?v=9247000a","sapling":"games/sapling.js?v=ff31499b"};
 // The archive's own page. X goes back to the game the player came from, as they left it, or to today's game if they came from somewhere else.
 // So does picking the game they came from. Every other day is an ordinary link.
 const link=i=>i===NOW?'../':'../?day='+keyOf(dayAt(i));
